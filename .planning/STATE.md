@@ -26,7 +26,14 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-11-28 — **TRACK A ta-r4: W3f 15.8f3 COMPLETE at the Q-158QC STOP (EAF QC candidate rules C1-C5 measured on all 8 r4 sumstats inputs after Carter's Q-158EAFC; no rule applied). Q-158QC answered C4 (2026-11-28); 15.8f4 next; 15.8g HELD. NOT PUSHED (5bd8a4a4, f892fb04, 6946b866, 2eb2d3da + records).** (★ RESUME HERE — LATEST ★)
+## 2026-11-28 (evening) — **TRACK A ta-r4: W3f 15.8f4 (apply rule C4) IN PROGRESS — Task 2 steps 6-10 uncommitted, impact-after re-run Slurm 2135822 running. Carter: Q-158QC = C4. NOT PUSHED.** (★ RESUME HERE — LATEST ★)
+
+- 15.8f2 (asthma/t2d complement check) and 15.8f3 (QC candidate design; Neale UKB AF + hs37d5 pinned; targeted run, no FULL) complete. Carter chose C4: drop 30 rows (18 asthma EUR, 11 t2d EUR, 1 stroke AFR) where ≥3 sources make the trait file the outlier; 35 fit-variant pairs, 31 fit keys, 0 bound crossings, arms identical.
+- 15.8f4: Task 1 07bd774d; filtered copies 59397404 (verified, pinned); paths.py switch + diag repoint + test-5 checks in the tree, awaiting the impact-after re-run, NCs, commit. Then Task 3 (eligibility, disclosure draft) → STOP Q-158DISC → 15.8g (single FULL, close) → W4a-T3 lock (Carter).
+- Run long plans with general-purpose agents per step range (gsd-executor ran out of context on the 756-line plan).
+- Resume: HANDOFF.json `resume_on_reconnect` + `ta_r4_w3f_15_8f4_progress`. decision_rules.yaml locked: false; n_regions_min 7; no fit, no OSF.
+
+## 2026-11-28 — **TRACK A ta-r4: W3f 15.8f3 COMPLETE at the Q-158QC STOP (EAF QC candidate rules C1-C5 measured on all 8 r4 sumstats inputs after Carter's Q-158EAFC; no rule applied). Q-158QC answered C4 (2026-11-28); 15.8f4 next; 15.8g HELD. NOT PUSHED (5bd8a4a4, f892fb04, 6946b866, 2eb2d3da + records).** (SUPERSEDED by the 2026-11-28 evening block above)
 
 - Gates incl. Q-158EAFC / UKAF / BATCH / BATCH2 / BATCH3 rc 0 (15 NCs rc 2); five DECs + the n_called correction; 15.8g depends on 15.8f3 and 15.8f4.
 - Orchestrator amendments 2026-11-28: AFR GRCh38 input = asthma.AFR.grch38_backup.tsv.bgz (STOP 1); C3 tokens yes / no (STOP 2); Neale n_called varies by variant.
@@ -2998,7 +3005,8 @@ The following narrative reflects the project state immediately before the 2026-0
 Phase: 02 (3-way-qtl-colocalization) — RECOVERY Stage 2 narrow validation COMPLETE, awaiting user LSF fire
 Plan: RECOVERY — `.planning/phases/02-3-way-qtl-colocalization/RECOVERY_PLAN.md` (4 stages; Stages 1, 1d, 3-first-pass, 2-narrow DONE)
 Status: recovery_stage_2_awaiting_fire -> Carter fires production re-fit -> Stage 4 (CP#1-final decision)
-Last activity: 2026-11-27 morning (latest) - 15.8f done to AEIW stop; Carter Hold; 15.8f2 executing; 15.8g held; 13 commits not pushed.
+Last activity: 2026-11-28 evening (latest) - SESSION CLOSE: 15.8f4 mid-Task 2 (switch uncommitted; Slurm 2135822); Carter Q-158QC C4.
+Last activity (PRIOR): 2026-11-27 morning (latest) - 15.8f done to AEIW stop; Carter Hold; 15.8f2 executing; 15.8g held; 13 commits not pushed.
 Last activity (PRIOR): 2026-11-26 (latest) - 15.8a complete; 15.8a2 running; all commits pushed (Carter approved).
 Last activity (PRIOR): 2026-11-22 evening - SESSION CLOSE: 15.7h2 in close (FULL 2039942 running); asthma dropped from proxy; production catalog GRCh37 verified; 12 commits not pushed.
 Last activity (PRIOR): 2026-11-21 evening - SESSION CLOSE: 15.7h complete + pushed (892c4443); 15.7h2 stopped Rule-4, Carter A, plan revision in progress; d1498dff local.

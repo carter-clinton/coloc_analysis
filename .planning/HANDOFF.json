@@ -1,7 +1,7 @@
 {
   "status_PRIOR_2026_11_26": "W3f 15.7j COMPLETE 2026-11-25 (99ab219d review + records commit); 15.8 planned (W3f157_* items); W4a depends_on left for 15.8f; decision_rules.yaml locked: false; nothing pushed (last push 892c4443).",
   "version": "1.0",
-  "timestamp": "2026-11-27T10:45:00-05:00",
+  "timestamp": "2026-11-28T17:35:00-05:00",
   "phase": "ta-r4",
   "phase_name": "ta-r4-head-to-head-reanalysis-and-submission",
   "phase_dir": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission",
@@ -564,9 +564,9 @@
   ],
   "resume_entry_point_PRIOR_2026_11_09": "Resume session b1f97279 (inside tmux on login01): `claude --resume b1f97279-8c68-4ff1-82f1-7f863029cf07`, then: you were interrupted mid-15.5 at the asthma.EUR build check; continue. Fallback (fresh session): /gsd-execute-phase ta-r4-head-to-head-reanalysis-and-submission -> 15.5, reusing the WIP in ta_r4_w3f_15_5_in_progress after verifying it.",
   "timestamp_reason_2026_11_17": "session c8312220 close: 15.5a planned/checked/committed; executor mid-Task 1",
-  "headline": "ta-r4 W3f 15.8: asthma EUR flipped rows — the GRCh38→GRCh37 lift explains the flips (196/199 low-gap SNVs; 0/4,525 control), NOT the 14 high-gap indels (0; 9 match GRCh37, 5 undetermined). 16/19 high-gap rows have asthma EAF + t2d EAF ≈ 1 (opposite-allele labelling suspected). 15.8f2 measures this against t2d/hypertension/BMI/stroke EUR + 1000G EUR_AF (verdict and verdict_with_1kg), source chain from GBMI raw, indel form, exposure; STOP Q-158EAFC (Hold / Disclose only / Treat as a data defect / Other).",
+  "headline": "ta-r4 W3f 15.8: asthma/t2d opposite-allele EAF defect corrected by rule C4 (drop the 30 non-palindromic rows where ≥3 sources make the trait file the outlier with 1000G agreeing; 35 fit-variant pairs in 31 fit keys; 0 bound crossings; arms identical). Neale UKB AF + hs37d5 pinned. FULL deferred to 15.8g (Carter BATCH Q1).",
   "headline_PRIOR_2026_11_25": "ta-r4 W3f 15.7h2: exact credible-set purity on the scored matrix (Carter Q-PURITY A), k2d identity panels skip mapping + 56G (Q-MEMK2D), asthma DROPPED from the region-contribution proxy (Carter 2026-11-22: legacy catalog carries superseded GRCh38 asthma positions -> corrected-asthma repro fits mix builds). Production variants_r4 verified GRCh37 in 31/31 regions (Slurm 2039532, manifests/w3f_157h2_build_check.tsv). 12 asthma pilot fits (24 files) ran = pre-lock pilot fits for 15.7i. Next 15.7i -> 15.7j, chain stops before W4a-T3.",
-  "status": "W3f 15.8a-e COMPLETE; 15.8f COMPLETE to its Q-158AEIW STOP (02d11967; FULL 2,768/0F). Carter answered AEIW 'Hold — do not insert' (2026-11-27; reply W3f-carter-15-8-Q-158AEIW-reply-2026-11-27.txt sha256 c06539ae…ae2e, written by orchestrator, committed by 15.8f2 Task 1). 15.8f2 (asthma EUR EAF complement check, measurement only, names-only pilot reads) plan-checked twice, EXECUTING as a subagent of session c8312220 (dies with the session); ends at blocking Q-158EAFC. 15.8g (insert/review/close) HELD. 13 commits ahead of origin (last push before 15.8d).",
+  "status": "W3f 15.8f2 and 15.8f3 COMPLETE (15.8f3 records a22888d0). Carter Q-158QC = C4 (2026-11-28). 15.8f4 (apply C4) IN PROGRESS: Task 1 07bd774d; Task 2 steps 1-5 84f46bb8 + 59397404 (filtered copies *.r4_eafqc.tsv.bgz written/verified/pinned: asthma.EUR -18, t2d.EUR -11, stroke.AFR -1, others 0); Task 2 steps 6-10 (paths.py switch, diag repoint, test-5 argv checks) UNCOMMITTED in the tree, impact-after re-run Slurm 2135822 RUNNING (~1 h), GREEN 2135823 done; then NCs + commit. Then Task 3 (eligibility re-measure, untouched proof, disclosure draft), Task 4 = STOP Q-158DISC (Carter approves wording). Then 15.8g (insert, review, single FULL, close). Last push 5cdc9262; ~18 commits local.",
   "status_PRIOR_2026_11_25": "W3f 15.7h2 IN CLOSE: Task 1-2 committed (688a6220 DEC 1d, 4f3d692a tests, dd5eb803 manifest + build check + proxy without asthma); FULL Slurm 2039942 (close_15_7h2) RUNNING since ~18:20, ~2 h; executor subagent of session c8312220 will reconcile per id vs full_15_7h.xml (target 2,691 = 2,638P/53S/0F) and write LOG/STATE/PLAN-INDEX/SUMMARY. 12 commits ahead of origin (last push 892c4443). Slurm survives a disconnect; the executor does NOT.",
   "ta_r4_w3f_15_5a": {
     "plan": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-catalog-dupkey-producer-and-guard-PLAN.md",
@@ -587,12 +587,10 @@
     ]
   },
   "resume_on_reconnect": [
-    "Reattach: login02 `tmux attach -t coloc`; if dead `claude --resume c8312220-f76b-46f3-96cc-4d31344a5b63`. FIRST run ListAgents: a resumed session has twice revived STALE background agents (TaskStop them) and once loaded a stale transcript branch — trust `git log --oneline -15` + this file.",
-    "Check 15.8f2: git log for its Task 1 commit (PLAN + DEC + AEIW reply), squeue/sacct for its jobs. If its executor died, a fresh gsd-executor resumes 15.8f2 from the last committed task (plan file ta-r4-W3f-asthma-eur-eaf-complement-check-PLAN.md); never redo committed tasks.",
-    "At Q-158EAFC: verify the package against files (table sha256, counts reproduce), present to Carter with options Hold first; the ORCHESTRATOR writes his reply file and states its sha256.",
-    "Then re-plan 15.8g per his answer (new sentence → new approval → insertion, review, FULL, close). Stop before W4a-T3 lock (Carter). Push only when Carter asks.",
-    "LATEST 2026-11-27 (15.8f2): await Carter's Q-158EAFC reply (the orchestrator writes the reply file and states its sha256), then the plan his answer names. 15.8g is HELD (Q-158AEIW Hold) and is re-planned only after a (c) sentence is re-approved. 15.8f2 is COMPLETE at the Q-158EAFC STOP; NOT PUSHED.",
-    "LATEST 2026-11-28 (15.8f3): 15.8f3 is COMPLETE at the Q-158QC STOP; Q-158QC answered C4 (2026-11-28; the reply file is uncommitted and 15.8f4 gates and commits it). NEXT = 15.8f4 (implement C4), then re-plan 15.8g. 15.8g is HELD; NOT PUSHED."
+    "Reattach: login02 `tmux attach -t coloc` or `claude --resume c8312220-f76b-46f3-96cc-4d31344a5b63`. FIRST: ListAgents (TaskStop stale agents) and `git log --oneline -8`; trust git + this file over context.",
+    "Check 15.8f4 Task 2 steps 6-10: sacct -j 2135822,2135823; git log for a commit after 59397404 touching paths.py. If the agent died: a fresh general-purpose agent reads impact_after2 xml vs impact_before (allowed diffs = declared updates + 11 baseline-known phase5 failures), runs NCs, commits the uncommitted tree edits listed in ta_r4_w3f_15_8f4_progress (explicit paths; never .planning/config.json or data/processed deletions).",
+    "Then 15.8f4 Task 3 (plan Task 3 block only): eligibility re-measure on changed fit keys (cascadelake; expect 0 min-LD crossings), untouched proof vs untouched_before_15_8f4.json, disclosure passages, test 6 GREEN, records. Task 4 STOP Q-158DISC: show Carter line 1 in full; orchestrator writes reply (2-line format) + states sha256.",
+    "Then 15.8g (insert approved passages, brief-blind review, single FULL 128G cascadelake, close). Stop before W4a-T3 lock. Push only on Carter's word."
   ],
   "resume_on_reconnect_PRIOR_2026_11_25": [
     "Reattach: login02 `tmux attach -t coloc`; if dead `claude --resume c8312220-f76b-46f3-96cc-4d31344a5b63`. Trust `git log --oneline -12` + this file over your context (a resumed session once loaded a stale transcript branch).",
@@ -786,5 +784,37 @@
       "W3f158_asthma_eur_grch37_fasta (GRCh37 FASTA absent; 617 control / 6 flipped rows GRCh37-undetermined)"
     ]
   },
-  "suite_baselines_ta_r4_latest_PRE_15_8f2": "FULL 2768/2715/53/0 at W3f 15.8f (Slurm 2119705, cascadelake c020n01, HEAD 1a2cc6c6, data/r4/tmp/w3f/q158/full_15_8f.xml); reconciled per id vs full_15_7j.xml (2,694 + 72 + 2) and vs full_15_8e.xml (+2 ids, all else identical); check_15_8f.py PASS"
+  "suite_baselines_ta_r4_latest_PRE_15_8f2": "FULL 2768/2715/53/0 at W3f 15.8f (Slurm 2119705, cascadelake c020n01, HEAD 1a2cc6c6, data/r4/tmp/w3f/q158/full_15_8f.xml); reconciled per id vs full_15_7j.xml (2,694 + 72 + 2) and vs full_15_8e.xml (+2 ids, all else identical); check_15_8f.py PASS",
+  "status_PRIOR_2026_11_27_1045": "W3f 15.8a-e COMPLETE; 15.8f COMPLETE to its Q-158AEIW STOP (02d11967; FULL 2,768/0F). Carter answered AEIW 'Hold — do not insert' (2026-11-27; reply W3f-carter-15-8-Q-158AEIW-reply-2026-11-27.txt sha256 c06539ae…ae2e, written by orchestrator, committed by 15.8f2 Task 1). 15.8f2 (asthma EUR EAF complement check, measurement only, names-only pilot reads) plan-checked twice, EXECUTING as a subagent of session c8312220 (dies with the session); ends at blocking Q-158EAFC. 15.8g (insert/review/close) HELD. 13 commits ahead of origin (last push before 15.8d).",
+  "headline_PRIOR_2026_11_27_1045": "ta-r4 W3f 15.8: asthma EUR flipped rows — the GRCh38→GRCh37 lift explains the flips (196/199 low-gap SNVs; 0/4,525 control), NOT the 14 high-gap indels (0; 9 match GRCh37, 5 undetermined). 16/19 high-gap rows have asthma EAF + t2d EAF ≈ 1 (opposite-allele labelling suspected). 15.8f2 measures this against t2d/hypertension/BMI/stroke EUR + 1000G EUR_AF (verdict and verdict_with_1kg), source chain from GBMI raw, indel form, exposure; STOP Q-158EAFC (Hold / Disclose only / Treat as a data defect / Other).",
+  "resume_on_reconnect_PRIOR_2026_11_27_1045": [
+    "Reattach: login02 `tmux attach -t coloc`; if dead `claude --resume c8312220-f76b-46f3-96cc-4d31344a5b63`. FIRST run ListAgents: a resumed session has twice revived STALE background agents (TaskStop them) and once loaded a stale transcript branch — trust `git log --oneline -15` + this file.",
+    "Check 15.8f2: git log for its Task 1 commit (PLAN + DEC + AEIW reply), squeue/sacct for its jobs. If its executor died, a fresh gsd-executor resumes 15.8f2 from the last committed task (plan file ta-r4-W3f-asthma-eur-eaf-complement-check-PLAN.md); never redo committed tasks.",
+    "At Q-158EAFC: verify the package against files (table sha256, counts reproduce), present to Carter with options Hold first; the ORCHESTRATOR writes his reply file and states its sha256.",
+    "Then re-plan 15.8g per his answer (new sentence → new approval → insertion, review, FULL, close). Stop before W4a-T3 lock (Carter). Push only when Carter asks.",
+    "LATEST 2026-11-27 (15.8f2): await Carter's Q-158EAFC reply (the orchestrator writes the reply file and states its sha256), then the plan his answer names. 15.8g is HELD (Q-158AEIW Hold) and is re-planned only after a (c) sentence is re-approved. 15.8f2 is COMPLETE at the Q-158EAFC STOP; NOT PUSHED.",
+    "LATEST 2026-11-28 (15.8f3): 15.8f3 is COMPLETE at the Q-158QC STOP; Q-158QC answered C4 (2026-11-28; the reply file is uncommitted and 15.8f4 gates and commits it). NEXT = 15.8f4 (implement C4), then re-plan 15.8g. 15.8g is HELD; NOT PUSHED."
+  ],
+  "ta_r4_w3f_15_8f4_progress": {
+    "plan": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-eaf-qc-rule-implement-PLAN.md (756 lines, committed 07bd774d)",
+    "commits": [
+      "07bd774d Task 1 (gates, DEC, eaf_qc_rule.yaml, baseline)",
+      "84f46bb8 RED tests + consumer census (52 sites, 0 unresolved)",
+      "59397404 eaf_qc_apply.py + 8 filtered copies + pins + data_sources"
+    ],
+    "uncommitted_in_tree": "src/python/ta_r4/paths.py (EAFQC_ARM_REFERENCE=None, eafqc_sumstats_path, pre_qc_sumstats_path; sumstats_path routes r4 to r4_eafqc), src/python/ta_r4/orientation_eaf.py line 644 → pre_qc_sumstats_path, tests/ta_r4/test_eaf_qc_apply.py (test 5 argv+probe), declared spec edits (8a, 8c, G allow-set, 2 orchestrator rulings)",
+    "running": "Slurm 2135822 impact_after2_15_8f4; agent a85a62d0161325fc4 (dies with session)",
+    "orchestrator_rulings_2026_11_28": [
+      "C4 removal set = C4 true AND class != palindromic_SNV (30 rows)",
+      "11 tests/phase5 ids = baseline-known failures (deleted legacy envs c2dfb089), must fail identically",
+      "G allow-set += config/ta_r4/eaf_qc_rule.yaml",
+      "test_oriented_pins_match_disk...: restrict to *.r4_oriented rows + assert r4_eafqc rows on disk",
+      "test_data_sources_record_the_oriented_copies: expect pre_qc_sumstats_path",
+      "15.8f3 check: ids outside FULL scope accepted if passed (28 ids)",
+      "AFR input = asthma.AFR.grch38_backup; GBMI tokens yes/no; Neale n_called modal wording"
+    ],
+    "scratch": "data/r4/tmp/w3f/q158 (deviations_15_8f4.txt, baseline_known_failures_15_8f4.txt, impact_before/after_15_8f4.xml, untouched_before_15_8f4.json, consumer_census_15_8f4.txt)",
+    "execution_lesson": "gsd-executor agents ran out of context on this 756-line plan; use general-purpose agents, one step-range each, with sed line ranges (Task 2 = plan lines ~499-611; new_tests ~360-423; context 164-284)",
+    "full_target_15_8g": "2,779 = 2,726 P / 53 S / 0 F (C4 branch) + any declared changes; reconcile per id over 14 SUMMARYs incl. 15.8f3/f4; 28 tests outside FULL scope noted in 15.8f3 SUMMARY"
+  }
 }
