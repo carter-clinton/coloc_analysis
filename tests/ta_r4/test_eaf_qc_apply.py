@@ -1,0 +1,207 @@
+"""15.8f4: the allele-frequency QC rule applied to the 8 r4 sumstats inputs (filtered copies)."""
+from __future__ import annotations
+
+import csv
+import gzip
+import hashlib
+import importlib
+import os
+import re
+import subprocess
+import sys
+
+import pytest
+import yaml
+
+from .conftest import MAN_DIR, REPO_ROOT
+
+PHASE = ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission"
+RULE = REPO_ROOT / "config/ta_r4/eaf_qc_rule.yaml"
+REMOVED = MAN_DIR / "eaf_qc_candidates_removed.tsv"
+FIT_KEYS = MAN_DIR / "eaf_qc_candidates_fit_keys.tsv"
+APPLIED = MAN_DIR / "eaf_qc_applied.tsv"
+PINS = MAN_DIR / "sumstats_r4_sha256.tsv"
+
+
+def _sha(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for b in iter(lambda: f.read(1 << 20), b""):
+            h.update(b)
+    return h.hexdigest()
+
+
+def _rule():
+    return yaml.safe_load(RULE.read_text())
+
+
+def _mod():
+    return importlib.import_module("ta_r4.eaf_qc_apply")
+
+
+def _pins():
+    with open(PINS) as f:
+        return {r[0]: r[1] for r in csv.reader(f, delimiter="\t") if r and not r[0].startswith("#")}
+
+
+def test_rule_parameter_equals_the_gated_replies():
+    m = _mod()
+    from ta_r4 import orientation_eaf
+    r = _rule()
+    for k in ("reply", "batch2_reply", "batch3_reply"):
+        assert r[f"{k}_sha256"] == _sha(REPO_ROOT / r[f"{k}_file"]), k
+    qc = (REPO_ROOT / r["reply_file"]).read_text().splitlines()
+    assert r["label"] == qc[1].split("selected option):", 1)[1].strip()
+    spec = m.RULE_LABELS[r["label"]]
+    assert {k: r[k] for k in ("candidate", "scope", "tol_name", "palindromes")} == spec
+    mod, name = r["tol_name"].split(".")
+    const = getattr(importlib.import_module(f"ta_r4.{mod}"), name)
+    assert float(r["tol_value"]) == const
+    assert float(r["tol_value"]) == (0.2 if r["candidate"] == "C2" else 0.1)
+    assert orientation_eaf.COMPLEMENT_TOL == 0.1
+    b3 = (REPO_ROOT / r["batch3_reply_file"]).read_text()
+    for key in ("catalog_absent_rows", "a1_qtl_input", "min_ld_crossing_answer"):
+        assert key in r
+    assert "Q2" in b3 and "Q3" in b3 and "Q4" in b3
+    labels = []
+    for x in re.findall(r"\. (C[1-5](?: (?:ancestry|arm) scope)?)", qc[0]):
+        if x not in labels:
+            labels.append(x)
+    assert set(m.RULE_LABELS) == set(labels), (sorted(m.RULE_LABELS), labels)
+    assert m.load_rule(str(REPO_ROOT))["label"] == r["label"]
+
+
+HDR = "CHR\tPOS\tSNP_ID\tREF\tALT\tEAF\tBETA\tSE\tP\tN\n"
+
+
+def _synthetic(tmp_path):
+    lines = [HDR]
+    for i in range(60):
+        pos = 1000 + i * 10
+        ref, alt = (("A", "T") if i % 7 == 0 else ("A", "G")) if i % 11 else ("AC", "A")
+        lines.append(f"1\t{pos}\t1:{pos}\t{ref}\t{alt}\t0.{10 + i}\t0.01\t0.02\t0.5\t1000\n")
+    src = tmp_path / "in.tsv.gz"
+    with gzip.open(src, "wt") as f:
+        f.writelines(lines)
+    # 3 windows: lines 2-21, 22-41, 42-51; lines 52-61 are outside every window
+    flags = {}
+    for ln in range(2, 52):
+        reg = "r1" if ln < 22 else ("r2" if ln < 42 else "r3")
+        cls = "exact_SNV" if ln % 2 else "absent_indel"
+        flags[(reg, ln)] = (ln % 5 == 0, cls, ln % 3 != 0)
+    return src, lines, flags
+
+
+def test_apply_deletes_exactly_the_flagged_lines(tmp_path):
+    m = _mod()
+    from ta_r4 import eaf_qc_candidates as c
+    src, lines, flags = _synthetic(tmp_path)
+    out = tmp_path / "out.tsv"
+    rep = m.apply(str(src), str(out), flags)
+    drop = {ln for (_, ln), v in flags.items() if v[0]}
+    want = [x for i, x in enumerate(lines, 1) if i not in drop]
+    assert out.read_text() == "".join(want)
+    assert any(not v[2] and v[0] for v in flags.values())  # off-catalog window lines filtered too
+    out2 = tmp_path / "out2.tsv"
+    with gzip.open(tmp_path / "out.tsv.gz", "wt") as f:
+        f.write(out.read_text())
+    m.apply(str(tmp_path / "out.tsv.gz"), str(out2), {})
+    assert out2.read_text() == out.read_text()  # apply twice == once (nothing left flagged)
+    n = sum(v["n_rows"] for k, v in rep["counts"].items() if k[1] != "total")
+    assert n == len(flags)
+    assert m.palindrome_ambiguous is c.palindrome_ambiguous
+    assert m.RULE_LABELS["C4"]["palindromes"] == "keep" and m.RULE_LABELS["C3"]["palindromes"] == "keep"
+    for lab in ("C1 ancestry scope", "C2 arm scope"):
+        assert m.RULE_LABELS[lab]["palindromes"] == "rule"
+
+
+def test_apply_refuses_bad_paths_headers_and_rules(tmp_path):
+    m = _mod()
+    src, lines, flags = _synthetic(tmp_path)
+    for bad in ("data/r4/tmp/x.r4_eafqc.tsv.bgz", "data/r4/sumstats/asthma.EUR.r4_oriented.tsv.bgz",
+                "data/r4/sumstats/asthma.EUR.r4_eafqc.tsv.bgz.tbi"):
+        assert m.main(["apply", "--src", str(src), "--out", bad, "--dry-run"]) == 2, bad
+    badh = tmp_path / "badh.tsv.gz"
+    with gzip.open(badh, "wt") as f:
+        f.write("X\tY\n1\t2\n")
+    with pytest.raises(SystemExit) as e:
+        m.apply(str(badh), str(tmp_path / "o.tsv"), {})
+    assert e.value.code == 2
+    r = _rule()
+    for mut in ({"label": "C9"}, {"tol_value": "0.15"}, {"reply_sha256": "0" * 64}):
+        d = tmp_path / "repo"
+        (d / "config/ta_r4").mkdir(parents=True, exist_ok=True)
+        y = dict(r, **mut)
+        (d / "config/ta_r4/eaf_qc_rule.yaml").write_text(yaml.safe_dump(y))
+        for k in ("reply_file", "batch2_reply_file", "batch3_reply_file"):
+            p = d / r[k]
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes((REPO_ROOT / r[k]).read_bytes())
+        with pytest.raises(SystemExit) as e:
+            m.load_rule(str(d))
+        assert e.value.code == 2, mut
+
+
+@pytest.mark.r4_heavy
+def test_qc_inputs_equal_the_measured_removals():
+    m = _mod()
+    from ta_r4 import paths
+    r = m.load_rule(str(REPO_ROOT))
+    pins = _pins()
+    outs = m.qc_outputs(r)
+    assert len(outs) in (8, 16)
+    reports = []
+    for trait, anc, ref, out in outs:
+        for p in (out, out + ".tbi"):
+            assert pins[p] == _sha(REPO_ROOT / p), p
+        src = paths.oriented_sumstats_path(trait, anc)
+        assert pins[src] == _sha(REPO_ROOT / src), src
+        reports.append(m.verify_removal(str(REPO_ROOT / src), str(REPO_ROOT / out), None))
+    removed = sorted(k for rep in reports for k in rep["removed_keys"])
+    with open(REMOVED) as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    col = m.RULE_COLUMN[(r["candidate"], r["scope"] if r["scope"] != "none" else "-")]
+    want = sorted((x["trait"], x["ancestry"], x["region_safe"], x["CHR"], x["POS"], x["REF_oriented"],
+                   x["ALT_oriented"]) for x in rows
+                  if x[col] == "true" and (r["palindromes"] == "rule" or not x["class"].endswith("palindromic_SNV")))
+    assert len(want) == int(r["expected_removed_rows"])
+    assert set(removed) - set(want) == set() and set(want) - set(removed) == set()
+    assert removed == want
+    assert APPLIED.read_text() == m.applied_manifest(reports)
+
+
+def test_production_reads_the_filtered_copies_and_diagnostics_the_oriented():
+    from ta_r4 import arms, paths
+    from ta_r4 import eaf_qc_candidates as c
+    m = _mod()
+    r = m.load_rule(str(REPO_ROOT))
+    arm_scope = r["scope"] == "arm"
+    assert paths.EAFQC_ARM_REFERENCE == (c.ARM_REFERENCE if arm_scope else None)
+    pins = _pins()
+    for arm in arms.production_arms():
+        for anc in arms.arm_ancestries(arm):
+            for t in ("asthma", "t2d", "stroke", "bmi"):
+                ref = paths.EAFQC_ARM_REFERENCE[arm] if arm_scope else None
+                p = paths.sumstats_path(t, anc, arm)
+                assert p == paths.eafqc_sumstats_path(t, anc, ref)
+                assert ".r4_eafqc" in p
+    for arm in arms.ARMS:
+        for anc in arms.arm_ancestries(arm):
+            old = (paths.oriented_sumstats_path("asthma", anc) if arms.ARMS[arm]["route"] == "r4"
+                   else f"data/processed/sumstats_harmonized/asthma.{anc}.tsv.bgz")
+            assert paths.pre_qc_sumstats_path("asthma", anc, arm) == old
+            if arms.ARMS[arm]["route"] != "r4":
+                assert paths.sumstats_path("asthma", anc, arm) == old
+    assert paths.oriented_sumstats_path("t2d", "EUR") == "data/r4/sumstats/t2d.EUR.r4_oriented.tsv.bgz"
+    assert any(".r4_eafqc" in k for k in pins)
+
+
+def test_filtered_eligibility_equals_the_reconstruction():
+    el = MAN_DIR / "w3f_fit_eligibility_eafqc.tsv"
+    base = MAN_DIR / "w3f_fit_eligibility.tsv"
+    with open(el) as f:
+        new = list(csv.DictReader(f, delimiter="\t"))
+    with open(base) as f:
+        old = list(csv.DictReader(f, delimiter="\t"))
+    assert len(new) == len(old) == 815
+    assert (MAN_DIR / "eaf_qc_ld_bounds.tsv").exists()

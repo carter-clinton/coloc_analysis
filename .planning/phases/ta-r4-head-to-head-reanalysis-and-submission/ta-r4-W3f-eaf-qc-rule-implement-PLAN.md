@@ -9,6 +9,7 @@ gap_closure: true
 files_modified:
   # every branch
   - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158QC-reply-<date>.txt     # orchestrator-written, committed as received
+  - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158QC-typed-2026-11-28.txt     # orchestrator-written typed record of the Q-158QC reply
   - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158BATCH3-reply-2026-11-27.txt  # orchestrator-written, committed as received
   - .planning/DECISIONS.md                                                                                       # Q-158QC + Q-158BATCH3 DECs
   - .planning/HANDOFF.json
