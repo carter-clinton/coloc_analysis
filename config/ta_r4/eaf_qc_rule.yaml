@@ -1,0 +1,22 @@
+# EAF QC rule parameter for the 8 r4 sumstats inputs (15.8f4; Carter Q-158QC; DEC-2026-11-28-ta-r4-eaf-qc-rule-chosen).
+# Written by data/r4/tmp/w3f/q158/rule_15_8f4.py from the gated reply files; do not hand-edit.
+qid: Q-158QC
+reply_file: .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158QC-reply-2026-11-28.txt
+reply_sha256: c096cf6e2449d2dbf917709ade2c55bec4fb76ffd05a096ff01726f2773003d4
+label: C4
+candidate: C4
+scope: none
+tol_name: orientation_eaf.COMPLEMENT_TOL
+tol_value: '0.1'
+palindromes: keep
+removal_set: C4 == true AND class != palindromic_SNV (manifests/eaf_qc_candidates_removed.tsv columns C4, class)
+removed_manifest: .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/eaf_qc_candidates_removed.tsv
+removed_manifest_sha256: 54d167366ab7eab8b5f72917c6944b80b18fdb32c1d97b90e53d5862b1a3e15f
+expected_removed_rows: 30
+catalog_absent_rows: apply
+a1_qtl_input: not_applicable
+min_ld_crossing_answer: plan_code_fix
+batch2_reply_file: .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158BATCH2-reply-2026-11-27.txt
+batch2_reply_sha256: 184c639a85fe35ca1a23f1d2e232b74c6ab42d6a49593414dd7d50c73e9494e4
+batch3_reply_file: .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158BATCH3-reply-2026-11-27.txt
+batch3_reply_sha256: d26fb8245e6fc8f9fbc30266c8a1d1ccde528f77dbc9830053011db0772b042b
