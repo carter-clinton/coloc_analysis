@@ -7,10 +7,11 @@ wave: 15.8g
 depends_on: ["ta-r4-W3f-15-8-review-suite-and-close", "ta-r4-W3f-asthma-eur-eaf-complement-check"]
 gap_closure: true
 files_modified:
-  - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158AEIW-reply-<date>.txt   # written by the orchestrator; committed as received
-  - .planning/DECISIONS.md                                                                                   # Q-158AEIW DEC
+  - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158DISC-reply-<date>.txt   # written by the orchestrator; committed as received
+  - .planning/DECISIONS.md                                                                                   # Q-158DISC DEC
   - .planning/amendments/osf-amendment-r4-DRAFT.md
-  - tests/ta_r4/test_asthma_eur_eaf_disclosure.py                                                           # test C appended
+  - tests/ta_r4/test_eaf_qc_disclosure.py                                                                    # NEW: test C (1 junit id)
+  - tests/ta_r4/test_sumstats_orient_draft.py                                                                # declared spec updates (C1–C4 only; the set 15.8f4's dry run fixed)
   - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-8-AMENDMENT-REVIEW-as-received.md
   - .planning/HANDOFF.json
   - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W4a-amendment-draft-review-locks-PLAN.md   # frontmatter depends_on only
@@ -25,29 +26,33 @@ requirements:
 
 must_haves:
   truths:
-    - "Runs only if the orchestrator's resume message states the sha256 of W3f-carter-15-8-Q-158AEIW-reply-<date>.txt and the file's label is `Approve as written`; the executor pins that sha256 in gate_158.sh and STOPs on any mismatch; `Hold — do not insert`, `Reword (give the wording)` or `Leave the reference comparison out of the sentence` → STOP, nothing inserted (a reworded or reduced sentence is a new approval round, never an executor edit); the executor never writes the reply file"
-    - "Gates Q-157J, the five 2026-11-25 replies, Q-158R2, Q-158OR/PAL/EL, Q-158R6G, Q-158KW, Q-158DFX, Q-158AEI, Q-158AEIM and Q-158AEIW pass (15.8f's <question> tables plus Q-158AEIW); the AEIW reply's question line contains 15.8f's $Q8/aeiw_sentence_15_8f.txt verbatim exactly once"
-    - "DRAFT (c) gains the approved sentence after the orientation-step sentence (old string asserted unique): the inserted text, unwrapped, has sha256 == $Q8/aeiw_sentence_15_8f.sha256 == the sentence in the approved question line, asserted before and after insertion; DEC-<date>-ta-r4-draft-c-asthma-eaf-wording quotes the reply `cmp`-equal"
-    - "Test C, test_draft_asthma_eaf_sentence_matches_the_manifests, matches every number in the sentence to the 15.8f manifests (none typed) and requires the anchor exactly once; NCs (iv) `19 of 225` → `18 of 225` and (v) the sentence removed each make it fail"
-    - "DRAFT (m) lists the 15.8 code commits with short labels (collector drop audit; r4 sumstats in the catalog's orientation (15.8a2); production on the oriented inputs, catalogs a fixed point (15.8a3); eligibility re-measured on the oriented inputs (15.8a4); OpenBLAS pin + guard; exact-precision writers; QTL_legacy NaN rule + E7 matched rounding; E7 filtered counts; multi-key fatal; asthma EUR EAF diagnostic (15.8f)), only those that exist; the Pre-Paste gains one RESOLVED row each for R2–R7 and Q-F3N, with commit and plan (R2: resolved by 15.8a2–a4 under Carter's Q-158R2 D, the 15.8a audit being its measurement; not by 15.8a alone) (or the disclosed sentence's location where Carter kept a limitation); one script, old strings asserted unique; test_amendment_text.py green with its negative control"
-    - "Before the review, a text-vs-code table in the LOG maps R2–R7, Q-F3N, matched rounding and the (c) EAF sentence → code / manifest file:line at HEAD → DRAFT clause; a mismatch is fixed in the DRAFT only if the code is what the plan approved, else STOP"
-    - "A brief-blind Codex review ran exactly as 15.7j's (same W4a instruction and wrapper lines, codex-cli and model as recorded in disposition_15_7j.md, read-only sandbox, prompt = instruction + extract only, from the repo root); output banked byte-for-byte (sha256 and byte count) in ta-r4-W3f-15-8-AMENDMENT-REVIEW-as-received.md with a disposition table whose row count equals the finding count; each finding verified at the reviewed HEAD with file:line; a finding on Carter's approved (c) wording is OPEN for Carter"
-    - "FULL under Slurm (cascadelake) reconciled per id against data/r4/tmp/w3f/q157/full_15_7j.xml: removed == the renames declared in the ten 15.8a–f SUMMARYs (15.8a, 15.8a2, 15.8a3, 15.8a4, 15.8b, 15.8c, 15.8c2, 15.8d, 15.8e, 15.8f; none expected); added == the union of their `New test ids` plus this plan's 1 id; outcome changes ⊆ the union of their `Declared spec updates`, each passed; 0 failed; totals == base (2,694 = 2,641 P / 53 S / 0 F) + Σ N_new (expected 72 + 2 + 1 = 75 → 2,769 = 2,716 P / 53 S / 0 F; read from the SUMMARYs, not typed); and against full_15_8f.xml: identical by id except exactly test C added, passed; test C also green in its own sbatch run before FULL"
-    - "HANDOFF w4a_checkpoint.production_blockers: the seven keys W3f157_R2, W3f157_R3, W3f157_R4, W3f157_R5, W3f157_R6, W3f157_R7 and W3f157_QF3N_premise (committed by 15.7j, b36b99d5; names final) must all exist (any missing is STOP); each value replaced by a RESOLVED line (plan, commit, Carter label) with the old text kept under <key>_PRE_2026_11_24; W3f158f_Q158AEIW_pending (15.8f) replaced by a RESOLVED line with its old text under W3f158f_Q158AEIW_pending_PRE_15_8g; new review OPEN items added as W3f158_*; W3f158_asthma_eur_grch37_fasta, if present, stays OPEN; resume_on_reconnect rewritten; every pre-existing string value still present"
+    - "Runs only if the frontmatter depends_on equals the four-element list that 15.8f3 Task 1 step 3 writes (…, \"ta-r4-W3f-eaf-qc-rule-design\", \"ta-r4-W3f-eaf-qc-rule-implement\"), 15.8f4's SUMMARY exists, and its Task 4 ended at Q-158DISC; else STOP"
+    - "Every gate of 15.8f4 passes again as `$Q8/gate_15_8f4.txt` records it: Q-157J … Q-158UKAF, Q-158BATCH, Q-158BATCH2, Q-158QC, Q-158F4D, the tracked-file checks, gate_158r2.sh, gate_158a2.sh"
+    - "Q-158DISC is added to gate_158.sh by full file name with the sha256 stated in the 15.8g resume message (a missing value or a mismatch is STOP); line 2 == `Carter reply (verbatim, selected option): Approve as written`, and any other label or a free-text reply is STOP with nothing inserted (Hold, Reword and Other are a new approval round, never an executor edit); line 1 `cmp`-equal to `$Q8/disc_question_15_8f4.txt`; its manifest sha256 values equal `sha256sum` now; three NCs exit 2; the executor never writes the reply"
+    - "Each approved passage is inserted byte for byte, and its sha256 is asserted before insertion (== `$Q8/disc_15_8f4.sha256` == the passage parsed from line 1 of the reply) and after (the DRAFT text, hard wraps joined, contains it exactly once): passage 1 after the (c) sentence ending `so no catalog or panel changed.`; for C1–C4, passages 2 and 3 replace their `old` strings; passage 4 after the (e) E5 sentence. Every anchor and `old` string is asserted unique. DEC-<date>-ta-r4-draft-eaf-qc-and-kriging-wording quotes the reply `cmp`-equal"
+    - "Test C, tests/ta_r4/test_eaf_qc_disclosure.py::test_draft_eaf_qc_disclosure_matches_the_manifests, re-derives every number of passages 1–4 from the committed manifests (none typed) and requires each passage exactly once. It is RED before insertion and GREEN after; NCs (iv) one finding count changed in the DRAFT and (v) passage 4 removed each make it fail. For C1–C4 the declared spec updates are exactly 15.8f4's `## Expected 15.8g spec updates`: test_draft_inputs_list_the_oriented_sha256 now expects passage 2's text and the filtered sha256; test_draft_eligibility_counts_match_the_manifest reads w3f_fit_eligibility_eafqc.tsv and the orientation manifest less eaf_qc_applied.tsv's removals. Each edit is limited to its expected strings / table path. C5: none"
+    - "DRAFT (m) lists the 15.8 code commits that exist, with short labels: collector drop audit (15.8a); r4 sumstats in the catalog's orientation (15.8a2); production on the oriented inputs, catalogs a fixed point (15.8a3); eligibility re-measured on the oriented inputs (15.8a4); OpenBLAS pin + guard (15.8b); exact-precision writers (15.8c); QTL_legacy NaN rule + E7 matched rounding (15.8c2); E7 filtered counts (15.8d); multi-key fatal (15.8e); asthma EUR EAF diagnostic (15.8f); asthma EUR EAF complement check (15.8f2); EAF QC candidates measured, Neale UKB and hs37d5 references pinned (15.8f3); allele-frequency rule applied to the inputs (15.8f4; C1–C4 only)"
+    - "The Pre-Paste gains RESOLVED rows: R2 (15.8a2–a4 under Carter's Q-158R2 D, with the 15.8a audit as its measurement, not 15.8a alone), R3, R4, R5, R6, R7, Q-F3N, and the allele-frequency QC (Q-158EAFC → Q-158QC → Q-158DISC, 15.8f2–f4), each with commit and plan. The edits are made by one script, with old strings asserted unique; test_amendment_text.py is green with its negative control"
+    - "Before the review, a text-vs-code table in the LOG maps each item to its code / manifest file:line at HEAD and to its DRAFT clause: R2–R7, Q-F3N, matched rounding, passages 1–4 (each number → the manifest column it is read from) and the 15.8e header flag (src/snakemake/scripts/ta_r4/cs_cross_purity.R:13, whose error list omits REFUSED_MULTI_KEY). A mismatch is fixed in the DRAFT only if the code is what a plan approved; a needed code fix (the :13 header included) is OPEN for Carter, not a STOP and not an edit here"
+    - "A brief-blind Codex review runs exactly as 15.7j's did: the same W4a instruction and wrapper lines, codex-cli and model as recorded in disposition_15_7j.md, read-only sandbox, prompt = instruction + extract only, run from the repo root. Its output is banked byte for byte (sha256 and byte count) in ta-r4-W3f-15-8-AMENDMENT-REVIEW-as-received.md, with a disposition table whose row count equals the finding count. Each finding is verified at the reviewed HEAD with file:line. A finding on Carter's approved wording, or one that needs code, is OPEN for Carter (a HANDOFF entry, not a STOP)"
+    - "The SINGLE 15.8 FULL (Carter Q-158BATCH Q1) runs under Slurm: cascadelake, --mem=128G, -t from measured runtimes. Reconciliation (a), per id against data/r4/tmp/w3f/q157/full_15_7j.xml over the thirteen SUMMARYs 15.8a, a2, a3, a4, b, c, c2, d, e, f, f2, f3, f4 plus this plan: removed == the declared renames (none expected); added == the union of their `New test ids` plus test C; every declared spec update is passed → passed, or, when its id is itself new within 15.8, checked as added and passed; nothing else changes; 0 failed; totals == base read from full_15_7j.xml + Σ N_new read from the SUMMARYs (expected 2,694 + 76 + 2 + N_f4 + 1, i.e. 2,779 = 2,726 P / 53 S / 0 F for C1–C4, or 2,773 = 2,720 P / 53 S / 0 F for C5). Reconciliation (b), against the last FULL, full_15_8f2.xml (2,770): removed 0; added == the 15.8f3, 15.8f4 and 15.8g New ids, each passed; the 15.8f3 / f4 / g declared spec updates passed → passed; every other id identical"
+    - "HANDOFF w4a_checkpoint.production_blockers: the seven keys W3f157_R2 … W3f157_R7 and W3f157_QF3N_premise must exist (any missing is STOP), and each becomes RESOLVED (plan, commit, Carter label) with its old text kept under <key>_PRE_2026_11_24. Every other ^W3f158 key becomes RESOLVED / CLOSED (or stays so if already) with old text under <key>_PRE_15_8g, except named OPEN items for Carter: W3f158f4_kriging_all_fits_reporting if present, and each review OPEN item added as W3f158g_*. Every pre-existing string value is still present; resume_on_reconnect is rewritten"
     - "ta-r4-W4a-amendment-draft-review-locks-PLAN.md frontmatter depends_on == [\"ta-r4-W3f-15-8-insert-review-and-close\"]; `git diff` of that file is that one line"
-    - "decision_rules.yaml locked: false; n_regions_min 7; no push, OSF, production fit or W4a-T3 lock"
+    - "No stop inside this plan except STOPs on a gate or identity mismatch; no src edit; no fit or pilot re-run; decision_rules.yaml locked: false; n_regions_min 7; no push, OSF, production fit or W4a-T3 lock"
   artifacts:
     - path: ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-8-AMENDMENT-REVIEW-as-received.md"
       provides: "banked brief-blind review + dispositions"
+    - path: "tests/ta_r4/test_eaf_qc_disclosure.py"
+      provides: "test C"
   key_links:
-    - from: "DRAFT (c) sentence"
-      to: "W3f-carter-15-8-Q-158AEIW-reply-<date>.txt"
-      via: "sha256 of the approved sentence asserted at insertion"
-      pattern: "As a diagnostic, not a filter: in asthma EUR"
+    - from: "DRAFT (c) / (e) passages"
+      to: "W3f-carter-15-8-Q-158DISC-reply-<date>.txt"
+      via: "sha256 of each approved passage asserted at insertion"
+      pattern: "Allele-frequency check: of the"
     - from: "HANDOFF w4a_checkpoint.production_blockers"
       to: "the 15.8 SUMMARYs and the new review"
       via: "RESOLVED / OPEN entries"
-      pattern: "W3f158_|RESOLVED 2026-11"
+      pattern: "W3f158|RESOLVED 2026-1"
 ---
 <hold_note>
 2026-11-27: Carter answered Q-158AEIW "Hold — do not insert"
@@ -58,13 +63,29 @@ re-planned: its gate list adds Q-158AEIW and Q-158EAFC, its FULL base becomes fu
 set adds 15.8f2.
 </hold_note>
 
+<replan_note>
+2026-11-27, re-planned after Q-158EAFC, Q-158BATCH and Q-158BATCH2.
+- The withdrawn 15.8f sentence and its test C (in test_asthma_eur_eaf_disclosure.py) are dropped. The text inserted
+  here is 15.8f4's passages (finding, correction, input list, counts row, kriging clause), as Carter approves them at
+  Q-158DISC.
+- The gate list adds Q-158AEIW, Q-158EAFC, Q-158UKAF, Q-158BATCH, Q-158BATCH2, Q-158QC, Q-158F4D and Q-158DISC.
+- The single 15.8 FULL (Q-158BATCH Q1) is reconciled against full_15_7j.xml over all thirteen 15.8 SUMMARYs, and
+  against the last FULL, full_15_8f2.xml (15.8f3 and 15.8f4 run none).
+- The frontmatter depends_on line is left as written for 15.8f3 Task 1 step 3. That step replaces it with the
+  four-element list ending in ta-r4-W3f-eaf-qc-rule-implement, and inserts its paragraph at the end of the hold note;
+  Task 1 below asserts the result.
+</replan_note>
+
 <objective>
-Close 15.8 after Carter's Q-158AEIW approval: insert the approved DRAFT (c) sentence, bring DRAFT (m) and the
-Pre-Paste up to date, re-run the brief-blind Codex review on the changed extract as 15.7j did, run FULL with a
-cumulative per-id reconciliation against full_15_7j.xml over the ten 15.8a–f SUMMARYs, and refresh the resume records
-so that W4a-T3 (or any new OPEN item) is next.
-Output: AEIW DEC; the (c) sentence; test C; (m)/Pre-Paste; banked review; reconciled FULL; HANDOFF / STATE / LOG /
-PLAN-INDEX / W4a depends_on; SUMMARY. No push.
+Close 15.8 after Carter approves the Q-158DISC wording:
+- insert the approved passages;
+- bring DRAFT (m) and the Pre-Paste up to date;
+- re-run the brief-blind Codex review on the changed extract, as 15.7j did;
+- run the single 15.8 FULL, reconciled per id against full_15_7j.xml over all 15.8 SUMMARYs and against
+  full_15_8f2.xml;
+- refresh the resume records so that W4a-T3 (or any new OPEN item for Carter) is next.
+Output: the DISC DEC; the passages; test C (+ the declared spec updates); (m)/Pre-Paste; the banked review; the
+reconciled FULL; HANDOFF / STATE / LOG / PLAN-INDEX / W4a depends_on; SUMMARY. No push.
 </objective>
 
 <execution_context>
@@ -73,160 +94,250 @@ PLAN-INDEX / W4a depends_on; SUMMARY. No push.
 </execution_context>
 
 <question>
-All replies of 15.8f's <question> (Q-157J; the five 2026-11-25 replies; Q-158R2, Q-158OR, Q-158PAL, Q-158EL; Q-158R6G,
-Q-158KW, Q-158DFX, Q-158AEI, Q-158AEIM with their tracked-file checks) are re-gated exactly as there.
-Q-158AEIW: question and options as in 15.8f's <question>. File `W3f-carter-15-8-Q-158AEIW-reply-<YYYY-MM-DD>.txt`,
-written by the orchestrator; sha256 = the value stated in the 15.8g resume message (the executor copies it into
-gate_158.sh and the LOG; a missing value or a mismatch is STOP). Proceed only on label `Approve as written`.
+All replies of 15.8f4's <question> are re-gated exactly as there. They are Q-157J; the five 2026-11-25 replies;
+Q-158R2, Q-158OR, Q-158PAL, Q-158EL; Q-158R6G, Q-158KW, Q-158DFX, Q-158AEI, Q-158AEIM; Q-158AEIW; Q-158EAFC;
+Q-158UKAF; Q-158BATCH; Q-158BATCH2; Q-158QC; Q-158F4D.
+
+Q-158DISC: question and options as in 15.8f4's <question>.
+- File: `W3f-carter-15-8-Q-158DISC-reply-<YYYY-MM-DD>.txt`, written by the orchestrator.
+- sha256: the value stated in the 15.8g resume message. The executor copies it into gate_158.sh and the LOG; a
+  missing value or a mismatch is STOP.
+- Proceed only on the label `Approve as written`.
 </question>
 
 <context>
-@.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-8-review-suite-and-close-PLAN.md
-@.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-8-review-suite-and-close-SUMMARY.md
+@.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-eaf-qc-rule-implement-PLAN.md
+@.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-eaf-qc-rule-implement-SUMMARY.md
+@.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-eaf-qc-rule-design-SUMMARY.md
 @.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-7-review-suite-and-close-PLAN.md
 @.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-7-AMENDMENT-REVIEW-as-received.md
 @data/r4/tmp/w3f/q157/disposition_15_7j.md
 
-**Standing rules:** 15.8 shared protocol; memory feedback_internal_validation_cannot_catch_misspecified_premise (the
-review is brief-blind and is not skipped) and reference_codex_cli_for_gsd_review. `$Q8` = data/r4/tmp/w3f/q158.
+**Standing rules.**
+- 15.8 shared protocol.
+- Carter Q-158BATCH Q1: the single FULL is here.
+- Orchestrator 2026-11-27: pilot fits are not re-run; R2 is informational.
+- Memories: feedback_internal_validation_cannot_catch_misspecified_premise (the review is brief-blind and is not
+  skipped); reference_codex_cli_for_gsd_review; feedback_aggregate_agreement_hides_component_errors (reconcile per id,
+  never on totals alone); feedback_green_assertion_needs_a_negative_control.
+- `$Q8` = data/r4/tmp/w3f/q158; `PY=/rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11`.
 
-**Review invocation (as 15.7j; read the exact command, CLI path and model from disposition_15_7j.md run notes and the
-15.7j LOG entry, and record them):** `cd src/python && $PY -m ta_r4.extract_paste_block --in
-../../.planning/amendments/osf-amendment-r4-DRAFT.md --out ../../$Q8/review_input.md`; `$Q8/codex_prompt.md` = the W4a
-instruction verbatim + the W4a wrapper lines (prefix and suffix byte-equal to 15.7j's `$Q/codex_prompt.md` around its
-extract; assert) + the new extract, nothing else (no CONTEXT, LOG, SUMMARY, finding list or 15.7j review);
-`codex exec --skip-git-repo-check --sandbox read-only -m <15.7j model> - < $Q8/codex_prompt.md` from the repo root. On CLI
-failure: record, retry once with the model the account's cache lists; a second failure is STOP (not skipped).
+**SUMMARY set (thirteen, in order).** 15.8a ta-r4-W3f-collector-drop-audit; 15.8a2 …-sumstats-orientation-harmonize;
+15.8a3 …-sumstats-orientation-consumers; 15.8a4 …-sumstats-orientation-eligibility-and-draft; 15.8b
+…-openblas-pin-and-guard; 15.8c …-qtl-json-full-precision; 15.8c2 …-qtl-legacy-rule-and-e7-rounding; 15.8d
+…-e7-filtered-cs-counts; 15.8e …-multikey-fatal-and-chronology; 15.8f …-15-8-review-suite-and-close; 15.8f2
+…-asthma-eur-eaf-complement-check; 15.8f3 …-eaf-qc-rule-design; 15.8f4 …-eaf-qc-rule-implement (all
+`ta-r4-W3f-<slug>-SUMMARY.md`). Planner count at 2026-11-27, to be re-read, not typed: N_new = 6, 14, 8, 6, 16, 8, 6,
+6, 2, 2, 2 (a–f2: 76, matching reconcile_15_8f2.txt's 2,770 − 2,694), then 15.8f3 2, 15.8f4 6 (C1–C4) or 0 (C5), and
+this plan 1. 15.8f2's checker met one declared update whose id was new within 15.8 (checked as added). check_15_8g.py
+handles that case the same way.
 
-**Forbidden:** any src edit (a finding needing code is OPEN for Carter); any fit; any wording of the (c) sentence other
-than Carter's approved text; W4a PLAN edits beyond depends_on; removing any HANDOFF string.
+**Review invocation (as 15.7j).** Read the exact command, CLI path and model from disposition_15_7j.md run notes
+(codex-cli 0.166.0, model `gpt-6.1-sol`, read-only sandbox) and from the 15.7j LOG entry, and record them.
+1. `cd src/python && $PY -m ta_r4.extract_paste_block --in ../../.planning/amendments/osf-amendment-r4-DRAFT.md --out ../../$Q8/review_input.md`.
+2. Build `$Q8/codex_prompt.md` = the W4a instruction verbatim + the W4a wrapper lines + the new extract, nothing else
+   (no CONTEXT, LOG, SUMMARY, finding list or 15.7j review). The prefix and suffix must be byte-equal to 15.7j's
+   `$Q/codex_prompt.md` around its extract (assert).
+3. From the repo root: `codex exec --skip-git-repo-check --sandbox read-only -m <15.7j model> - < $Q8/codex_prompt.md`.
+4. On CLI failure: record it and retry once with the model the account's cache lists. A second failure is STOP; the
+   review is not skipped.
+
+**FULL job.**
+- `sbatch -p compute -A clintonlab_cpu -q normal --constraint=cascadelake --mem=128G -t <T> $Q8/close.sh 15_8g`.
+- T = 2 × (177 min, the 15.8f2 FULL, + the green runtimes of test F (15.8f3 SUMMARY) and test 4 (15.8f4 SUMMARY)),
+  rounded up to 15 min.
+- If T exceeds `sacctmgr show qos normal format=MaxWall`, use MaxWall and record it.
+- MaxRSS is recorded; 15.8f2 peaked at 89.6 GiB.
+- On OUT_OF_MEMORY or TIMEOUT: resubmit once with --mem=192G or -t = MaxWall (recorded); a second failure is STOP.
+
+**Forbidden:**
+- Any src edit; a finding needing code is OPEN for Carter.
+- Any fit or pilot re-run.
+- Any wording of an inserted passage other than Carter's approved text.
+- Any test edit beyond test C and the declared spec updates 15.8f4 fixed.
+- W4a PLAN edits beyond depends_on.
+- Removing any HANDOFF string.
 </context>
 
 <new_tests>
-tests/ta_r4/test_asthma_eur_eaf_disclosure.py gains 1 junit id (no parametrize); 15.8f's tests A and B are not changed.
-- C. `test_draft_asthma_eaf_sentence_matches_the_manifests` (quick): the DRAFT, hard wraps joined with single spaces,
-  contains `As a diagnostic, not a filter: in asthma EUR` exactly once; the sentence's numbers, parsed by the template
-  15.8f Task 2 step 6 filled (the a ≥ 1 or the a == 0 form, both group clauses), equal: n = per-row row count;
-  m_f / m_u = the aggregate asthma EUR flipped / unflipped medians rounded to 3 decimals; k = rows with
-  abs_delta_eaf > 0.2; j = indels among them; a / a_f / a_u38, a_hi / a_lo (matching-row denominators), c_hi / c_lo,
-  g_u37 (or x_hi / x_lo / x_u37) from the per-row manifest, and the u_-prefixed counts (u_n, u_k, u_a, u_a_f, u_a_u38,
-  u_a_hi, u_a_lo, u_c_hi, u_c_lo, u_g_u37 or u_x_*) from the control manifest, by the definitions there; every printed
-  numerator ≤ its printed denominator; GRCh38- and GRCh37-undetermined counts parsed separately; `no frequency filter`
-  present.
-Expected FULL: full_15_8f.xml (expected 2,768) + 1 = 2,769 = 2,716 P / 53 S / 0 F.
+tests/ta_r4/test_eaf_qc_disclosure.py, 1 junit id, no parametrize:
+
+C. `test_draft_eaf_qc_disclosure_matches_the_manifests` (quick). The DRAFT, with hard wraps joined by single spaces:
+- contains `Allele-frequency check: of the` exactly once, directly after `so no catalog or panel changed.`;
+- passage 1's numbers, parsed by the 15.8f4 <disclosure> template for its branch, equal the values re-derived from the
+  15.8f2 per-row / cross-tab manifests (finding) and from eaf_qc_applied.tsv, the 15.8f3 fit-keys manifest,
+  w3f_fit_eligibility_eafqc.tsv and eaf_qc_ld_bounds.tsv (correction; C1–C4);
+- every printed numerator ≤ its denominator;
+- every `(cited, not measured)` label appears where the template puts it, and no measured number carries it;
+- passage 4's sentence appears exactly once, after the E5 sentence;
+- for C1–C4, `frequency-filtered copies` appears once, and every filtered sha256 of sumstats_r4_sha256.tsv appears
+  once;
+- for C5, `No allele-frequency filter is applied` appears once.
+
+Declared spec updates (C1–C4 only; exactly 15.8f4 SUMMARY's `## Expected 15.8g spec updates`):
+- tests.ta_r4.test_sumstats_orient_draft::test_draft_inputs_list_the_oriented_sha256: NEW_INPUTS and the
+  `Production jobs read …` expectation become passage 2's `new` text; the oriented sha256 are still each required once.
+- tests.ta_r4.test_sumstats_orient_draft::test_draft_eligibility_counts_match_the_manifest: reads
+  w3f_fit_eligibility_eafqc.tsv; its m counts measured fits whose pre-LD rows equal the orientation manifest less
+  eaf_qc_applied.tsv's removals in that trait × region; it expects passage 3's `new` clause.
+
+Expected FULL: 2,694 + Σ N_new of the thirteen SUMMARYs + 1 = 2,779 = 2,726 P / 53 S / 0 F (C1–C4) or 2,773 =
+2,720 P / 53 S / 0 F (C5). Against full_15_8f2.xml (2,770): +9 (C1–C4) or +3 (C5).
 </new_tests>
 
 <tasks>
 
 <task type="auto" tdd="true">
-  <name>Task 1: gate Q-158AEIW (sha256 from the orchestrator); DEC; insert the approved (c) sentence; test C with NCs</name>
-  <files>.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158AEIW-reply-<date>.txt, .planning/DECISIONS.md, .planning/amendments/osf-amendment-r4-DRAFT.md, tests/ta_r4/test_asthma_eur_eaf_disclosure.py</files>
+  <name>Task 1: preconditions; gates incl. Q-158DISC (sha256 from the orchestrator); DEC; insert the approved passages; test C and the declared spec updates, with NCs</name>
+  <files>.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158DISC-reply-<date>.txt, .planning/DECISIONS.md, .planning/amendments/osf-amendment-r4-DRAFT.md, tests/ta_r4/test_eaf_qc_disclosure.py, tests/ta_r4/test_sumstats_orient_draft.py</files>
   <read_first>
+    - 15.8f4 SUMMARY (branch, passage sha256, expected 15.8g spec updates, dry-run record) and its <disclosure> templates
     - ta-r4-W3f-multikey-fatal-and-chronology-PLAN.md (R7 insertion: sha256 of the approved text before and after)
-    - 15.8f SUMMARY and LOG entry (sentence sha256, cross-tab, column definitions)
   </read_first>
   <behavior>
-    - test C RED before insertion (anchor count 0), GREEN after; fails on NC (iv) and NC (v)
+    - test C is RED before insertion (anchor count 0) and GREEN after; it fails on NC (iv) and NC (v)
+    - C1–C4: the two declared tests fail on the inserted DRAFT before their edit (as the 15.8f4 dry run recorded) and pass after
   </behavior>
   <action>
-    1. `git rev-parse HEAD > $Q8/start_15_8g.txt`; re-run every gate of 15.8f Task 1 step 1 (gate_157j.sh; gate_158.sh
-       with all 2026-11-25 and 2026-11-26 QIDs; tracked-file checks; gate_158r2.sh; gate_158a2.sh).
-    2. Q-158AEIW: the resume message's sha256 == `sha256sum` of the reply file, else STOP. Line 2 ==
-       `Carter reply (verbatim, selected option): Approve as written`, else STOP (Hold: nothing inserted; Reword / Leave
-       out: STOP for a new approval round). The file has exactly 2 lines (line 2 the reply line); line 1 contains
-       the text of `$Q8/aeiw_sentence_15_8f.txt` (`grep -cF` == 1) and `Tables:` with the crosstab and rows paths, whose
-       stated sha256 values equal `sha256sum` of those files now and `$Q8/aeiw_tables_15_8f.sha256` (else STOP); that
-       sentence file's sha256 == `$Q8/aeiw_sentence_15_8f.sha256` == the value in the 15.8f SUMMARY. Add Q-158AEIW to
-       gate_158.sh (pinned sha256, label, `sed`-copied question, `F[]` full name, NC hooks); `bash $Q8/gate_158.sh
-       Q-158AEIW` rc 0; its three NCs exit 2. DECISIONS.md copied to `$Q8/DECISIONS.pre_15_8g.md`, then DEC `DEC-<date>-ta-r4-draft-c-asthma-eaf-wording` (Follows
-       DEC-2026-11-26-ta-r4-asthma-eur-eaf-disclose-no-filter, not edited; quote by `cat`, `cmp`-equal; rest of
-       DECISIONS.md byte-equal to `$Q8/DECISIONS.pre_15_8g.md`). Commit the reply file and DECISIONS.md, explicit paths.
-    3. RED: append test C; run → `$Q8/red_15_8g.txt` (fails: anchor absent).
-    4. DRAFT (c), one script: after the orientation-step sentence (quote it in the LOG; old string asserted unique),
-       insert the text of `$Q8/aeiw_sentence_15_8f.txt`, wrapped as the paragraph is; the inserted text unwrapped has
-       sha256 == `$Q8/aeiw_sentence_15_8f.sha256`, asserted before and after. Test C, test_amendment_text.py and
-       test_prelock_pilot_fits.py green, and tests A, B, C green in one dedicated sbatch run (cascadelake; junit
-       `$Q8/green_abc_15_8g_<jobid>.xml`; job id in the LOG). NCs on the DRAFT in place (sha256 before, restored from
-       `$Q8/nc_bak/`, sha256 equal after; `$Q8/nc_15_8g.txt`): (iv) `19 of 225` → `18 of 225` → C fails; (v) the whole
-       sentence removed → C fails (exactly once). Commit `docs(ta-r4-W3f): DRAFT (c) asthma EUR EAF diagnostic,
-       measured, in Carter's approved wording (Q-158AEI/AEIM/AEIW) (15.8g)`, explicit paths: DRAFT and test file.
+    1. Preconditions and gates.
+       - `git rev-parse HEAD > $Q8/start_15_8g.txt`.
+       - Assert the frontmatter depends_on (must_haves truth 1), and that `<hold_note>` holds the 15.8f3 paragraph and
+         `<replan_note>` is present.
+       - Re-run every gate of 15.8f4 Task 1 step 1 exactly as `$Q8/gate_15_8f4.txt` records them.
+    2. Q-158DISC.
+       - The resume message's sha256 must equal `sha256sum` of the reply file, else STOP.
+       - The file has exactly 2 lines. Line 2 must be `Carter reply (verbatim, selected option): Approve as written`,
+         else STOP with nothing inserted. Line 1 must be `cmp`-equal to `$Q8/disc_question_15_8f4.txt`.
+       - Each passage parsed from line 1 (between « and ») must have sha256 == its entry in `$Q8/disc_15_8f4.sha256`
+         == the 15.8f4 SUMMARY's value.
+       - The manifest sha256 values must equal `sha256sum` now.
+       - Add the Q-158DISC block to gate_158.sh (pinned sha256, label, `sed`-copied question, `F[]` full name, NC
+         hooks). `bash $Q8/gate_158.sh Q-158DISC` rc 0; its three NCs exit 2.
+       - Copy DECISIONS.md to `$Q8/DECISIONS.pre_15_8g.md`. Add DEC `DEC-<date>-ta-r4-draft-eaf-qc-and-kriging-wording`
+         (follows DEC-…-eaf-qc-rule-chosen, which is not edited; quote by `cat`, `cmp`-equal). The rest of
+         DECISIONS.md stays byte-equal to the pre copy.
+       - Commit the reply file and DECISIONS.md, explicit paths.
+    3. RED: write test C and run it → `$Q8/red_15_8g.txt` (fails: anchor absent).
+    4. Insert (one script `$Q8/insert_15_8g.py`; DRAFT copied to `$Q8/nc_bak/DRAFT.pre_15_8g.md`).
+       - Passages go in at the <disclosure> points of 15.8f4, wrapped as their paragraphs are. Every anchor / `old`
+         string is asserted unique.
+       - Each inserted text, unwrapped, has the approved sha256, asserted before and after insertion.
+       - Run test_sumstats_orient_draft.py: the failing ids must == the expected set (C1–C4) or be empty (C5), else
+         STOP.
+       - C1–C4: apply the two declared spec updates per <new_tests> (only the expected strings and table path change;
+         `git diff --stat` of the test file recorded). They then pass.
+       - Test C, test_amendment_text.py, test_prelock_pilot_fits.py, test_sumstats_orient_draft.py and
+         test_estimands.py must be green, and test C green in one dedicated sbatch run (cascadelake; junit
+         `$Q8/green_c_15_8g_<jobid>.xml`; job id in the LOG).
+    5. NCs on the DRAFT in place (sha256 before; restored from `$Q8/nc_bak/`; sha256 equal after; `$Q8/nc_15_8g.txt`):
+       - (iv) the finding's `<n_ao>` changed by 1 → C fails;
+       - (v) passage 4 removed → C fails;
+       - (vi) C1–C4: one filtered sha256 character in passage 2 → test_draft_inputs_list_the_oriented_sha256 fails.
+    6. Commit `docs(ta-r4-W3f): DRAFT (c)/(e) allele-frequency finding, correction and kriging post-lock diagnostic, in Carter's approved wording (Q-158QC/DISC) (15.8g)`,
+       explicit paths: the DRAFT and the test files.
   </action>
   <verify>
-    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && bash data/r4/tmp/w3f/q158/gate_157j.sh && bash data/r4/tmp/w3f/q158/gate_158.sh Q-158R6G Q-158KW Q-158DFX Q-158AEI Q-158AEIM Q-158AEIW && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -m pytest tests/ta_r4/test_asthma_eur_eaf_disclosure.py tests/ta_r4/test_amendment_text.py -q -p no:cacheprovider -k "not rederive" && test -z "$(git diff --name-only $(cat data/r4/tmp/w3f/q158/start_15_8g.txt) HEAD -- src)"</automated>
+    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && head -8 .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-8-insert-review-and-close-PLAN.md | grep -qF '"ta-r4-W3f-eaf-qc-rule-design", "ta-r4-W3f-eaf-qc-rule-implement"]' && bash data/r4/tmp/w3f/q158/gate_157j.sh && bash data/r4/tmp/w3f/q158/gate_158.sh Q-158EAFC Q-158UKAF Q-158QC Q-158DISC && bash data/r4/tmp/w3f/q158/gate_158batch.sh && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -m pytest tests/ta_r4/test_eaf_qc_disclosure.py tests/ta_r4/test_sumstats_orient_draft.py tests/ta_r4/test_amendment_text.py -q -p no:cacheprovider -k "not rederive" && test -z "$(git diff --name-only $(cat data/r4/tmp/w3f/q158/start_15_8g.txt) HEAD -- src config)"</automated>
   </verify>
-  <done>Q-158AEIW gated against the orchestrator's sha256 and recorded; the (c) sentence is byte-for-byte (unwrapped) the approved one; test C green in its own sbatch run with NCs (iv) and (v) failing; no src change.</done>
+  <done>Q-158DISC is gated against the orchestrator's sha256 and recorded. Every passage is byte-for-byte (unwrapped) the approved one. Test C is green in its own sbatch run, with NCs failing. The declared spec updates are exactly 15.8f4's expected set. No src or config change.</done>
 </task>
 
 <task type="auto">
   <name>Task 2: DRAFT (m) + Pre-Paste; text-vs-code table; brief-blind review; bank; dispositions (DRAFT text and the review file only)</name>
   <files>.planning/amendments/osf-amendment-r4-DRAFT.md, .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-8-AMENDMENT-REVIEW-as-received.md</files>
   <read_first>
-    - the ten 15.8a–f SUMMARYs (commits, DRAFT sentences, Carter replies)
+    - the thirteen 15.8 SUMMARYs (commits, DRAFT sentences, Carter replies)
     - the 15.7j review file (header, verbatim block and disposition format)
   </read_first>
   <action>
-    1. DRAFT (one script; old strings asserted unique): (m) adds the 15.8 code commits per must_haves (the 15.8f module
-       commit labelled "asthma EUR EAF diagnostic (15.8f)"); Pre-Paste: one RESOLVED row each for R2–R7 and Q-F3N (the
-       Pre-Paste has no 15.7j OPEN rows for them). test_amendment_text.py + test_prelock_pilot_fits.py + test C green.
-    2. Text-vs-code table in the LOG (R2–R7, Q-F3N, matched rounding, and the (c) EAF sentence → orientation_eaf.py
-       file:line → the per-row manifest); and the 15.8e flag: src/snakemake/scripts/ta_r4/cs_cross_purity.R:13's header line no longer
-       lists REFUSED_MULTI_KEY among the errors — a header-comment fix is code, so it is OPEN for Carter unless the DRAFT
-       is what is wrong).
-    3. Review per <context>; save prompt, sha256, stdout, stderr, rc, start time and HEAD under `$Q8/codex_*`.
-    4. Bank: 3-line header (date + reviewed HEAD, command, prompt sha256), output verbatim with sha256 and byte count
-       (assert equal to raw stdout), then the disposition table (finding → verified at HEAD with file:line →
-       CONFIRMED / PARTLY / REFUTED → "DRAFT fixed" / "rejected with evidence" / "OPEN for Carter (needs code)" /
-       "OPEN for Carter (approved wording)"); findings == rows, reconciled arithmetically.
-    5. Apply DRAFT-text fixes only (never inside the approved (c) sentence); test_amendment_text.py green with its
-       negative control (a banned word inserted in (a) fails the framing test; restore; sha256 equal); test C green;
-       the (c) sentence's unwrapped sha256 still == `$Q8/aeiw_sentence_15_8f.sha256`. Commit `docs(ta-r4-W3f): 15.8
-       DRAFT (m)/Pre-Paste; brief-blind re-review banked; dispositions (15.8g)`, explicit paths.
+    1. DRAFT, one script with old strings asserted unique:
+       - (m) gains the 15.8 code commits per must_haves (only those that exist; 15.8f4's for C1–C4 only).
+       - The Pre-Paste gains the RESOLVED rows of must_haves.
+       - test_amendment_text.py, test_prelock_pilot_fits.py and test C must be green.
+    2. Text-vs-code table in the LOG, per must_haves: R2–R7, Q-F3N, matched rounding, passages 1–4 (number → manifest
+       column), and the cs_cross_purity.R:13 header line. That header lists DUPLICATE_ROW, BAD_OCCURRENCE, UNRESOLVED
+       and AMBIGUOUS as errors but not REFUSED_MULTI_KEY; it is a code comment, so it is OPEN for Carter unless the
+       DRAFT is what is wrong.
+    3. Run the review per <context>. Save the prompt, its sha256, stdout, stderr, rc, start time and HEAD under
+       `$Q8/codex_*`.
+    4. Bank the review:
+       - a 3-line header: date + reviewed HEAD, command, prompt sha256;
+       - the output verbatim, with sha256 and byte count, asserted equal to the raw stdout;
+       - the disposition table: finding → verified at HEAD with file:line → CONFIRMED / PARTLY / REFUTED → one of
+         "DRAFT fixed" / "rejected with evidence" / "OPEN for Carter (needs code)" / "OPEN for Carter (approved
+         wording)";
+       - findings == rows, reconciled arithmetically.
+    5. Apply DRAFT-text fixes only, never inside an approved passage.
+       - test_amendment_text.py must be green, with its negative control (a banned word inserted in (a) fails the
+         framing test; restore; sha256 equal).
+       - Test C must be green, and every approved passage's unwrapped sha256 still equal its approved value.
+       - Commit `docs(ta-r4-W3f): 15.8 DRAFT (m)/Pre-Paste; brief-blind re-review banked; dispositions (15.8g)`,
+         explicit paths.
   </action>
   <verify>
-    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -m pytest tests/ta_r4/test_amendment_text.py tests/ta_r4/test_prelock_pilot_fits.py tests/ta_r4/test_asthma_eur_eaf_disclosure.py -q -p no:cacheprovider -k "not rederive" && test "$(cat data/r4/tmp/w3f/q158/codex_rc.txt)" = 0 && test -s .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-8-AMENDMENT-REVIEW-as-received.md</automated>
+    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -m pytest tests/ta_r4/test_amendment_text.py tests/ta_r4/test_prelock_pilot_fits.py tests/ta_r4/test_eaf_qc_disclosure.py -q -p no:cacheprovider -k "not rederive" && test "$(cat data/r4/tmp/w3f/q158/codex_rc.txt)" = 0 && test -s .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-8-AMENDMENT-REVIEW-as-received.md</automated>
   </verify>
-  <done>(m)/Pre-Paste updated; review banked byte-for-byte; every finding verified and dispositioned; the approved sentence untouched.</done>
+  <done>(m) and the Pre-Paste are updated; the review is banked byte for byte; every finding is verified and dispositioned; the approved passages are untouched; findings needing code or touching approved wording are OPEN for Carter.</done>
 </task>
 
 <task type="auto">
-  <name>Task 3: FULL under Slurm; cumulative per-id reconciliation vs full_15_7j.xml over the ten 15.8a–f SUMMARYs, and vs full_15_8f.xml</name>
+  <name>Task 3: the single 15.8 FULL under Slurm; per-id reconciliation vs full_15_7j.xml over thirteen SUMMARYs, and vs full_15_8f2.xml</name>
   <files>(scratch only: $Q8/full_15_8g.xml, $Q8/check_15_8g.py, $Q8/reconcile_15_8g.txt)</files>
   <action>
-    1. `$Q8/close.sh 15_8g` under sbatch (protocol, `--constraint=cascadelake`, `--mem=64G` or more; 15.8e's FULL used
-       the full 64G).
-    2. `$Q8/check_15_8g.py` (from check_15_8f.py): (a) vs full_15_7j.xml with NEW = union of the `## New test ids`
-       sections and declared = union of the `## Declared spec updates` sections of the ten 15.8a–f SUMMARYs (15.8a,
-       15.8a2, 15.8a3, 15.8a4, 15.8b, 15.8c, 15.8c2, 15.8d, 15.8e, 15.8f), parsed (junit ids one per line; a SUMMARY
-       missing a section or a malformed line is STOP; nothing typed), plus this plan's 1 id; renames as declared; expect
-       = base totals read from full_15_7j.xml + Σ N_new. (b) vs full_15_8f.xml: removed 0, added == test C (passed),
-       every other id identical. Arithmetic line in `$Q8/reconcile_15_8g.txt`. Any miss → STOP; no clean-close records.
+    1. Submit the FULL job per <context> and record the job id, node, HEAD, elapsed time and MaxRSS.
+    2. `$Q8/check_15_8g.py` (from check_15_8f2.py and the 15.8f3 targeted checker).
+       (a) Against full_15_7j.xml:
+           - NEW = the union of the `## New test ids` sections of the thirteen SUMMARYs, plus test C.
+           - Declared = the union of their `## Declared spec updates`, plus this plan's.
+           - Renames = as declared.
+           - Sections are parsed: junit ids one per line. A missing section or a malformed line is STOP; nothing is
+             typed.
+           - A declared id that is in NEW is checked as added and passed.
+           - expect = base totals read from full_15_7j.xml + Σ N_new.
+       (b) Against full_15_8f2.xml:
+           - removed == 0;
+           - added == the 15.8f3 ∪ 15.8f4 ∪ 15.8g New ids, each passed;
+           - the 15.8f3 / f4 / g declared updates are passed → passed (or added);
+           - every other id is identical.
+       Checker NCs: full_15_8f2.xml given as NEW fails (a); a SUMMARY copy with one id removed fails (a).
+       Write the arithmetic line, e.g. `2694 + 76 + 2 + 6 + 1 = 2779` as read, to `$Q8/reconcile_15_8g.txt`.
+       Any miss → STOP; no clean-close records are written.
   </action>
   <verify>
-    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 data/r4/tmp/w3f/q158/check_15_8g.py</automated>
+    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 data/r4/tmp/w3f/q158/check_15_8g.py && grep -q '^(a)' data/r4/tmp/w3f/q158/reconcile_15_8g.txt && grep -q '^(b)' data/r4/tmp/w3f/q158/reconcile_15_8g.txt</automated>
   </verify>
-  <done>FULL 2,769 reconciled cumulatively and against 15.8f; arithmetic recorded.</done>
+  <done>The single FULL is reconciled per id against 15.7j over all thirteen SUMMARYs and against full_15_8f2.xml; the arithmetic is recorded.</done>
 </task>
 
 <task type="auto">
   <name>Task 4: Records — HANDOFF w4a_checkpoint, STATE, LOG, PLAN-INDEX, W4a depends_on (frontmatter only), SUMMARY; commit (no push)</name>
   <files>.planning/HANDOFF.json, .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W4a-amendment-draft-review-locks-PLAN.md, .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-PLAN-INDEX.md, .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-LOG.md, .planning/STATE.md, .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-8-insert-review-and-close-SUMMARY.md</files>
   <action>
-    1. HANDOFF (one script, `data/r4/tmp/w3f/handoff_edit.py` pattern): per must_haves; `w4a_checkpoint.read_first`
-       gains the new review file; `suite_baselines_ta_r4_latest` = full_15_8g.xml counts. Assert key count after ==
-       before + added keys and every pre-existing string value still present.
-    2. W4a PLAN: frontmatter `depends_on: ["ta-r4-W3f-15-8-insert-review-and-close"]`; paste the one-line `git diff` in the LOG.
-    3. PLAN-INDEX: 15.8g row COMPLETE with the review counts; the 15.8 paragraph's last sentence says W4a now depends on
-       15.8g. STATE ★ RESUME HERE — LATEST ★ (NEXT = W4a-T3 lock presentation, or new OPEN items first; NOT PUSHED);
-       prior block SUPERSEDED. LOG entry. SUMMARY with `## Declared spec updates`: none, and `## New test ids`: test C,
-       junit form.
-    4. PINS (`pytest tests/m3/test_source_freeze_pins.py`) and `git status --porcelain` on files_modified; `git fsck
-       --connectivity-only` before and after; commit `docs(ta-r4-W3f): 15.8 close — review banked, FULL reconciled,
-       HANDOFF refreshed, W4a depends_on (no push)`, explicit paths. No push.
+    1. HANDOFF (one script, `data/r4/tmp/w3f/handoff_edit.py` pattern):
+       - apply the must_haves changes;
+       - `w4a_checkpoint.read_first` gains the new review file;
+       - `suite_baselines_ta_r4_latest` = the full_15_8g.xml counts; remove `W3f158f3_full_deferred`'s OPEN state
+         (→ RESOLVED, citing the FULL);
+       - assert key count after == before + added keys, and every pre-existing string value still present;
+       - list every key left OPEN in the LOG and the SUMMARY.
+    2. W4a PLAN: frontmatter `depends_on: ["ta-r4-W3f-15-8-insert-review-and-close"]`; paste the one-line `git diff`
+       into the LOG.
+    3. PLAN-INDEX, STATE, LOG, SUMMARY:
+       - PLAN-INDEX: the 15.8g row → COMPLETE, with the review counts and the FULL arithmetic; the 15.8 paragraph's
+         last sentence says W4a now depends on 15.8g.
+       - STATE ★ RESUME HERE — LATEST ★: NEXT = W4a-T3 lock presentation, or the OPEN items for Carter first; NOT
+         PUSHED. Mark the prior block SUPERSEDED.
+       - LOG entry.
+       - SUMMARY sections: `## Declared spec updates` (the C1–C4 pair with reasons, or none); `## New test ids` (test C,
+         junit form).
+    4. Run PINS (`pytest tests/m3/test_source_freeze_pins.py`) and `git status --porcelain` on files_modified. Run
+       `git fsck --connectivity-only` before and after. Commit `docs(ta-r4-W3f): 15.8 close — review banked, single
+       FULL reconciled, HANDOFF refreshed, W4a depends_on (no push)`, explicit paths. No push.
   </action>
   <verify>
-    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && head -8 .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W4a-amendment-draft-review-locks-PLAN.md | grep -qF 'depends_on: ["ta-r4-W3f-15-8-insert-review-and-close"]' && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -c "import json,yaml;h=json.load(open('.planning/HANDOFF.json'));b=h['w4a_checkpoint']['production_blockers'];K=['W3f157_R2','W3f157_R3','W3f157_R4','W3f157_R5','W3f157_R6','W3f157_R7','W3f157_QF3N_premise'];assert all(k in b and k+'_PRE_2026_11_24' in b and b[k].startswith('RESOLVED') for k in K), [k for k in K if k not in b or k+'_PRE_2026_11_24' not in b];d=yaml.safe_load(open('config/ta_r4/decision_rules.yaml'));assert d['locked'] is False" && test -z "$(git status --porcelain -- .planning/HANDOFF.json .planning/STATE.md)"</automated>
+    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && head -8 .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W4a-amendment-draft-review-locks-PLAN.md | grep -qF 'depends_on: ["ta-r4-W3f-15-8-insert-review-and-close"]' && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -c "import json,yaml;h=json.load(open('.planning/HANDOFF.json'));b=h['w4a_checkpoint']['production_blockers'];K=['W3f157_R2','W3f157_R3','W3f157_R4','W3f157_R5','W3f157_R6','W3f157_R7','W3f157_QF3N_premise'];assert all(k in b and k+'_PRE_2026_11_24' in b and b[k].startswith('RESOLVED') for k in K), [k for k in K if k not in b or k+'_PRE_2026_11_24' not in b];assert all(str(b[k]).startswith(('RESOLVED','CLOSED','ANSWERED','OPEN')) for k in b if k.startswith('W3f158') and '_PRE_' not in k);d=yaml.safe_load(open('config/ta_r4/decision_rules.yaml'));assert d['locked'] is False" && test -z "$(git status --porcelain -- .planning/HANDOFF.json .planning/STATE.md)"</automated>
   </verify>
-  <done>Records committed with explicit paths; W4a depends on 15.8g; nothing pushed.</done>
+  <done>Records are committed with explicit paths; W4a depends on 15.8g; the OPEN items for Carter are listed; nothing is pushed.</done>
 </task>
 
 </tasks>
@@ -236,27 +347,39 @@ Expected FULL: full_15_8f.xml (expected 2,768) + 1 = 2,769 = 2,716 P / 53 S / 0 
 | Boundary | Description |
 |----------|-------------|
 | internal records → public text | only a brief-blind reviewer reading code can catch a mis-specified claim |
-| Carter's approval → DRAFT | the approval binds one exact sentence (sha256), presented in 15.8f |
+| Carter's approval → DRAFT | the approval binds the exact passages (sha256) presented in 15.8f4 |
+| thirteen plans' test changes → suite | a test silently lost or changed across 15.8 |
 
 ## STRIDE Threat Register
 | Threat ID | Category | Component | Disposition | Mitigation Plan |
 |-----------|----------|-----------|-------------|-----------------|
 | T-r4-158g-01 | Repudiation | review provenance | mitigate | prompt and output sha256; banked block byte-equal to raw stdout; wrapper byte-equal to 15.7j's |
-| T-r4-158g-02 | Tampering | silent test loss across 15.8 | mitigate | cumulative per-id reconciliation vs full_15_7j.xml from ten parsed SUMMARYs |
+| T-r4-158g-02 | Tampering | silent test loss across 15.8 | mitigate | per-id reconciliation vs full_15_7j.xml over thirteen parsed SUMMARYs and vs full_15_8f2.xml; checker NCs |
 | T-r4-158g-03 | Tampering | HANDOFF history | mitigate | old text under _PRE keys; string-preservation assert |
-| T-r4-158g-04 | Spoofing | AEIW reply | mitigate | sha256 stated by the orchestrator, pinned and gated; question line contains the exact sentence; executor never writes it |
-| T-r4-158g-05 | Tampering | (c) sentence | mitigate | inserted text sha256 == approved sentence before and after; test C + NCs (iv), (v) |
-| T-r4-158g-06 | Information disclosure | push / OSF | accept | none in 15.8 |
+| T-r4-158g-04 | Spoofing | DISC reply | mitigate | sha256 stated by the orchestrator, pinned and gated; line 1 cmp-equal to the presented question; the executor never writes it |
+| T-r4-158g-05 | Tampering | inserted passages | mitigate | sha256 of each passage before and after insertion; test C + NCs (iv)–(vi) |
+| T-r4-158g-06 | Tampering | spec updates beyond those declared | mitigate | the failing set must equal 15.8f4's dry-run set before any test edit; edits limited to expected strings |
+| T-r4-158g-07 | Information disclosure | push / OSF | accept | none in 15.8 |
 </threat_model>
 
 <verification>
-- AEIW gated against the orchestrator's sha256; sentence inserted byte-for-byte; test C green with its NCs; review
-  banked; check_15_8g.py passes; HANDOFF and W4a depends_on asserts pass; decision_rules.yaml locked false; n_regions_min 7.
+- The DISC reply is gated against the orchestrator's sha256, and the passages are inserted byte for byte.
+- Test C is green with its NCs; the declared spec updates are exactly the expected set.
+- The review is banked.
+- check_15_8g.py passes both reconciliations.
+- The HANDOFF and W4a depends_on asserts pass.
+- decision_rules.yaml locked false; n_regions_min 7; nothing pushed.
 </verification>
 
 <success_criteria>
-- 15.8 closes with R2–R7 resolved or carried as Carter-dispositioned items, the asthma EUR EAF diagnostic disclosed in
-  measured numbers in Carter's approved wording, a fresh brief-blind review, and W4a-T3 next.
+- 15.8 closes with:
+  - R2–R7 resolved, or carried as Carter-dispositioned items;
+  - the asthma / type 2 diabetes allele-frequency finding and its correction (or the disclosed no-filter choice)
+    stated in measured numbers, in Carter's approved wording;
+  - kriging_rss pre-registered as a post-lock diagnostic;
+  - a fresh brief-blind review;
+  - one FULL reconciled across every 15.8 plan;
+  - W4a-T3 (or the OPEN items for Carter) next.
 </success_criteria>
 
 <output>
