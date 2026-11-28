@@ -35,7 +35,7 @@ must_haves:
     - "The Pre-Paste gains RESOLVED rows: R2 (15.8a2–a4 under Carter's Q-158R2 D, with the 15.8a audit as its measurement, not 15.8a alone), R3, R4, R5, R6, R7, Q-F3N, and the allele-frequency QC (Q-158EAFC → Q-158QC → Q-158DISC, 15.8f2–f4), each with commit and plan. The edits are made by one script, with old strings asserted unique; test_amendment_text.py is green with its negative control"
     - "Before the review, a text-vs-code table in the LOG maps each item to its code / manifest file:line at HEAD and to its DRAFT clause: R2–R7, Q-F3N, matched rounding, passages 1–4 (each number → the manifest column it is read from) and the 15.8e header flag (src/snakemake/scripts/ta_r4/cs_cross_purity.R:13, whose error list omits REFUSED_MULTI_KEY). A mismatch is fixed in the DRAFT only if the code is what a plan approved; a needed code fix (the :13 header included) is OPEN for Carter, not a STOP and not an edit here"
     - "A brief-blind Codex review runs exactly as 15.7j's did: the same W4a instruction and wrapper lines, codex-cli and model as recorded in disposition_15_7j.md, read-only sandbox, prompt = instruction + extract only, run from the repo root. Its output is banked byte for byte (sha256 and byte count) in ta-r4-W3f-15-8-AMENDMENT-REVIEW-as-received.md, with a disposition table whose row count equals the finding count. Each finding is verified at the reviewed HEAD with file:line. A finding on Carter's approved wording, or one that needs code, is OPEN for Carter (a HANDOFF entry, not a STOP)"
-    - "The SINGLE 15.8 FULL (Carter Q-158BATCH Q1) runs under Slurm: cascadelake, --mem=128G, -t from measured runtimes. Reconciliation (a), per id against data/r4/tmp/w3f/q157/full_15_7j.xml over the thirteen SUMMARYs 15.8a, a2, a3, a4, b, c, c2, d, e, f, f2, f3, f4 plus this plan: removed == the declared renames (none expected); added == the union of their `New test ids` plus test C; every declared spec update is passed → passed, or, when its id is itself new within 15.8, checked as added and passed; nothing else changes; 0 failed; totals == base read from full_15_7j.xml + Σ N_new read from the SUMMARYs (expected 2,694 + 76 + 2 + N_f4 + 1, i.e. 2,779 = 2,726 P / 53 S / 0 F for C1–C4, or 2,773 = 2,720 P / 53 S / 0 F for C5). Reconciliation (b), against the last FULL, full_15_8f2.xml (2,770): removed 0; added == the 15.8f3, 15.8f4 and 15.8g New ids, each passed; the 15.8f3 / f4 / g declared spec updates passed → passed; every other id identical"
+    - "The SINGLE 15.8 FULL (Carter Q-158BATCH Q1) runs under Slurm: cascadelake, --mem=128G, -t from measured runtimes. Reconciliation (a), per id against data/r4/tmp/w3f/q157/full_15_7j.xml over the thirteen SUMMARYs 15.8a, a2, a3, a4, b, c, c2, d, e, f, f2, f3, f4 (fourteen when the min-LD follow-on ta-r4-W3f-minld-method-none exists; <context>) plus this plan: removed == the declared renames (none expected); added == the union of their `New test ids` plus test C; every declared spec update is passed → passed, or, when its id is itself new within 15.8, checked as added and passed; nothing else changes; 0 failed; totals == base read from full_15_7j.xml + Σ N_new read from the SUMMARYs (expected 2,694 + 76 + 2 + N_f4 + N_minld + 1, N_minld = 0 without the follow-on, i.e. 2,779 = 2,726 P / 53 S / 0 F for C1–C4, or 2,773 = 2,720 P / 53 S / 0 F for C5). Reconciliation (b), against the last FULL, full_15_8f2.xml (2,770): removed 0; added == the 15.8f3, 15.8f4, (follow-on,) and 15.8g New ids, each passed; the 15.8f3 / f4 / g declared spec updates passed → passed; every other id identical"
     - "HANDOFF w4a_checkpoint.production_blockers: the seven keys W3f157_R2 … W3f157_R7 and W3f157_QF3N_premise must exist (any missing is STOP), and each becomes RESOLVED (plan, commit, Carter label) with its old text kept under <key>_PRE_2026_11_24. Every other ^W3f158 key becomes RESOLVED / CLOSED (or stays so if already) with old text under <key>_PRE_15_8g, except named OPEN items for Carter: W3f158f4_kriging_all_fits_reporting if present, and each review OPEN item added as W3f158g_*. Every pre-existing string value is still present; resume_on_reconnect is rewritten"
     - "ta-r4-W4a-amendment-draft-review-locks-PLAN.md frontmatter depends_on == [\"ta-r4-W3f-15-8-insert-review-and-close\"]; `git diff` of that file is that one line"
     - "No stop inside this plan except STOPs on a gate or identity mismatch; no src edit; no fit or pilot re-run; decision_rules.yaml locked: false; n_regions_min 7; no push, OSF, production fit or W4a-T3 lock"
@@ -131,6 +131,11 @@ Q-158DISC: question and options as in 15.8f4's <question>.
 6, 2, 2, 2 (a–f2: 76, matching reconcile_15_8f2.txt's 2,770 − 2,694), then 15.8f3 2, 15.8f4 6 (C1–C4) or 0 (C5), and
 this plan 1. 15.8f2's checker met one declared update whose id was new within 15.8 (checked as added). check_15_8g.py
 handles that case the same way.
+**Min-LD follow-on (conditional 14th SUMMARY).** If HANDOFF holds OPEN `W3f158f4_minld_method_none_followon`
+(15.8f4 Task 3, Carter Q-158BATCH3 Q4), then `ta-r4-W3f-minld-method-none-SUMMARY.md` must exist (else Task 1 STOPs).
+It joins the set after 15.8f4 (fourteen SUMMARYs), its `## New test ids` add N_minld to every expected total, and its
+`## Declared spec updates` and renames join the unions of Task 3 (a) and (b). Without that key the set stays thirteen
+and N_minld = 0.
 
 **Review invocation (as 15.7j).** Read the exact command, CLI path and model from disposition_15_7j.md run notes
 (codex-cli 0.166.0, model `gpt-6.1-sol`, read-only sandbox) and from the 15.7j LOG entry, and record them.
@@ -182,7 +187,8 @@ Declared spec updates (C1–C4 only; exactly 15.8f4 SUMMARY's `## Expected 15.8g
   eaf_qc_applied.tsv's removals in that trait × region; it expects passage 3's `new` clause.
 
 Expected FULL: 2,694 + Σ N_new of the thirteen SUMMARYs + 1 = 2,779 = 2,726 P / 53 S / 0 F (C1–C4) or 2,773 =
-2,720 P / 53 S / 0 F (C5). Against full_15_8f2.xml (2,770): +9 (C1–C4) or +3 (C5).
+2,720 P / 53 S / 0 F (C5). Against full_15_8f2.xml (2,770): +9 (C1–C4) or +3 (C5). With the min-LD follow-on, each
+total and each `+` grows by its N_minld (and P by its passed count).
 </new_tests>
 
 <tasks>
@@ -203,6 +209,10 @@ Expected FULL: 2,694 + Σ N_new of the thirteen SUMMARYs + 1 = 2,779 = 2,726 P /
        - `git rev-parse HEAD > $Q8/start_15_8g.txt`.
        - Assert the frontmatter depends_on (must_haves truth 1), and that `<hold_note>` holds the 15.8f3 paragraph and
          `<replan_note>` is present.
+       - Min-LD follow-on (<context>): if HANDOFF `w4a_checkpoint.production_blockers` has `W3f158f4_minld_method_none_followon`
+         with an OPEN value and `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-minld-method-none-SUMMARY.md`
+         does not exist, STOP. If it exists, record it as the 14th SUMMARY in `$Q8/summary_set_15_8g.txt`, which
+         check_15_8g.py reads.
        - Re-run every gate of 15.8f4 Task 1 step 1 exactly as `$Q8/gate_15_8f4.txt` records them.
     2. Q-158DISC.
        - The resume message's sha256 must equal `sha256sum` of the reply file, else STOP.
@@ -287,7 +297,8 @@ Expected FULL: 2,694 + Σ N_new of the thirteen SUMMARYs + 1 = 2,779 = 2,726 P /
     1. Submit the FULL job per <context> and record the job id, node, HEAD, elapsed time and MaxRSS.
     2. `$Q8/check_15_8g.py` (from check_15_8f2.py and the 15.8f3 targeted checker).
        (a) Against full_15_7j.xml:
-           - NEW = the union of the `## New test ids` sections of the thirteen SUMMARYs, plus test C.
+           - NEW = the union of the `## New test ids` sections of the SUMMARYs in `$Q8/summary_set_15_8g.txt` (thirteen,
+             or fourteen with the min-LD follow-on), plus test C.
            - Declared = the union of their `## Declared spec updates`, plus this plan's.
            - Renames = as declared.
            - Sections are parsed: junit ids one per line. A missing section or a malformed line is STOP; nothing is
