@@ -4153,3 +4153,12 @@ Carter reply Q3 (verbatim, selected option): Their arm's filtered copy (Recommen
 Q4 (Min-LD): If the chosen rule pushes a fit below a min-LD bound (overlap, coverage or min-use), the fit job would error instead of recording 'method none'. 15.8f3 reports any such crossing before you choose. If one occurs, what should 15.8f4 do?
 Carter reply Q4 (verbatim, selected option): Plan the code fix
 ```
+
+## 2026-11-28 — DEC-2026-11-28-ta-r4-ukb-af-neale-ncalled-correction: correction to DEC-2026-11-27-ta-r4-ukb-af-neale-download (Neale n_called is not constant; orchestrator amendment 2026-11-28)
+
+- **Correction:** the Approximation bullet of DEC-2026-11-27-ta-r4-ukb-af-neale-download writes `n_called 361,194
+  (measured; …)` as if constant. Measured over every row of the pinned file in 15.8f3 Task 1 step 5(c) (Slurm 2127850,
+  data/r4/tmp/w3f/q158/neale_verify_15_8f3_2127850.out): n_called varies by variant: 361,194 at 12,413,380 of
+  13,791,467 rows (modal; 133 distinct values) (measured). Every later record uses this wording; the earlier entry
+  stays as written (append-only).
+- **Not authorized:** nothing beyond the corrected entry; no production change.

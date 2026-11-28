@@ -1,0 +1,4 @@
+rel_path	size_bytes	sha256	source
+data/processed/sumstats_harmonized/asthma.AFR.grch38_backup.tsv.bgz	487376748	ffa899680245c9fa9aae21621d5b879698bb78d0c75d35752d1956de3a45f881	GRCh38 input of the AFR lift (job_AFR.sh); data_sources.yaml asthma AFR lifted_from; orchestrator amendment 2026-11-28 (Rule-4 STOP 1)
+data/raw/region_analysis/sumstats/asthma.AFR.raw.gz	597807518	80d59a041dc78eefba9576e145e86394abddbc8b23eb0177ebf7a73e8c9fec7b	GBMI 2021 Asthma_Bothsex_afr_inv_var_meta_GBMI_052021_nbbkgt1.txt.gz per config/datasets.yaml gbmi_asthma, base_url https://gbmi-sumstats.s3.amazonaws.com; per config, not checksum-verified; seeded 1,000-row sample across all chromosomes equal to the harmonized GRCh38 input
+data/r4/sumstats/liftover_strand/work_AFR/lifted.bed	735077130	324137d1d6985b5290fde05fb72e18ce743970d245168540a4b172bb37e5023e	script_used.sh liftOver output; AFR
