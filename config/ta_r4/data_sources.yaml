@@ -131,3 +131,21 @@ sources:
     public: true
     build: GRCh38
     checksum: null
+
+  neale_ukb_round2_variants:
+    name: Neale lab UK Biobank GWAS round 2 variant annotations (variants.tsv.bgz)
+    url: data/r4/inputs/neale_ukb_round2
+    source_url: https://broad-ukb-sumstats-us-east-1.s3.amazonaws.com/round2/annotations/variants.tsv.bgz
+    license: Neale lab public UK Biobank GWAS round 2 summary data (public release)
+    public: true
+    build: GRCh37
+    checksum: {sha256: e7f035e9264536b416e7b7a514dd863bd508dc380f40e48f12ffbc7c06891ea5, manifest: .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/neale_ukb_variants_sha256.tsv}
+
+  grch37_fasta_hs37d5:
+    name: GRCh37 FASTA hs37d5 (1000 Genomes phase 2 reference, as named by the 1000G Phase 3 VCF headers)
+    url: data/r4/inputs/grch37_fasta
+    source_url: https://ftp.1000genomes.ebi.ac.uk/vol1/ftp/technical/reference/phase2_reference_assembly_sequence/hs37d5.fa.gz
+    license: 1000 Genomes Project reference (public, Fort Lauderdale / 1000G data reuse terms)
+    public: true
+    build: GRCh37
+    checksum: {sha256: e9157e19a95e01dfc47080b5b6aa559c861de90b9934c2ea7c49cd5ec49e0285, manifest: .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/grch37_fasta_hs37d5_sha256.tsv}

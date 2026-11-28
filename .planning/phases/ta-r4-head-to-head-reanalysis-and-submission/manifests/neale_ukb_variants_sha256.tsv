@@ -1,0 +1,2 @@
+rel_path	size_bytes	sha256	source
+data/r4/inputs/neale_ukb_round2/variants.tsv.bgz	916143947	e7f035e9264536b416e7b7a514dd863bd508dc380f40e48f12ffbc7c06891ea5	https://broad-ukb-sumstats-us-east-1.s3.amazonaws.com/round2/annotations/variants.tsv.bgz; ETag "92bb78786e37a20b65f35ba319dce260-110"; Last-Modified Wed, 03 Feb 2021 07:26:02 GMT; fetched 2026-11-28 (fetch_verified, login node)
