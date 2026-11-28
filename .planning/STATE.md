@@ -26,7 +26,16 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-11-27 — **TRACK A ta-r4: W3f 15.8f2 COMPLETE at the Q-158EAFC STOP (asthma EUR EAF complement check after Carter's Q-158AEIW Hold). NEXT = Carter Q-158EAFC. 15.8g HELD. NOT PUSHED (1ad84091, 4aeef4a5, 5cdc9262 + records).** (★ RESUME HERE — LATEST ★)
+## 2026-11-28 — **TRACK A ta-r4: W3f 15.8f3 COMPLETE at the Q-158QC STOP (EAF QC candidate rules C1-C5 measured on all 8 r4 sumstats inputs after Carter's Q-158EAFC; no rule applied). Q-158QC answered C4 (2026-11-28); 15.8f4 next; 15.8g HELD. NOT PUSHED (5bd8a4a4, f892fb04, 6946b866, 2eb2d3da + records).** (★ RESUME HERE — LATEST ★)
+
+- Gates incl. Q-158EAFC / UKAF / BATCH / BATCH2 / BATCH3 rc 0 (15 NCs rc 2); five DECs + the n_called correction; 15.8g depends on 15.8f3 and 15.8f4.
+- Orchestrator amendments 2026-11-28: AFR GRCh38 input = asthma.AFR.grch38_backup.tsv.bgz (STOP 1); C3 tokens yes / no (STOP 2); Neale n_called varies by variant.
+- Neale UKB round 2 variants and hs37d5 pinned; reference tables (eur489, ukb_neale, afr661, afr504) and panel keys pinned; every identity holds key by key (83 measured fit keys reconstructed exactly).
+- qualifying (R1, R3, R4): ['C4'] (R1 known rows, R3 arm invariance, R4 no contradicted removal; R2 informational). Tables: eaf_qc_candidates_crosstab.tsv 8ce8dd51…; eaf_qc_candidates_removed.tsv 54d16736…; eaf_qc_candidates_fit_keys.tsv 6e7bc8ce….
+- F / G green (Slurm 2129260); 26 NCs OK; targeted run (Slurm 2132288) reconciled; FULL deferred to 15.8g.
+- Q-158QC answered C4 (2026-11-28; reply file uncommitted, gated by 15.8f4). NEXT = plan / run 15.8f4 (implement C4). decision_rules.yaml locked: false; n_regions_min 7; no fit, no OSF; NOT PUSHED.
+
+## 2026-11-27 — **TRACK A ta-r4: W3f 15.8f2 COMPLETE at the Q-158EAFC STOP (asthma EUR EAF complement check after Carter's Q-158AEIW Hold). NEXT = Carter Q-158EAFC. 15.8g HELD. NOT PUSHED (1ad84091, 4aeef4a5, 5cdc9262 + records).** (★ SUPERSEDED 2026-11-28 by the 15.8f3 block ★)
 
 - Gates incl. Q-158AEIW rc 0 (3 NCs rc 2); DEC-2026-11-27-ta-r4-asthma-eur-eaf-sentence-held; 15.8g depends on 15.8f2 (hold note).
 - GBMI raw pinned (1,000/1,000 seeded rows equal the GRCh38 input). orientation_eaf.py additive only (ast check + NC; aggregate 7ad5ce50…80c0).

@@ -2147,3 +2147,97 @@ index c517ffb7..a0ffd52e 100644
   0 removed, 0 changes. Checker NC: full_15_8f.xml as NEW → CHECK FAIL.
 - No production fit, no OSF, no lock, no DRAFT edit; decision_rules.yaml locked: false, n_regions_min 7. NOT PUSHED.
   NEXT = Carter Q-158EAFC (the orchestrator writes the reply and its sha256).
+
+## 2026-11-28 — W3f 15.8f3 (Carter Q-158EAFC "Treat as a data defect: plan a correction": candidate allele-frequency QC rules C1-C5 measured on all 8 r4 sumstats inputs, arm and ancestry reference scopes, per-fit-key bounds; Neale UKB and hs37d5 pinned; GRCh37 addendum to 15.8f; no rule applied; no FULL (Q-158BATCH Q1); stops at Q-158QC; no fit; no push)
+
+- Start 0fd0a6a1 (plan expected b031935a; b031935a..0fd0a6a1 touches only the 15.8g PLAN, an edit target of Task 1 step 3, not
+  an input). Gates (gate_run_15_8f3.sh -> gate_15_8f3.txt, OVERALL FAIL=0): every 15.8f2 gate again (gate_157j.sh; gate_158.sh
+  ten 15.8f QIDs + Q-158AEIW, tracked since 1ad84091; tracked-file checks incl. AEIW; gate_158r2.sh; gate_158a2.sh Q-158OR
+  Q-158PAL Q-158EL). Q-158EAFC and Q-158UKAF added to gate_158.sh (full file name F[], question sed-copied; `diff` vs
+  gate_158.pre_15_8f3.sh adds only the two blocks); EAFC tail, the two line-1 table sha256 == sha256sum == eafc_tables_15_8f2.sha256,
+  as-shown sha256 e5c10036...e852; UKAF tail. Q-158BATCH / BATCH2 / BATCH3 gated by the new gate_158batch.sh (copy + cmp,
+  sha256, four whole reply lines with sed-copied labels byte-compared, tail -n 1 == Q4 line). NCs (gate_nc_15_8f3.txt):
+  15 rc 2 (mutate / label Hold / one sha256 character, for each of the five QIDs), real gates rc 0 after; EAFC wrong tail
+  and wrong table sha256 fail. gate_reply.py free-text dry run: accept rc 0, mismatch rc 2.
+- Targeted selection recorded before any test/src edit: 30 files by `git grep -l` (case-sensitive) over tests/ for
+  orientation_eaf, measure_fit_eligibility, data_sources.yaml, eaf_qc_candidates, fetch_verified, grch37, hs37d5, neale and
+  this plan's manifests, + test_storage_on_rs1.py, test_live_pins.py (targeted_files_15_8f3.txt); collect-only of selection +
+  QUICK + PINS = 1,371 unique ids (Slurm 2127755, HEAD 5bd8a4a4 = start + docs only).
+- 5bd8a4a4: five DECs (DEC-2026-11-27-ta-r4-eaf-complement-correction-planned, -ukb-af-neale-download, -q158batch,
+  -q158batch2, -q158batch3; dec_15_8f3.py; six quotes cat + cmp equal; prefix cmp -n); 15.8g depends_on adds
+  eaf-qc-rule-design and eaf-qc-rule-implement + hold-note paragraph (numstat 7 / 1); PLAN-INDEX 15.8f3 / 15.8f4 rows,
+  15.8g row, 15.8 order; the six Carter files and this PLAN committed.
+- Rule-4 STOPs (2026-11-28) and orchestrator amendments (minimal plan-text edits, anchors asserted unique, amend_15_8f3.py;
+  committed with f892fb04): orchestrator amendment 2026-11-28 (Rule-4 STOP 1): the AFR harmonized GRCh38 input is
+  asthma.AFR.grch38_backup.tsv.bgz (job_AFR.sh; sha256 ffa89968...f881 == data_sources.yaml asthma AFR lifted_from); the
+  plan-named asthma.AFR.tsv.bgz is GRCh37 (19,695,660 lines vs the raw file's 20,274,980; 11 of 1,000 seeded rows matched).
+  orchestrator amendment 2026-11-28 (Rule-4 STOP 2): C3 token set {yes} / false {no} for is_diff_AF_gnomAD and
+  is_strand_flip (measured: only yes / no in both GBMI raw files); any other value stays a STOP; test G case added.
+  orchestrator amendment 2026-11-28 (Neale n_called wording): n_called varies by variant: 361,194 at 12,413,380 of 13,791,467
+  rows (modal; 133 distinct values) (measured); applied to every plan occurrence (the planner's first-data-rows note kept);
+  DEC-2026-11-28-ta-r4-ukb-af-neale-ncalled-correction appended (append-only).
+- f892fb04: manifests/eaf_qc_inputs_sha256.tsv: asthma.AFR.grch38_backup.tsv.bgz, asthma.AFR.raw.gz (80d59a04...fec7b),
+  work_AFR/lifted.bed (324137d1...023e; both == planner). AFR raw header == EUR RAW_HEADER; seeded Random(20261127) 1,000 of
+  20274980 lines: 1000 of 1000 (Slurm 2127991); NC (one EAF changed) STOPs.
+- 6946b866: Neale (login node, nice -n 19; fetch_verified): HTTP 200, 916,143,947 bytes, ETag "92bb78786e37a20b65f35ba319dce260-110",
+  Last-Modified 2021-02-03; the S3 listing of round2/annotations/ holds no README or manifest that defines AF, so the column
+  identities are the recorded definition. Slurm 2127850: sha256 e7f035e9...1ea5, md5 4fc9936b...6e72; ETag reproduced with
+  8 MiB parts (110); header == planner; 0 autosomal failures of AC == n_het + 2 n_hom_var, AF == AC / (2 n_called) at 6
+  significant digits, variant == chr:pos:ref:alt (chrX 427,164 rows counted only); n_called varies by variant: 361,194 at
+  12,413,380 of 13,791,467 rows (modal; 133 distinct values); GRCh37 build check 103,170 of 103,258 (0.999148). hs37d5 (login
+  node, nice -n 19): 4 files 200 at the planner sizes; Slurm 2127852: read through the published .gzi (no derived file),
+  25 primary contig lengths == the pinned VCF ##contig (b37), M5 (recorded, not checked; none published): 1:1b22b98c 2:a0d9851d 3:fdfd8118 4:23dccd10 5:0740173d 6:1d3a93a2 7:618366e9 8:96f514a9 9:3e273117 10:988c28e0 11:98c59049 12:51851ac0 13:283f8d78 14:98f3cae3 15:e5645a79 16:fc9b1a7b 17:351f64d4 18:b15d4b2d 19:1aacd71f 20:0dec9660 21:2979a608 22:a718acaa X:7e0e2e58 Y:1fa34747 MT:c68f5267.
+  data_sources.yaml neale_ukb_round2_variants, grch37_fasta_hs37d5 (numstat 18 / 0); storage / labels tests green.
+- 2eb2d3da: src/python/ta_r4/eaf_qc_candidates.py (the only src change), tests F / G, manifests eaf_qc_derived_sha256.tsv, the
+  three candidate manifests and the GRCh37 addendum. RED (Slurm 2128163; module removed, restored sha256-equal): both
+  ImportError. UKB frequency search: recorded in $Q8/ukb_af_search_15_8f3.txt (a record, not a STOP). Panel keys (Slurm
+  2128116): parse check OK, NC (x <- readRDS(pp)$R) fails; 175 panels (145 EUR + 30 AFR), 771,252 rows; 145 of 145 EUR
+  key sets == eafc_panel_keys_15_8f2.tsv. Reference tables (Slurm 2128118, 2128240): 127 files, module build byte-identical
+  to the script build (127 / 127); plink PLINK v1.90b6.21 64-bit (19 Oct 2020) sha256 47ec461f1768cce1529e226654329268eacd9ca96ee62db4558fa04c4c3d51e4.
+  Reference checks: reference: panel keys missing from their arm table: 0 []; reference: afr661 vs AFR_AF beyond 4-decimal rounding at panel SNVs: 0 []; reference: afr661_d n 535005 median 6.051437216325617e-07 max 4.992435703488063e-05 >0.05 0 >0.1 0; reference: eur489_d n 70835 median 0.0006413087934560302 max 0.009074437627811849 >0.05 0 >0.1 0; reference: ukb_d n 99772 median 0.0051656829847671875 max 0.7831039668433031 >0.05 823 >0.1 40.
+- Driver (Slurm 2129108, cascadelake, 1418 s, MaxRSS 11607936 KB): C3 asthma EUR: chained 377364 of 377364; is_diff_AF_gnomAD values {'no': 374011, 'yes': 3353}; is_strand_flip values {'no': 377116, 'yes': 248}; C3 asthma AFR: chained 261183 of 261183; is_diff_AF_gnomAD values {'no': 260471, 'yes': 712}; is_strand_flip values {'no': 261148, 'yes': 35}.
+  Identities key by key ($Q8/eafqc_identities_15_8f3.txt): identity measured_fit_keys OK; identity measured_fit_keys_n OK; identity c4_asthma OK; identity c4_t2d OK; identity panel_keys_eur OK; identity k_membership OK; identity k_counts OK. Cross-tab blocks all sum to their
+  denominators; removed-manifest rows == rows removed by >= 1 listed flag; fit-keys rows 815 x 7 = 5,705; n_var_removed_pal 0
+  everywhere; trait-agnostic permutation byte-identical for all 8 inputs. Independent recount (eafqc_recount_15_8f3.py, never
+  imports the module) == the driver's denominators for all 8 inputs ({"asthma.AFR": {"catalog": 260362, "off_catalog": 821}, "asthma.EUR": {"catalog": 376093, "off_catalog": 1271}, "bmi.EUR": {"catalog": 24881, "off_catalog": 0}, "hypertension.EUR": {"catalog": 103923, "off_catalog": 124}, "stroke.AFR": {"catalog": 91998, "off_catalog": 223}, "stroke.EUR": {"catalog": 107674, "off_catalog": 98}, "t2d.AFR": {"catalog": 253527, "off_catalog": 218}, "t2d.EUR": {"catalog": 376940, "off_catalog": 0}}). GRCh37 addendum: {'sumstats_r4_orientation_eaf_asthma_eur_flipped.tsv|new_false': 1, 'sumstats_r4_orientation_eaf_asthma_eur_flipped.tsv|new_true': 5, 'sumstats_r4_orientation_eaf_asthma_eur_flipped.tsv|rows': 225, 'sumstats_r4_orientation_eaf_asthma_eur_flipped.tsv|undetermined': 6, 'sumstats_r4_orientation_eaf_asthma_eur_unflipped_control.tsv|new_true': 617, 'sumstats_r4_orientation_eaf_asthma_eur_unflipped_control.tsv|rows': 4525, 'sumstats_r4_orientation_eaf_asthma_eur_unflipped_control.tsv|undetermined': 617} disagreements 0 [].
+- measure_fit_eligibility helpers imported: fit_keys, _manifest (via fit_keys), arm_config + commands.fit_command (the
+  --ld-allele-aware value per arm), CAP (commands.SUSIE_MAX_VARIANTS); re-implemented (no helper): the region subset ->
+  allele-key catalog join -> allele-aware LD join of run_susie_rss.R:809-1075 / 186-300 with its fallbacks (AFR unfiltered,
+  overlap-0 retry), and a chain to the GBMI raw records tolerant of rows without exactly one candidate (oe.grch38_rows
+  raises). Real fit semantics used (B2); K two ways in the cross-tab k_two_ways. The 83 measured fit keys reconstruct
+  exactly (n_variants_pre_ld and n_variants).
+- Arm-scope rules act on every production arm, but each arm is checked against a different reference population (1000 Genomes EUR 489 for the 1kg and identity EUR arms, the Neale lab UK Biobank frequencies (n_called varies by variant: 361,194 at 12,413,380 of 13,791,467 rows (modal; 133 distinct values) (measured); ~361k white British per the Neale lab release description, cited, not measured) for the UKB arms, 1000 Genomes AFR661 or AFR504 for the AFR arms), so they give the arms different variant inputs and turn the LD-reference contrast into a QC contrast; only input-level rules (C1 ancestry scope, C2 ancestry scope, C3, C4, C5) keep every arm on identical variant inputs.
+- pilot membership (names only, LOG only): removed-manifest rows that are pre-lock pilot credible-set member keys (key or swap) in data/r4/tmp/w3f/q158/eafc_pilot_members_15_8f2.tsv (sha256 57e1d9a195c97557fa03c0018161a8416fc11ae6a9438bb71aefcd2e8ee1a932): C1 ancestry 0; C2 ancestry 0; C3 0; C4 0; C1 arm 0; C2 arm 0 (of 20967 removed-manifest rows; C5 removes none). Appears nowhere else.
+- kriging_rss / estimate_s_rss not run here; pre-registered as a post-lock diagnostic (Q-158BATCH2 Q4), clause in 15.8f4.
+- F / G green (Slurm 2129260, cascadelake; green_fg_15_8f3_2129260.xml): F 1815.24 s, G 3.45 s; 15.8f2 D 646.00 s and E
+  green after. NCs ($Q8/nc_15_8f3.txt; in place, restored by copy from nc_bak/, sha256 equal after;
+  PYTHONDONTWRITEBYTECODE=1): 26 NC OK (11 G and by-path, 15 F). A first round of F NCs ran
+  CONCURRENTLY and every F run rebuilds all four manifests, so none was attributable; it is marked SUPERSEDED and re-run
+  with rebuild NCs strictly sequential, pin NCs strictly sequential in a second chain (disjoint names; the other family's
+  names filtered), vi / xi alone; each F NC shows EXACTLY its expected failing names.
+- Rule (fixed in the plan) and result: ('C1', 'ancestry'): R1 32/32 -> True; R3 differing 0 of 1540 -> True; R4 contradicted 42 -> False; unverifiable 265 of 423; R2 (informational) keys crossing 1: ['A3_ukb|t2d|EUR|NC_NULL_02']; ('C1', 'arm'): R1 24/32 -> False; R3 differing 46 of 1540 -> False; R4 contradicted 0 -> True; unverifiable 27 of 45; R2 (informational) keys crossing 1: ['A3_ukb|t2d|EUR|NC_NULL_02']; ('C2', 'ancestry'): R1 32/32 -> True; R3 differing 0 of 1540 -> True; R4 contradicted 42 -> False; unverifiable 657 of 1275; R2 (informational) keys crossing 1: ['A3_ukb|t2d|EUR|NC_NULL_02']; ('C2', 'arm'): R1 26/32 -> False; R3 differing 146 of 1540 -> False; R4 contradicted 2 -> False; unverifiable 100 of 276; R2 (informational) keys crossing 1: ['A3_ukb|t2d|EUR|NC_NULL_02']; ('C3', '-'): R1 15/32 -> False; R3 differing 0 of 1540 -> True; R4 contradicted 236 -> False; unverifiable 1051 of 3456; R2 (informational) keys crossing 0: []; ('C4', '-'): R1 32/32 -> True; R3 differing 0 of 1540 -> True; R4 contradicted 0 -> True; unverifiable 0 of 30; R2 (informational) keys crossing 0: []; ('C5', '-'): R1 0/32 -> False; R3 differing 0 of 1540 -> True; R4 contradicted 0 -> True; unverifiable 0 of 0; R2 (informational) keys crossing 0: []. qualifying (R1, R3, R4): ['C4'].
+- Findings ($Q8/eafqc_findings_15_8f3.txt, sha256 a418d2a0f1eeae4b42521e1e69609bf4aea488b8adeb20342e8764cd308b6aba) and conditions line
+  ($Q8/eafqc_recommendation_15_8f3.txt, sha256 424c500541b9eb33d312d4510f915c169d4f61f7620a0fb2c06a4eaad04ab6e5) by eafqc_text_15_8f3.py from
+  the three committed manifests (eaf_qc_candidates_crosstab.tsv 8ce8dd51a19da8da5f65c366a9e3d701387944a5c4b1c28be0e466d0af1a58b4; eaf_qc_candidates_removed.tsv 54d167366ab7eab8b5f72917c6944b80b18fdb32c1d97b90e53d5862b1a3e15f; eaf_qc_candidates_fit_keys.tsv 6e7bc8ce6ae6bdfaf15e65ddd757b3d8c6306fcce97b2a7b010b9e756c35ce08); forbidden words asserted
+  absent; R2 NC (one crosses value set in a scratch fit-keys copy) changes the logged R2 of that candidate.
+- FULL deferred to 15.8g per Q-158BATCH Q1. Targeted run (Slurm 2132288): the 30 selected files + the 2 new ids, QUICK, PINS;
+  check_15_8f3.py: (a) collected 1373; start 1371; added 2; removed 0; (b) new ids passed: 2 of 2; (c) other ids 1371: absent from full_15_8f2.xml 28 (outside_full_scope 28: [('tests.m1.test_liftover', 2), ('tests.phase5.test_hess', 9), ('tests.phase9.test_harmonize_bbj', 7), ('tests.phase9.test_harmonize_finngen', 3), ('tests.phase9.test_sumstats_utils', 7)]; not accepted 0 []); outcome changes 0 []; (d) outcomes {'skipped': 16, 'passed': 1357}; PASS; NC (c): set to failure in the copy: tests.ta_r4.test_a1_allvars_secondary::test_allvars_table_has_both_ancestries_and_both_p12_keys; (d) outcomes {'skipped': 16, 'passed': 1357}; FAIL ["(c) absent not accepted [] changed [('tests.ta_r4.test_a1_allvars_secondary::test_allvars_table_has_both_ancestries_and_both_p12_keys', 'failed', 'passed')]"]; nc_c_rc=1; (d) outcomes {'skipped': 16, 'passed': 1357}; FAIL ["(a) added ['tests.ta_r4.test_eaf_qc_candidates::test_eaf_qc_candidate_manifests_rederive', 'tests.ta_r4.test_eaf_qc_candidates::test_eaf_qc_candidate_rules_trait_agnostic_and_hygiene', 'tests.ta_r4.test_verify_inputs::test_verify_command_production_fit'] removed []"]; nc_a_rc=1; (d) outcomes {'skipped': 16, 'passed': 1356, 'failed': 1}; FAIL ["(c) absent not accepted ['tests.phase9.test_harmonize_bbj::test_extract_bbj_zip'] changed []", '(d) failed > 0']; nc_o_rc=1
+- Q-158BATCH Q3 (both arm-scope options kept) and Q4 (15.8f4 drafts the disclosure sentence and has the single wording stop);
+  Q-158BATCH2 (15.8f4 rewrites the oriented sumstats; the palindrome rule measured and part of each C1 / C2 option; 0.1 only at
+  Q-158QC; kriging_rss post-lock diagnostic, clause in 15.8f4) and the orchestrator's 2026-11-27 decisions (hs37d5 local
+  decompress accepted, not needed; Neale ETag recorded, not a STOP; 83-row identity a STOP; pilot fits not re-run; R2
+  informational); Q-158BATCH3 (palindrome rule kept, MAF from the reference; the C2 union is the orchestrator's reading;
+  off-catalog removals measured; Q3 / Q4 for 15.8f4) and the orchestrator's 15.8f4 decisions (catalogs not rebuilt and proven
+  byte-identical; targeted tests + r4_heavy input test, single FULL at 15.8g; disclosure says the pilot fits predate the
+  correction).
+- LOCKED_PATHS: the new module (src/python/ta_r4) and the two data_sources.yaml entries (config/ta_r4) sit under
+  r4_lock_gate.LOCKED_PATHS, so they are frozen at the W4a-T3 lock like everything else there (no change made for it).
+- Orchestrator amendment 2026-11-28 (targeted-run check criterion (c)): the check first returned rc 1 only on (c), 28 ids
+  absent from full_15_8f2.xml (tests/phase9 17, tests/phase5 9, tests/m1 2; selected by the case-sensitive git grep, outside
+  the FULL tier's collected files). check_15_8f3.py now lists ids absent from the base as outside_full_scope, accepted only
+  if each passed or skipped in this run AND its test module is not among the modules full_15_8f2.xml collects (derived from
+  the base, not typed); anything else FAILs. Checker NCs: an outcome flipped in a copy of the base, an id removed from the
+  start list, and one outside_full_scope id set to failed in a copy of the run each FAIL. 15.8g's single FULL does not
+  collect these 28 ids.
+- No production fit, no OSF, no lock, no DRAFT edit; decision_rules.yaml locked: false, n_regions_min 7. NOT PUSHED.
+  Q-158QC answered C4 (2026-11-28; the orchestrator's reply file is uncommitted, 15.8f4 gates and commits it); 15.8f4 next.
