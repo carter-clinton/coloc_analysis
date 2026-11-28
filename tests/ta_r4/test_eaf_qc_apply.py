@@ -170,30 +170,106 @@ def test_qc_inputs_equal_the_measured_removals():
     assert APPLIED.read_text() == m.applied_manifest(reports)
 
 
-def test_production_reads_the_filtered_copies_and_diagnostics_the_oriented():
-    from ta_r4 import arms, paths
+def test_production_reads_the_filtered_copies_and_diagnostics_the_oriented(tmp_path, monkeypatch):
+    from ta_r4 import arms, commands, paths
     from ta_r4 import eaf_qc_candidates as c
+    from ta_r4 import measure_fit_eligibility as mfe
+    from ta_r4 import orientation_eaf as oe
+    from ta_r4 import run_qtl_group_r4 as QG
+    from ta_r4 import sumstats_orient as so
+    from . import test_sumstats_orient_consumers as K
     m = _mod()
     r = m.load_rule(str(REPO_ROOT))
     arm_scope = r["scope"] == "arm"
     assert paths.EAFQC_ARM_REFERENCE == (c.ARM_REFERENCE if arm_scope else None)
     pins = _pins()
-    for arm in arms.production_arms():
-        for anc in arms.arm_ancestries(arm):
-            for t in ("asthma", "t2d", "stroke", "bmi"):
-                ref = paths.EAFQC_ARM_REFERENCE[arm] if arm_scope else None
+    inputs = [(t, a) for t, a, _ in so.CATALOG_SOURCES]
+    assert inputs == K.PAIRS
+    prod = sorted(arms.production_arms())
+    assert len(prod) == 8
+    filtered = set()
+    for arm in prod:
+        ref = paths.EAFQC_ARM_REFERENCE[arm] if arm_scope else None
+        for t, anc in inputs:
+            if anc in arms.arm_ancestries(arm):
                 p = paths.sumstats_path(t, anc, arm)
-                assert p == paths.eafqc_sumstats_path(t, anc, ref)
-                assert ".r4_eafqc" in p
+                assert p == paths.eafqc_sumstats_path(t, anc, ref) == m.eafqc_out_path(t, anc, ref)
+                assert p in pins, p
+                filtered.add(p)
+    # rendered argv: fit / verify / coloc (all modes) / QTL_A3 / QTL_A2 / cross-purity name only filtered copies
+    argvs = []
+    for arm in prod:
+        cfg, anc = mfe.arm_config(arm), arms.arm_ancestries(arm)[0]
+        for t, a in inputs:
+            if a == anc:
+                argvs += [commands.fit_command(arm, t, a, K.REGION, cfg), commands.verify_command(arm, t, a, K.REGION)]
+        for row in K._rows(anc):
+            modes = commands.COLOC_MODES if commands.A1_FIT_ARMS.get(arm) == anc else ("susie",)
+            for mode in modes:
+                argvs += [commands.coloc_command(arm, row, "p12_primary", mode),
+                          commands.coloc_verify_command(arm, row, mode)]
+    for q in ("QTL_A3", "QTL_A2"):
+        rows = [{"qtl_row_id": f"{K.REGION}__EUR__{t}__eqtl__Whole_Blood__g", "region_safe": K.REGION, "trait": t,
+                 "source": "eqtl", "tissue": "Whole_Blood", "qtd": "QTD000356", "gene_id": "g",
+                 "molecular_trait_id": "g"} for t, a in inputs if a == "EUR"]
+        argvs += [QG.abf_command(q, x, K.REGION, "o.json", 1.0, "qtl_n_cs==0") for x in rows]
+        files = QG.group_inputs(q, rows)
+        ref = paths.EAFQC_ARM_REFERENCE[QG.fit_arm(q)] if arm_scope else None
+        assert sorted(f for f in files if "sumstats" in f) == sorted(
+            paths.eafqc_sumstats_path(t, "EUR", ref) for t, a in inputs if a == "EUR")
+        argvs.append(files)
+    purity = K._cross_purity_sumstats(tmp_path)
+    assert purity and set(purity) <= filtered, purity
+    argvs.append(purity)
+    named = [x for v in argvs for x in v if "data/r4/sumstats/" in x]
+    assert len(named) > 100 and set(named) <= filtered, sorted(set(named) - filtered)
+    assert not [x for v in argvs for x in v if x.startswith("data/processed") or ".r4_oriented." in x]
+    # repro arms, catalog_source_sumstats_path and oriented_sumstats_path are unchanged
     for arm in arms.ARMS:
-        for anc in arms.arm_ancestries(arm):
-            old = (paths.oriented_sumstats_path("asthma", anc) if arms.ARMS[arm]["route"] == "r4"
-                   else f"data/processed/sumstats_harmonized/asthma.{anc}.tsv.bgz")
-            assert paths.pre_qc_sumstats_path("asthma", anc, arm) == old
+        for t, anc in inputs:
+            old = (paths.oriented_sumstats_path(t, anc) if arms.ARMS[arm]["route"] == "r4"
+                   else f"data/processed/sumstats_harmonized/{t}.{anc}.tsv.bgz")
+            assert paths.pre_qc_sumstats_path(t, anc, arm) == old
             if arms.ARMS[arm]["route"] != "r4":
-                assert paths.sumstats_path("asthma", anc, arm) == old
-    assert paths.oriented_sumstats_path("t2d", "EUR") == "data/r4/sumstats/t2d.EUR.r4_oriented.tsv.bgz"
-    assert any(".r4_eafqc" in k for k in pins)
+                assert paths.sumstats_path(t, anc, arm) == old
+    assert len(arms.ARMS) == 13
+    for (t, anc), src in zip(inputs, K.SOURCES):
+        assert paths.catalog_source_sumstats_path(t, anc) == src
+        assert paths.oriented_sumstats_path(t, anc) == f"data/r4/sumstats/{t}.{anc}.r4_oriented.tsv.bgz"
+
+    # the step 6 probe at function level: with paths.sumstats_path raising, the diagnostics still resolve
+    class Reached(Exception):
+        pass
+
+    def boom(*a, **k):
+        raise AssertionError("paths.sumstats_path called by a diagnostic")
+
+    monkeypatch.setattr(paths, "sumstats_path", boom)
+    monkeypatch.setattr(mfe, "fit_keys", lambda repo: [])
+    monkeypatch.setattr(so, "windows", lambda repo: [])
+    monkeypatch.setattr(so, "catalog_keys_by_region", lambda w, repo: {})
+    real = oe._read_tsv_dicts
+
+    def rd(p, **k):
+        if p.endswith("prelock_pilot_fits.tsv"):
+            raise Reached
+        return real(p, **k)
+
+    monkeypatch.setattr(oe, "_read_tsv_dicts", rd)
+    pk = tmp_path / "pk.tsv"
+    pk.write_text("panel_path\tkey\nx\ty\n")
+    with pytest.raises(Reached):
+        oe.exposure_data(str(REPO_ROOT), [], str(pk), str(pk))
+    seen = []
+
+    def rows_(repo, tabix, p, *a):
+        seen.append(p)
+        raise Reached
+
+    monkeypatch.setattr(oe, "_rows", rows_)
+    with pytest.raises(Reached):
+        c._window_rows(str(REPO_ROOT), "tabix", "t2d", "EUR", [("r", "1", 1, 2)], {})
+    assert seen == [so.source_path("t2d", "EUR")]
 
 
 def test_filtered_eligibility_equals_the_reconstruction():

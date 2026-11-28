@@ -641,7 +641,7 @@ def exposure_data(repo, rows, panel_keys_tsv, members_tsv) -> dict:
     prov.append(("1kg.EUR", g1k["name"], g1k["build"], "", "not applicable"))
     pairs = [r for r in mfe._manifest(repo) if r["ancestry"] == "EUR"
              and ({r["trait_a"], r["trait_b"]} & set(EAFC_FIT_TRAITS))]
-    arm_paths = [(a, t, _paths.sumstats_path(t, "EUR", a)) for a in _arms.ARMS if "EUR" in _arms.arm_ancestries(a)
+    arm_paths = [(a, t, _paths.pre_qc_sumstats_path(t, "EUR", a)) for a in _arms.ARMS if "EUR" in _arms.arm_ancestries(a)
                  for t in EAFC_FIT_TRAITS]
     pilot_rows = _read_tsv_dicts(os.path.join(man, "prelock_pilot_fits.tsv"), skip_comment=True)
     fits = [(r["path"], r["trait"]) for r in pilot_rows

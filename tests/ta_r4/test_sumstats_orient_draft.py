@@ -70,7 +70,7 @@ def test_eligibility_manifest_records_the_oriented_sumstats():
     assert len(rows) == 815
     seen = set()
     for r in rows:
-        sp = paths.sumstats_path(r["trait"], r["ancestry"], r["arm"])
+        sp = paths.pre_qc_sumstats_path(r["trait"], r["ancestry"], r["arm"])
         assert arms.ARMS[r["arm"]]["route"] == "r4" and sp == paths.oriented_sumstats_path(r["trait"], r["ancestry"])
         assert r["sumstats_sha256"] == pins[sp], (r["arm"], r["trait"], r["ancestry"], r["region_safe"])
         seen.add(sp)

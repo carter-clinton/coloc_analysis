@@ -6,6 +6,7 @@ import csv
 import gzip
 import hashlib
 import os
+import re
 
 import pytest
 
@@ -335,7 +336,12 @@ def _check_pins(manifest, before):
     assert now[: len(old)] == old
     new = list(csv.reader([ln.decode() for ln in now[len(old):]], delimiter="\t"))
     want = [p for t, a, _ in so.CATALOG_SOURCES for p in (so.oriented_path(t, a), so.oriented_path(t, a) + ".tbi")]
-    assert [r[0] for r in new] == want
+    assert [r[0] for r in new if re.search(r"\.r4_oriented\.tsv\.bgz(\.tbi)?$", r[0])] == want
+    # the 15.8f4 filtered copies: presence and sha256 here (content is test_eaf_qc_apply test 4)
+    eafqc = [r[0] for r in new if re.search(r"\.r4_eafqc(_[a-z0-9]+)?\.tsv\.bgz(\.tbi)?$", r[0])]
+    assert len(want) + len(eafqc) == len(new)
+    from ta_r4 import eaf_qc_apply as qa
+    assert sorted(eafqc) == sorted(p for *_, o in qa.qc_outputs(qa.load_rule(str(REPO_ROOT))) for p in (o, o + ".tbi"))
     rows = list(csv.reader([ln.decode() for ln in old[1:]], delimiter="\t")) + new
     for path, sha, size, role in rows:
         p = REPO_ROOT / path

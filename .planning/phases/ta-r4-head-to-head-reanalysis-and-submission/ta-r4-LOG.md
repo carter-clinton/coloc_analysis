@@ -2241,3 +2241,18 @@ index c517ffb7..a0ffd52e 100644
   collect these 28 ids.
 - No production fit, no OSF, no lock, no DRAFT edit; decision_rules.yaml locked: false, n_regions_min 7. NOT PUSHED.
   Q-158QC answered C4 (2026-11-28; the orchestrator's reply file is uncommitted, 15.8f4 gates and commits it); 15.8f4 next.
+
+### 2026-11-28: 15.8f4 Task 2 steps 6-10 (EAF QC rule C4: path switch, diagnostics repoint)
+- Probe (data/r4/tmp/w3f/q158/probe_15_8f4.txt): with paths.sumstats_path raising, orientation_eaf.exposure_data raised (line 644); repointed to paths.pre_qc_sumstats_path (1 line); eaf_qc_candidates never calls sumstats_path (unchanged). After: none raises.
+- paths.py: EAFQC_ARM_REFERENCE = None (input-level C4), eafqc_sumstats_path, pre_qc_sumstats_path (old body verbatim); sumstats_path r4 route -> filtered copies. No frozen script edited.
+- Orchestrator decisions: (a) 11 tests/phase5 ids are baseline-known failures (files deleted in c2dfb089), data/r4/tmp/w3f/q158/baseline_known_failures_15_8f4.txt; (b) G allow-set adds eaf_qc_apply.py and eaf_qc_rule.yaml. Impact-after (Slurm 2135314) flipped 6 ids pass->failure: 4 declared (8a, 8c) + 2 undeclared, ruled as declared spec updates by the orchestrator (rulings 1, 2). PINS before == after.
+- Declared spec updates:
+- test_sumstats_orient_consumers::test_production_arms_read_only_oriented_sumstats (8a): expected paths are the filtered copies (paths.eafqc_sumstats_path; `.r4_eafqc.`), production reads them after the switch.
+- test_sumstats_orient_draft::test_eligibility_manifest_records_the_oriented_sumstats (8a): oriented-input table compared through paths.pre_qc_sumstats_path (w3f_fit_eligibility.tsv records the oriented inputs).
+- test_measure_fit_eligibility::test_argv_reads_the_corrected_asthma_lift line 50 (8c): `--sumstats` literal = data/r4/sumstats/asthma.EUR.r4_eafqc.tsv.bgz; line 52 rep["out"] unchanged.
+- test_measure_fit_eligibility::test_pinned_inputs_come_from_the_committed_manifests lines 140-141 (8c): sumstats_path literal = the filtered copy, sha256 prefix dbd48b51 (its pin).
+- test_eaf_qc_candidates::test_eaf_qc_candidate_rules_trait_agnostic_and_hygiene (8b, decision (b)): G grep allow-set = {eaf_qc_candidates.py, eaf_qc_apply.py, config/ta_r4/eaf_qc_rule.yaml}; the yaml names the removed manifest file, not the module.
+- test_sumstats_orient::test_oriented_pins_match_disk_and_track_b_is_unchanged (ruling 1, undeclared in the PLAN): oriented-pin comparison selects rows by file name *.r4_oriented.tsv.bgz(.tbi), not position; the r4_eafqc rows (== qc_outputs + .tbi) are checked for presence and sha256; Track B prefix check unchanged.
+- test_sumstats_orient_consumers::test_data_sources_record_the_oriented_copies (ruling 2, undeclared in the PLAN): expected path = paths.pre_qc_sumstats_path(...), data_sources.yaml r4_oriented still records the oriented copies.
+- Impact-after re-run (Slurm 2135822, impact_after2_15_8f4.xml): vs impact-before, only the hygiene test changed (failure → pass, declared); 11 tests/phase5 failures identical before/after. GREEN (Slurm 2135823) tests 1-5 pass; plan Task 2 <verify> rc=0.
+- Step-9 NCs (Slurm 2136894): 11/13 fail as required; (v) and (xi)-A mapped to tests that cannot reach the mutation. (v) re-targeted fails (Slurm 2137178). Table corrected: DEC-2026-11-28-ta-r4-eafqc-nc-table-corrected (Carter). All mutated files restored, sha256 equal.

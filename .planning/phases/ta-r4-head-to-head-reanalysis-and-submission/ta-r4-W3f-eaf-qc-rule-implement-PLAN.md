@@ -27,6 +27,7 @@ files_modified:
   - tests/ta_r4/test_eaf_qc_apply.py                                                                             # NEW: 6 junit ids
   - tests/ta_r4/test_sumstats_orient_consumers.py                                                                # declared spec update
   - tests/ta_r4/test_sumstats_orient_draft.py                                                                    # declared spec update
+  - tests/ta_r4/test_sumstats_orient.py                                                                          # declared spec update (orchestrator ruling 2026-11-28)
   - tests/ta_r4/test_measure_fit_eligibility.py                                                                  # declared spec update (lines 50 and 140-141 literals)
   - tests/ta_r4/test_eaf_qc_candidates.py                                                                        # declared spec update (G hygiene grep)
   - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/sumstats_r4_sha256.tsv               # rows appended only
@@ -590,14 +591,16 @@ Expected count: 6 (C1–C4), 0 (C5). 15.8g reads it from this SUMMARY's `## New 
          (ii) label → `C4` while candidate stays → 1 fails;
          (iii) apply skips off-catalog window lines → 2 fails;
          (iv) apply rewrites one kept line's EAF → 2 fails;
-         (v) the C1 / C2 palindrome branch drops the MAF clause → 2 fails;
+         (v) the C1 / C2 palindrome branch drops the MAF clause → 2 fails [corrected 2026-11-28, DEC-2026-11-28-ta-r4-eafqc-nc-table-corrected: 2 never calls
+              c1_remove_palindromic; enforcer = test_eaf_qc_candidates hygiene test];
          (vi) the check_out_path wrapper accepts `.r4_oriented.` → 3 fails;
          (vii) one filtered-copy sha256 character in sumstats_r4_sha256.tsv → 4 fails;
          (viii) one n_removed in eaf_qc_applied.tsv → 4 fails;
          (ix) one 15.8f3 removed-manifest rule flag `true` → `false` in a scratch copy given by path to the identity
               function → it names that key and nothing else;
          (x) sumstats_path reverted to oriented for one arm → 5 fails;
-         (xi) one diagnostic repoint reverted → 5 fails, and the matching rebuild test (A or F) fails;
+         (xi) one diagnostic repoint reverted → 5 fails, and the matching rebuild test (A or F) fails [corrected 2026-11-28, same DEC: A cannot reach
+              exposure_data(); enforcer = 5 only];
          (xii), (xiii) for test 6 run after Task 3 (listed there).
        - A test that does not fail on its NC = STOP.
     10. Commit `feat(ta-r4-W3f): allele-frequency QC rule <label> applied to the 8 r4 sumstats inputs (filtered copies,

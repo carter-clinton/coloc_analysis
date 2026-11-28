@@ -69,9 +69,24 @@ def oriented_sumstats_path(trait, anc):
     return f"{R4}/sumstats/{trait}.{anc}.r4_oriented.tsv.bgz"
 
 
-def sumstats_path(trait, anc, arm):
+EAFQC_ARM_REFERENCE = None  # input-level rule C4 (config/ta_r4/eaf_qc_rule.yaml); arm scope: {arm: ref}
+
+
+def eafqc_sumstats_path(trait, anc, ref=None):
+    """oriented_sumstats_path with the allele-frequency QC rule applied (15.8f4)."""
+    return f"{R4}/sumstats/{trait}.{anc}.r4_eafqc{'' if ref is None else '_' + ref}.tsv.bgz"
+
+
+def pre_qc_sumstats_path(trait, anc, arm):
+    """The pre-15.8f4 sumstats_path: the oriented inputs (diagnostics and the oriented-input records)."""
     if arms.ARMS[arm]["route"] == "r4":
         return oriented_sumstats_path(trait, anc)
+    return f"data/processed/sumstats_harmonized/{trait}.{anc}.tsv.bgz"
+
+
+def sumstats_path(trait, anc, arm):
+    if arms.ARMS[arm]["route"] == "r4":
+        return eafqc_sumstats_path(trait, anc, None if EAFQC_ARM_REFERENCE is None else EAFQC_ARM_REFERENCE[arm])
     return f"data/processed/sumstats_harmonized/{trait}.{anc}.tsv.bgz"
 
 

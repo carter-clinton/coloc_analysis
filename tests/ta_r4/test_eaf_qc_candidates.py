@@ -325,4 +325,5 @@ def test_eaf_qc_candidate_rules_trait_agnostic_and_hygiene(tmp_path):
                 any("tests" in a.name for a in n.names)]
     g = subprocess.run(["git", "grep", "--untracked", "-l", "eaf_qc_candidates", "--", "src", "workflow", "Snakefile*", "config"],
                        cwd=REPO_ROOT, capture_output=True, text=True).stdout.split()
-    assert set(g) <= {"src/python/ta_r4/eaf_qc_candidates.py"}, g
+    assert set(g) <= {"src/python/ta_r4/eaf_qc_candidates.py", "src/python/ta_r4/eaf_qc_apply.py",
+                      "config/ta_r4/eaf_qc_rule.yaml"}, g

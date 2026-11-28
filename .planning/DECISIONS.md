@@ -4200,3 +4200,20 @@ Carter reply (verbatim, selected option): C4
 Carter's typed reply in chat (2026-11-28), after the orchestrator showed him the full Q-158QC line 1 (body sha256 19f4ba628c705fd493eb1a11089a82557ad118fbca124ce1390c166dee6f603b) and the exact option labels:
 Proceed with C4
 ```
+
+## 2026-11-28 — DEC-2026-11-28-ta-r4-eafqc-nc-table-corrected: 15.8f4 Task 2 step-9 NC table, two enforcer mappings corrected; G allow-set includes eaf_qc_rule.yaml (Carter)
+
+- **Decider:** Carter, 2026-11-28, in chat (options "Re-map (v), drop A" and "Keep yaml, record DEC").
+- **Measured:** step-9 NCs, Slurm 2136894 (data/r4/tmp/w3f/q158/nc_15_8f4.txt, sha256 prefix fb536d7ed1d85d07): 11 of 13
+  failed as required; (v) rc=0 and (xi) rcs=[1, 0] did not. (ix) was covered in Task 2 step 4 (nc_15_8f4_task2.txt NC-B).
+- **(v):** the mapped test (T2, test_apply_deletes_exactly_the_flagged_lines) never calls c1_remove_palindromic (C4 does
+  not use it). Re-targeted at test_eaf_qc_candidates::test_eaf_qc_candidate_rules_trait_agnostic_and_hygiene, the same
+  mutation fails as required (Slurm 2137178, nc_15_8f4_v_retarget.txt, sha256 prefix 96c26db65e2e34a4; line 201).
+- **(xi):** test A (test_asthma_eur_flipped_eaf_manifests_rederive) runs but cannot reach orientation_eaf.exposure_data()
+  (its _join reads so.oriented_path). Test 5 fails as required and is (xi)'s only enforcer. A is dropped from (xi).
+- **G allow-set:** the PLAN's "exactly {eaf_qc_candidates.py, eaf_qc_apply.py}" was wrong: config/ta_r4/eaf_qc_rule.yaml
+  names the eaf_qc_candidates_removed.tsv manifest. Allow-set = those two plus the yaml.
+- **Impact before/after** (impact_before_15_8f4.xml vs impact_after2_15_8f4.xml, Slurm 2135822): one id changed outcome,
+  the hygiene test (failure → pass), a declared spec update. The 11 failures are identical before and after (tests/phase5,
+  baseline_known_failures_15_8f4.txt).
+- **Not authorized:** nothing beyond the table correction; no fits, no push.

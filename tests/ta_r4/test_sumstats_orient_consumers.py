@@ -41,7 +41,7 @@ def _prod_problems(argvs):
             if x.startswith("data/processed"):
                 bad.append((argv[:4], x))
             if i and argv[i - 1] in ("--sumstats", "--sumstats-a", "--sumstats-b", "--file") and "sumstats" in x \
-                    and ".r4_oriented." not in x:
+                    and ".r4_eafqc." not in x:
                 bad.append((argv[:4], x))
     return bad
 
@@ -89,7 +89,7 @@ def test_production_arms_read_only_oriented_sumstats(tmp_path):
     assert len(prod) == 8
     for arm in prod:
         for t, a in PAIRS:
-            assert paths.sumstats_path(t, a, arm) == f"data/r4/sumstats/{t}.{a}.r4_oriented.tsv.bgz", (arm, t, a)
+            assert paths.sumstats_path(t, a, arm) == paths.eafqc_sumstats_path(t, a), (arm, t, a)
     argvs = []
     for arm in prod:
         cfg, anc = m.arm_config(arm), arms.arm_ancestries(arm)[0]
@@ -109,13 +109,13 @@ def test_production_arms_read_only_oriented_sumstats(tmp_path):
         argvs += [QG.abf_command(q, r, REGION, "o.json", 1.0, "qtl_n_cs==0") for r in rows]
         files = QG.group_inputs(q, rows)
         assert sorted(f for f in files if "sumstats" in f) == sorted(
-            f"data/r4/sumstats/{t}.EUR.r4_oriented.tsv.bgz" for t, a in PAIRS if a == "EUR")
+            paths.eafqc_sumstats_path(t, "EUR") for t, a in PAIRS if a == "EUR")
         argvs.append(files)
     purity = _cross_purity_sumstats(tmp_path)
-    assert all(".r4_oriented." in p for p in purity), purity
+    assert all(".r4_eafqc." in p for p in purity), purity
     argvs.append(purity)
     assert _prod_problems(argvs) == []
-    assert sum(".r4_oriented." in x for v in argvs for x in v) > 100
+    assert sum(".r4_eafqc." in x for v in argvs for x in v) > 100
 
 
 # 2 (characterization: passes on the old code by design; NC (d) is its evidence)
@@ -188,7 +188,7 @@ def test_data_sources_record_the_oriented_copies():
         e = src[f"sumstats_{t}_{a}"]
         o = e["r4_oriented"]
         assert set(o) == {"path", "sha256", "from"}
-        assert o["path"] == paths.sumstats_path(t, a, "A3_1kg") == f"data/r4/sumstats/{t}.{a}.r4_oriented.tsv.bgz"
+        assert o["path"] == paths.pre_qc_sumstats_path(t, a, "A3_1kg") == f"data/r4/sumstats/{t}.{a}.r4_oriented.tsv.bgz"
         assert o["sha256"] == pin[o["path"]]
         # the file the copy was made from (the 15.8a2 harmonize report's src): the entry's url, except bmi EUR,
         # whose r4 input is the D-18 restored-allele file, not the url's data/processed file
