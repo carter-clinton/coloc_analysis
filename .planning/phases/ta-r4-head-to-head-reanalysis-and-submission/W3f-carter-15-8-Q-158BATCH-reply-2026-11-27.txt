@@ -1,0 +1,9 @@
+Questions Q-158BATCH (2026-11-27), asked together after Carter asked to settle everything at once ("Let's make sure everything is satisfied now so we don't have to go back and do it again"):
+Q1 (FULL runs): Drop the ~3 h FULL from the measurement-only plans (15.8f3, and 15.8f4 if it only adds code) and run targeted tests plus the quick tier instead, with one FULL at the 15.8g close reconciled per test id across every 15.8 plan?
+Carter reply Q1 (verbatim, selected option): One FULL at 15.8g (Recommended)
+Q2 (GRCh37 FASTA): Download and pin the 1000G hs37d5 FASTA (~3 GB, public; the reference the 1000G VCFs name) now, so the measurement is complete in one pass?
+Carter reply Q2 (verbatim, selected option): Download hs37d5 now (Recommended)
+Q3 (Rule scope): Should Q-158QC still offer the arm-scope rules, or only input-level rules?
+Carter reply Q3 (verbatim, selected option): Keep both, decide at Q-158QC
+Q4 (Disclosure): Should 15.8f4 draft the disclosure sentence from the measured numbers and stop once for your approval, rather than a separate round in 15.8g?
+Carter reply Q4 (verbatim, selected option): Draft it in 15.8f4 (Recommended)

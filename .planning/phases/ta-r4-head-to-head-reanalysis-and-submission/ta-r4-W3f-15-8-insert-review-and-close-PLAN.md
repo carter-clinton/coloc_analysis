@@ -4,7 +4,7 @@ plan: 15.8g
 slug: W3f-15-8-insert-review-and-close
 type: execute
 wave: 15.8g
-depends_on: ["ta-r4-W3f-15-8-review-suite-and-close", "ta-r4-W3f-asthma-eur-eaf-complement-check"]
+depends_on: ["ta-r4-W3f-15-8-review-suite-and-close", "ta-r4-W3f-asthma-eur-eaf-complement-check", "ta-r4-W3f-eaf-qc-rule-design", "ta-r4-W3f-eaf-qc-rule-implement"]
 gap_closure: true
 files_modified:
   - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158DISC-reply-<date>.txt   # written by the orchestrator; committed as received
@@ -61,6 +61,12 @@ must_haves:
 correction Carter orders at Q-158EAFC) and re-approved by Carter in its own question, after which this plan is
 re-planned: its gate list adds Q-158AEIW and Q-158EAFC, its FULL base becomes full_15_8f2.xml and its SUMMARY
 set adds 15.8f2.
+2026-11-27: Carter answered Q-158EAFC "Treat as a data defect: plan a correction"
+(DEC-2026-11-27-ta-r4-eaf-complement-correction-planned). 15.8f3 measures candidate QC rules and stops at Q-158QC;
+15.8f4 (ta-r4-W3f-eaf-qc-rule-implement, planned after Q-158QC) implements the chosen rule before this plan. The
+re-plan adds Q-158EAFC and Q-158QC to the gate list, runs the single 15.8 FULL (Q-158BATCH Q1) reconciled per id
+against full_15_8f2.xml over every 15.8 SUMMARY, and uses the disclosure sentence 15.8f4 drafts and Carter approves
+(Q-158BATCH Q4).
 </hold_note>
 
 <replan_note>

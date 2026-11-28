@@ -1,0 +1,9 @@
+Questions Q-158BATCH2 (2026-11-27), asked together so that 15.8f4 does not stop mid-run:
+Q1 (Apply how): How should 15.8f4 apply the chosen QC rule? (Only matters for an input-level rule; C5 changes nothing.)
+Carter reply Q1 (verbatim, selected option): Rewrite oriented sumstats (Recommended)
+Q2 (Palindromes): Palindromic SNVs (A/T, C/G) are measured separately because a complementary frequency there is indistinguishable from a strand flip. If you choose a C1/C2 rule, should it also remove palindromic SNVs?
+Carter reply Q2 (verbatim, selected option): Remove ambiguous ones (Recommended) — remove palindromic SNVs whose frequency is complementary to the reference or whose MAF is 0.4-0.6
+Q3 (Tolerance): Should Q-158QC offer only 0.1, or also the 0.05 and 0.15 variants as options?
+Carter reply Q3 (verbatim, selected option): Offer only 0.1 (Recommended)
+Q4 (kriging_rss): Pre-register kriging_rss now as a POST-lock diagnostic (reported, never used to drop variants)?
+Carter reply Q4 (verbatim, selected option): Pre-register as diagnostic (Recommended)

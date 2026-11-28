@@ -1,0 +1,9 @@
+Questions Q-158BATCH3 (2026-11-27), asked so that 15.8f3 and 15.8f4 run without a mid-run stop:
+Q1 (Palindromes): Since palindromic SNVs are already dropped from every fit by the allele-aware join, the BATCH2 palindrome rule only changes the rewritten sumstats files and each window's subset/coverage count. How should it stand?
+Carter reply Q1 (verbatim, selected option): Keep it, MAF from reference (Recommended)
+Q2 (Off-catalog): The chosen QC rule is measured on the catalog variants every fit uses. But the A1 'all variants' secondary table also reads window rows that aren't in the catalog. Should the rule apply to those rows too?
+Carter reply Q2 (verbatim, selected option): Apply to them too (Recommended)
+Q3 (Arm scope): Only if you pick an arm-scope rule: should the A1 and QTL secondary analyses read their fit arm's filtered copy, or the unfiltered oriented copy?
+Carter reply Q3 (verbatim, selected option): Their arm's filtered copy (Recommended)
+Q4 (Min-LD): If the chosen rule pushes a fit below a min-LD bound (overlap, coverage or min-use), the fit job would error instead of recording 'method none'. 15.8f3 reports any such crossing before you choose. If one occurs, what should 15.8f4 do?
+Carter reply Q4 (verbatim, selected option): Plan the code fix

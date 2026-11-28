@@ -4010,3 +4010,146 @@ Carter reply (verbatim, selected option): Measure it first
 Question Q-158AEIW (2026-11-27): DRAFT (c) asthma EUR EAF sentence, filled from the measurement you asked for in Q-158AEIM. Sentence: «As a diagnostic, not a filter: in asthma EUR the 225 rows flipped to the catalog's orientation agree less well in effect-allele frequency with the EUR type 2 diabetes file than its other rows (median |ΔEAF| 0.027 vs 0.005; 19 of 225 above 0.2, 14 of them indels). The file's REF allele matches the GRCh38 reference at 219 of the 225 (6 do not; 0 could not be checked against GRCh38); of the 15 matching rows above 0.2 the GRCh37 reference at the lifted position differs from that REF at 1, and of the 204 at or below 0.2 at 196 (5 matching rows could not be checked against the 1000 Genomes Phase 3 GRCh37 records). In a seeded sample of 4,525 of the file's unflipped rows (all 525 above 0.2 and up to 2,000 per allele class at or below it), the REF matches GRCh38 at 4,525 (0 do not; 0 could not be checked against GRCh38); of the 525 matching rows above 0.2 the GRCh37 reference differs at 0, and of the 4,000 at or below 0.2 at 0 (617 could not be checked against the GRCh37 records). Rows are flipped by allele key and no frequency filter is applied.». Insert this sentence? Tables: data/r4/tmp/w3f/q158/aeiw_crosstab_15_8f.tsv sha256 ce4a15cf6cadf7976c47a142f0c3573cff7e7d06b8b4a51be9875f7d0bb2b844; data/r4/tmp/w3f/q158/aeiw_rows_15_8f.tsv sha256 b21e4235dd6695baa9f07297e3a35172b9c0f229c02440cbc6efb8dee5aacc54
 Carter reply (verbatim, selected option): Hold — do not insert
 ```
+
+## 2026-11-27 — DEC-2026-11-27-ta-r4-eaf-complement-correction-planned: the complementary-frequency rows found in 15.8f2 are treated as a data defect; candidate allele-frequency QC rules applied to all 8 r4 sumstats inputs are measured in 15.8f3 and one is chosen at Q-158QC, then implemented in 15.8f4; no rule is applied before then (Carter, Q-158EAFC)
+
+- **Decider:** Carter, 2026-11-27. Q-158EAFC, `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158EAFC-reply-2026-11-27.txt` (sha256 `290560519175a02fc0af28514d81a34cec72c8eb0b1d006d748f05236447ca7c`), label
+  `Treat as a data defect: plan a correction` (last line asserted with `tail -n 1`). Gated in 15.8f3 Task 1 step 1 by
+  full file name (data/r4/tmp/w3f/q158/gate_158.sh Q-158EAFC, `F[]`, question `sed`-copied from line 1); gate record data/r4/tmp/w3f/q158/gate_15_8f3.txt; negative controls data/r4/tmp/w3f/q158/gate_nc_15_8f3.txt (one byte changed in the staged copy, label `Hold`, one sha256 character changed: each exit 2; the real gate rc 0 after); a
+  wrong expected tail line and a wrong table sha256 each fail. The two table sha256 values in its line 1 equal
+  `sha256sum` of both 15.8f2 manifests and data/r4/tmp/w3f/q158/eafc_tables_15_8f2.sha256.
+- **How the choice was made:** Carter chose from the orchestrator's chat summary, whose option labels were identical
+  to the file's; the question text he read was that summary, not line 1 of the file. The summary is pinned as
+  `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158EAFC-as-shown-2026-11-27.txt` (sha256 `e5c10036472e962f7f4a39292f5022301e0432896cafa3bd6f79422c8455e852`) and quoted below after the reply. The gated record is the
+  reply file.
+- **Measured (read by data/r4/tmp/w3f/q158/dec_15_8f3.py from the two 15.8f2 manifests, sha256 `cea895fc9b445bf511107a3068325aa78ad7b478c0458153281ceed579ef3ffc` per-row and
+  `531cfe77ccad8a05fd57e435f427f462776fe8293c20f1e992418e9148ddf433` cross-tab, re-checked):** against the EUR t2d file 69 of 216,330 joined non-palindromic asthma EUR rows are complementary; of the 60 with at least three sources the asthma file is the outlier at 19 and t2d at 11 (18 and 11 with 1000 Genomes agreeing); in production variant sets: 10 asthma rows of the 18 (in 18 asthma EUR fit keys; 7 of the 7 indels in a repeat (in_repeat_grch38); the 3 SNVs rs2235425, rs6475608, rs2349730 have GBMI raw_is_diff_AF_gnomAD set at 3 of 3) and 2 t2d rows of the 11 (rs132666, 6:82871839; in 10 t2d EUR fit keys); pre-lock pilot credible-set members among the 69 rows: 0 (asthma/t2d pilot fits, names only).
+- **Caveats (same manifests):** hypertension, BMI and stroke have no EAF at any joined indel (unavailable 25,088 / 25,088, 25,088 / 25,088, 25,088 / 25,088), so for EUR indels the sources are asthma, t2d and 1000 Genomes only; 1000 Genomes itself is the outlier at 48 of 25,056 unflipped asthma-join indels (cross-tab `verdict`, unflipped, indel, 1kg_outlier); EAF cannot show which allele BETA refers to, so every rule measured is a frequency rule.
+- **May supersede:** Q-158EAFC may supersede the no-frequency-filter stance of Q-158PAL A / Q-158AEI; decided at Q-158QC.
+  (Q-158PAL A in DEC-2026-11-25-ta-r4-sumstats-orientation; Q-158AEI "Disclose, no filter" in
+  DEC-2026-11-26-ta-r4-asthma-eur-eaf-disclose-no-filter.) Flipping by allele key (Q-158PAL A) stands. Both earlier
+  entries stay as written (append-only).
+- **Not authorized:** no fit, OSF posting, push or W4a-T3 lock; no production change (sumstats, catalog, panel, fit) until 15.8f4; decision_rules.yaml stays locked: false; n_regions_min stays 7; no DRAFT edit; no re-pin to make a check pass. Lifts nothing under D-28.
+
+```text
+Question Q-158EAFC (2026-11-27): asthma EUR effect-allele frequency complement check (15.8f2), measured after your Q-158AEIW Hold. Against the EUR type 2 diabetes file, 69 of 216,330 joined asthma EUR rows have complementary frequencies (|EAF + EAF_ref − 1| ≤ 0.1 with |ΔEAF| > 0.2): 16 of 225 flipped (12 of 21 indels) and 53 of 216,105 unflipped (5 of 17,536 indels); palindromic SNVs, reported apart, 90 of 35,986. Complement / rows with an EAF against the other sources: hypertension 1 / 78,177, BMI 0 / 11,080, stroke 1 / 81,220, 1000 Genomes EUR (exact allele key) 176 / 262,691. Of the 60 complement-vs-type 2 diabetes rows with at least three sources, the asthma file is the outlier at 19 (9 indels), the type 2 diabetes file at 11, another source at 0; all agree at 0, mixed 30; 9 have fewer than three sources. Counted only where 1000 Genomes is among the agreeing sources: asthma outlier at 18, type 2 diabetes outlier at 11 (1 outlier rows have no 1000 Genomes frequency). The four sumstats references are not independent: all four passed through this project's harmonizer, and, per the published study descriptions (not measured here), the type 2 diabetes, hypertension and BMI files include UK Biobank, as does the GBMI asthma file. Tolerance 0.05 / 0.15: asthma outlier at 9 / 22. Of the 19 asthma-outlier rows, 19 are in the GBMI raw file with the same alleles and the same frequency as our GRCh38 input (0 are not), GBMI flags is_diff_AF_gnomAD at 5 of them and is_strand_flip at 0; 5 are insertions and 4 deletions, 9 in a repeat (indels of the whole join: 8,701 / 16,387, 15,813 in a repeat). They fall in 7 of the 31 windows; 30 of the 145 production asthma EUR fit keys cover such a window (30 eligible) and 18 have such a row in their variant set; they are credible-set members at 0 rows in 0 of the 36 asthma EUR pre-lock pilot fits. The 11 type 2 diabetes-outlier rows fall in 3 windows; 10 of the 145 production t2d EUR fit keys cover such a window (10 eligible) and 10 have such a row in their variant set; they are credible-set members at 0 rows in 0 of the 32 t2d EUR pre-lock pilot fits. The executor recommends Treat as a data defect: plan a correction: the asthma file is the outlier with 1000 Genomes agreeing at 18 rows, 10 of them in the variant set of 18 production fit keys, 7 of those in a repeat; the type 2 diabetes file is the outlier with 1000 Genomes agreeing at 11 rows, 2 of them in the variant set of 10 production fit keys, 0 of those in a repeat. What next? Tables: .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/sumstats_r4_orientation_eaf_asthma_eur_complement_crosstab.tsv sha256 531cfe77ccad8a05fd57e435f427f462776fe8293c20f1e992418e9148ddf433; .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/sumstats_r4_orientation_eaf_asthma_eur_complement.tsv sha256 cea895fc9b445bf511107a3068325aa78ad7b478c0458153281ceed579ef3ffc
+Carter reply (verbatim, selected option): Treat as a data defect: plan a correction
+```
+```text
+Question as shown to Carter in chat (2026-11-27), copied from the orchestrator's AskUserQuestion call:
+Q-158EAFC: how should the asthma/t2d opposite-allele frequency finding be handled? (Asthma outlier at 18 rows and t2d at 11, both with 1000G agreeing. 10 asthma rows and 2 t2d rows are in production variant sets; 0 are pilot credible-set members. All asthma rows match the GBMI raw file. The pre-fixed rule says 'Treat as a data defect'. The indel evidence rests on 1000G alone; the 3 SNVs are flagged by GBMI itself.)
+Options shown: Hold — Change nothing yet; 15.8g stays held. | Disclose only — Keep every variant as is. Write a new DRAFT sentence giving these counts, for your approval, then re-plan 15.8g. | Treat as a data defect: plan a correction — Plan a pre-lock, trait-agnostic QC rule (e.g. drop variants whose EAF complements the reference). The rule's exact form comes back to you before any change, then disclosure and 15.8g.
+Selected: Treat as a data defect: plan a correction
+```
+
+## 2026-11-27 — DEC-2026-11-27-ta-r4-ukb-af-neale-download: the UKB arms' reference allele frequency is the Neale lab UK Biobank round 2 variants file, downloaded once and pinned, so the arm-scope candidates check every arm against its own panel's population (Carter, Q-158UKAF)
+
+- **Decider:** Carter, 2026-11-27. Q-158UKAF, `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158UKAF-reply-2026-11-27.txt` (sha256 `fe20dcbe3c36882edd169b5345a10b02916651fb26d8541808031383858a5e81`), label
+  `Neale lab UKB variants (Recommended)` (last line asserted with `tail -n 1`). Gated in 15.8f3 Task 1 step 1 by full
+  file name (gate_158.sh Q-158UKAF, `F[]`, question `sed`-copied); gate record data/r4/tmp/w3f/q158/gate_15_8f3.txt; negative controls data/r4/tmp/w3f/q158/gate_nc_15_8f3.txt (one byte changed in the staged copy, label `Hold`, one sha256 character changed: each exit 2; the real gate rc 0 after).
+- **Shown:** the chosen option was labelled `(Recommended)` by the orchestrator.
+- **What it authorizes:** exactly one download, the Neale lab UK Biobank round 2 variants file
+  (https://broad-ukb-sumstats-us-east-1.s3.amazonaws.com/round2/annotations/variants.tsv.bgz; 15.8f3 Task 1 step 5),
+  for the A3_ukb / A3_ukb_isect reference; one config/ta_r4/data_sources.yaml entry (`neale_ukb_round2_variants`);
+  nothing else.
+- **Approximation:** n_called 361,194 (measured; ~361k white British per the Neale lab release description, cited,
+  not measured) vs the 337k unrelated white-British UKB LD panel sample (per Weissbrod et al. 2020 / PolyFun, the
+  panel manifest's source, cited, not measured); no panel AF exists to check against, so the file's coverage of the
+  UKB arms' variant sets and its agreement with 1000 Genomes EUR_AF are measured instead. (n_called is the planner's
+  2026-11-27 range read; 15.8f3 Task 1 step 5 re-reads it over every row and the LOG records the result.)
+- **Consequence:** arm scope acts on every arm but with a different reference population per arm, so arm-scope rules
+  still give the arms different variant inputs; only input-level rules keep them identical.
+- **Not authorized:** no fit, OSF posting, push or W4a-T3 lock; no production change (sumstats, catalog, panel, fit) until 15.8f4; decision_rules.yaml stays locked: false; n_regions_min stays 7; no DRAFT edit; no re-pin to make a check pass. Lifts nothing under D-28.
+
+```text
+Question Q-158UKAF (2026-11-27): Carter asked (chat, 2026-11-27, verbatim): "no let's do this: The alternative would be to download UKB's own frequencies (the UKB imputation MFI files, or Pan-UKB). Each arm could then be checked against its own panel's population." Follow-up shown to Carter: Which UKB allele-frequency source should be downloaded and pinned for the UKB arms? The UKB LD tiles are from the ~337k unrelated white-British set, so the closest population match is best. Options: Neale lab UKB variants (Recommended) — public Neale lab GWAS variant file with allele frequency over ~361k white-British samples; closest public match to the 337k panel; no UKB access needed. | Pan-UKB EUR — public Pan-UKB variant manifest, EUR frequency over ~420k European-ancestry samples. | UKB imputation MFI — UKB's own imputation info files; needs UKB application access; cohort differs from the 337k panel subset.
+Carter reply (verbatim, selected option): Neale lab UKB variants (Recommended)
+```
+
+## 2026-11-27 — DEC-2026-11-27-ta-r4-q158batch: one FULL at 15.8g; hs37d5 downloaded and pinned now; both arm-scope options stay for Q-158QC; 15.8f4 drafts the disclosure sentence with the single wording stop (Carter, Q-158BATCH)
+
+- **Decider:** Carter, 2026-11-27. Q-158BATCH, `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158BATCH-reply-2026-11-27.txt` (sha256 `bbb5b982ce37bb9e98058e691df33146b4ce1317bc4b4a7011d1bbc9ab012ed5`); labels Q1
+  `One FULL at 15.8g (Recommended)`, Q2 `Download hs37d5 now (Recommended)`, Q3 `Keep both, decide at Q-158QC`, Q4
+  `Draft it in 15.8f4 (Recommended)`, each asserted as its whole `Carter reply Q<n> (verbatim, selected option): …`
+  line; `tail -n 1` == the Q4 line. Gated by data/r4/tmp/w3f/q158/gate_158batch.sh (its own block); gate record data/r4/tmp/w3f/q158/gate_15_8f3.txt; negative controls data/r4/tmp/w3f/q158/gate_nc_15_8f3.txt (one byte changed in the staged copy, label `Hold`, one sha256 character changed: each exit 2; the real gate rc 0 after).
+- **Shown:** Q1, Q2 and Q4 were shown with the chosen option labelled `(Recommended)` by the orchestrator; Q3 was not.
+- **Consequences:** no FULL in 15.8f3, nor in 15.8f4 if it only adds code; 15.8g's single FULL reconciles per id
+  across every 15.8 plan; hs37d5 (the GRCh37 reference the 1000 Genomes VCF headers name) is the one further download
+  (15.8f3 Task 1 step 6, one data_sources.yaml entry `grch37_fasta_hs37d5`); Q3 (both arm-scope options stay) and Q4
+  (15.8f4 drafts the disclosure sentence from the measured numbers and has the single wording stop) change nothing in
+  15.8f3.
+- **Not authorized:** no fit, OSF posting, push or W4a-T3 lock; no production change (sumstats, catalog, panel, fit) until 15.8f4; decision_rules.yaml stays locked: false; n_regions_min stays 7; no DRAFT edit; no re-pin to make a check pass. Lifts nothing under D-28.
+
+```text
+Questions Q-158BATCH (2026-11-27), asked together after Carter asked to settle everything at once ("Let's make sure everything is satisfied now so we don't have to go back and do it again"):
+Q1 (FULL runs): Drop the ~3 h FULL from the measurement-only plans (15.8f3, and 15.8f4 if it only adds code) and run targeted tests plus the quick tier instead, with one FULL at the 15.8g close reconciled per test id across every 15.8 plan?
+Carter reply Q1 (verbatim, selected option): One FULL at 15.8g (Recommended)
+Q2 (GRCh37 FASTA): Download and pin the 1000G hs37d5 FASTA (~3 GB, public; the reference the 1000G VCFs name) now, so the measurement is complete in one pass?
+Carter reply Q2 (verbatim, selected option): Download hs37d5 now (Recommended)
+Q3 (Rule scope): Should Q-158QC still offer the arm-scope rules, or only input-level rules?
+Carter reply Q3 (verbatim, selected option): Keep both, decide at Q-158QC
+Q4 (Disclosure): Should 15.8f4 draft the disclosure sentence from the measured numbers and stop once for your approval, rather than a separate round in 15.8g?
+Carter reply Q4 (verbatim, selected option): Draft it in 15.8f4 (Recommended)
+```
+
+## 2026-11-27 — DEC-2026-11-27-ta-r4-q158batch2: 15.8f4 rewrites the oriented sumstats; C1 / C2 remove ambiguous palindromic SNVs; Q-158QC offers 0.1 only; kriging_rss pre-registered as a post-lock diagnostic (Carter, Q-158BATCH2)
+
+- **Decider:** Carter, 2026-11-27. Q-158BATCH2, `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158BATCH2-reply-2026-11-27.txt` (sha256 `184c639a85fe35ca1a23f1d2e232b74c6ab42d6a49593414dd7d50c73e9494e4`); labels Q1
+  `Rewrite oriented sumstats (Recommended)`, Q2 `Remove ambiguous ones (Recommended) — remove palindromic SNVs whose
+  frequency is complementary to the reference or whose MAF is 0.4-0.6`, Q3 `Offer only 0.1 (Recommended)`, Q4
+  `Pre-register as diagnostic (Recommended)`, each asserted as its whole line (labels `sed`-copied, byte-compared);
+  `tail -n 1` == the Q4 line. Gated by gate_158batch.sh (its own block); gate record data/r4/tmp/w3f/q158/gate_15_8f3.txt; negative controls data/r4/tmp/w3f/q158/gate_nc_15_8f3.txt (one byte changed in the staged copy, label `Hold`, one sha256 character changed: each exit 2; the real gate rc 0 after).
+- **Shown:** all four chosen options were labelled `(Recommended)` by the orchestrator.
+- **Consequences for 15.8f3:** the palindrome rule of C1 / C2 is measured (per trait × ancestry and per fit key,
+  separately) and is part of what each C1 / C2 option removes; Q-158QC offers each candidate at the 0.1 tolerance only
+  (C2 at 0.2); the 0.05 / 0.15 counts stay as context.
+- **Consequences for 15.8f4:** it applies the chosen rule by rewriting the oriented sumstats; it drafts the kriging_rss
+  post-lock diagnostic clause (reported, never used to drop variants) and the disclosure sentence.
+- **Orchestrator decisions 2026-11-27:** an hs37d5 local decompress + index is accepted as the same sequence (both
+  pinned; contig lengths must match); the Neale multipart ETag is recorded, not a STOP (size + sha256 + the per-row
+  identities suffice); the 83-row fit-key identity stays a STOP, built with the imported measure_fit_eligibility
+  helpers; pre-lock pilot fits are not re-run after the correction; R2 (bound crossings) is informational.
+- **Not authorized:** no fit, OSF posting, push or W4a-T3 lock; no production change (sumstats, catalog, panel, fit) until 15.8f4; decision_rules.yaml stays locked: false; n_regions_min stays 7; no DRAFT edit; no re-pin to make a check pass. Lifts nothing under D-28. kriging_rss / estimate_s_rss are not run before the lock.
+
+```text
+Questions Q-158BATCH2 (2026-11-27), asked together so that 15.8f4 does not stop mid-run:
+Q1 (Apply how): How should 15.8f4 apply the chosen QC rule? (Only matters for an input-level rule; C5 changes nothing.)
+Carter reply Q1 (verbatim, selected option): Rewrite oriented sumstats (Recommended)
+Q2 (Palindromes): Palindromic SNVs (A/T, C/G) are measured separately because a complementary frequency there is indistinguishable from a strand flip. If you choose a C1/C2 rule, should it also remove palindromic SNVs?
+Carter reply Q2 (verbatim, selected option): Remove ambiguous ones (Recommended) — remove palindromic SNVs whose frequency is complementary to the reference or whose MAF is 0.4-0.6
+Q3 (Tolerance): Should Q-158QC offer only 0.1, or also the 0.05 and 0.15 variants as options?
+Carter reply Q3 (verbatim, selected option): Offer only 0.1 (Recommended)
+Q4 (kriging_rss): Pre-register kriging_rss now as a POST-lock diagnostic (reported, never used to drop variants)?
+Carter reply Q4 (verbatim, selected option): Pre-register as diagnostic (Recommended)
+```
+
+## 2026-11-27 — DEC-2026-11-27-ta-r4-q158batch3: the palindrome rule stands with MAF from the reference; the rule applies to off-catalog window rows too; A1 / QTL secondaries read their arm's filtered copy under an arm-scope rule; a min-LD crossing → 15.8f4 plans the code fix (Carter, Q-158BATCH3)
+
+- **Decider:** Carter, 2026-11-27. Q-158BATCH3, `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-8-Q-158BATCH3-reply-2026-11-27.txt` (sha256 `d26fb8245e6fc8f9fbc30266c8a1d1ccde528f77dbc9830053011db0772b042b`); labels Q1
+  `Keep it, MAF from reference (Recommended)`, Q2 `Apply to them too (Recommended)`, Q3 `Their arm's filtered copy
+  (Recommended)`, Q4 `Plan the code fix`, each asserted as its whole line; `tail -n 1` == the Q4 line. Gated by
+  gate_158batch.sh (its own block); gate record data/r4/tmp/w3f/q158/gate_15_8f3.txt; negative controls data/r4/tmp/w3f/q158/gate_nc_15_8f3.txt (one byte changed in the staged copy, label `Hold`, one sha256 character changed: each exit 2; the real gate rc 0 after).
+- **Shown:** Q1–Q3 were labelled `(Recommended)` by the orchestrator; Q4 was not. Q1 was asked after Carter was told
+  that palindromic SNVs are already out of every fit by the allele-aware join.
+- **Answers:** Q1 the palindrome rule stands, MAF = min(r, 1 − r) of the scope's reference frequency; Q2 off-catalog
+  window rows (read by the A1 all-variants table) get every candidate applied and are measured; Q3 under an arm-scope
+  rule A1 and QTL secondaries read their fit arm's filtered copy; Q4 a min-LD bound crossing → 15.8f4 plans the code fix.
+- **Reading:** the C2 palindrome union (own test OR complement OR MAF window) is the orchestrator's reading of the
+  BATCH2 wording.
+- **Orchestrator decisions for 15.8f4:** catalogs are NOT rebuilt after the rewrite, and 15.8f4 proves they are
+  byte-identical and that each fit subset equals catalog ∩ filtered input; 15.8f4 runs targeted tests plus its
+  r4_heavy input test, and 15.8g's FULL is the single full check; 15.8f4's disclosure states that the pre-lock pilot
+  fits predate the correction.
+- **Not authorized:** no fit, OSF posting, push or W4a-T3 lock; no production change (sumstats, catalog, panel, fit) until 15.8f4; decision_rules.yaml stays locked: false; n_regions_min stays 7; no DRAFT edit; no re-pin to make a check pass. Lifts nothing under D-28.
+
+```text
+Questions Q-158BATCH3 (2026-11-27), asked so that 15.8f3 and 15.8f4 run without a mid-run stop:
+Q1 (Palindromes): Since palindromic SNVs are already dropped from every fit by the allele-aware join, the BATCH2 palindrome rule only changes the rewritten sumstats files and each window's subset/coverage count. How should it stand?
+Carter reply Q1 (verbatim, selected option): Keep it, MAF from reference (Recommended)
+Q2 (Off-catalog): The chosen QC rule is measured on the catalog variants every fit uses. But the A1 'all variants' secondary table also reads window rows that aren't in the catalog. Should the rule apply to those rows too?
+Carter reply Q2 (verbatim, selected option): Apply to them too (Recommended)
+Q3 (Arm scope): Only if you pick an arm-scope rule: should the A1 and QTL secondary analyses read their fit arm's filtered copy, or the unfiltered oriented copy?
+Carter reply Q3 (verbatim, selected option): Their arm's filtered copy (Recommended)
+Q4 (Min-LD): If the chosen rule pushes a fit below a min-LD bound (overlap, coverage or min-use), the fit job would error instead of recording 'method none'. 15.8f3 reports any such crossing before you choose. If one occurs, what should 15.8f4 do?
+Carter reply Q4 (verbatim, selected option): Plan the code fix
+```
