@@ -26,7 +26,15 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-11-27 (morning) — **TRACK A ta-r4: W3f 15.8f done to its STOP; Carter HELD the asthma EUR sentence (Q-158AEIW); 15.8f2 (EAF complement check) EXECUTING; 15.8g HELD. NOT PUSHED (13 ahead).** (★ RESUME HERE — LATEST ★)
+## 2026-11-27 — **TRACK A ta-r4: W3f 15.8f2 COMPLETE at the Q-158EAFC STOP (asthma EUR EAF complement check after Carter's Q-158AEIW Hold). NEXT = Carter Q-158EAFC. 15.8g HELD. NOT PUSHED (1ad84091, 4aeef4a5, 5cdc9262 + records).** (★ RESUME HERE — LATEST ★)
+
+- Gates incl. Q-158AEIW rc 0 (3 NCs rc 2); DEC-2026-11-27-ta-r4-asthma-eur-eaf-sentence-held; 15.8g depends on 15.8f2 (hold note).
+- GBMI raw pinned (1,000/1,000 seeded rows equal the GRCh38 input). orientation_eaf.py additive only (ast check + NC; aggregate 7ad5ce50…80c0).
+- Cross-tab sha256 531cfe77ccad8a05fd57e435f427f462776fe8293c20f1e992418e9148ddf433; per-row sha256 cea895fc9b445bf511107a3068325aa78ad7b478c0458153281ceed579ef3ffc; findings sha256 811414140d2809bb3a9b58b7f48954a78664e9ac0f1168e0cdeddb19eb03f80b. branch fired: 2 (rule 1 test: v_n 60 < c / 2 = 34.5: False).
+- FULL (Slurm 2124638, c022n04, HEAD 5cdc9262): 2,770 = 2,717 P / 53 S / 0 F (full_15_8f2.xml); check_15_8f2.py PASS vs 15.7j and 15.8f.
+- NEXT = Carter Q-158EAFC (Hold / Disclose only / Treat as a data defect: plan a correction / Other). decision_rules.yaml locked: false; n_regions_min 7; no fit, no OSF; NOT PUSHED.
+
+## 2026-11-27 (morning) — **TRACK A ta-r4: W3f 15.8f done to its STOP; Carter HELD the asthma EUR sentence (Q-158AEIW); 15.8f2 (EAF complement check) EXECUTING; 15.8g HELD. NOT PUSHED (13 ahead).** (★ SUPERSEDED 2026-11-27 by the 15.8f2 block ★)
 
 - 15.8d (2c1ed5dc; Q-158DFX test fix), 15.8e (9ba532f8; 0/123 multi-key members; R7 Purpose sentence inserted, sha256-checked), 15.8f (02d11967; GRCh38 FASTA + 1000G VCFs pinned; orientation_eaf.py; FULL 2,768 / 0 F) complete.
 - 15.8f measurement: the lift explains the flips (196/199 low-gap flipped SNVs: GRCh38 REF ≠ GRCh37; control 0/4,525) but not the 14 high-gap indels (0 of 14; the Q-158AEI premise was wrong). 16/19 high-gap rows: asthma EAF + t2d EAF ≈ 1 (orchestrator check) → Carter: Hold — do not insert.

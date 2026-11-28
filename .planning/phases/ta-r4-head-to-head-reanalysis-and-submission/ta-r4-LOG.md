@@ -2065,3 +2065,85 @@ index c517ffb7..a0ffd52e 100644
   Checker NC (Slurm 2119706): full_15_8e.xml as NEW → CHECK FAIL rc 1. sparse_parent_benchmark.tsv restored.
 - No production fit, no OSF, no lock, no DRAFT edit; decision_rules.yaml locked: false, n_regions_min 7. NOT PUSHED.
   NEXT = Carter Q-158AEIW (the orchestrator writes the reply and its sha256), then 15.8g.
+
+## 2026-11-27 — W3f 15.8f2 (Carter Q-158AEIW "Hold — do not insert": the 15.8f sentence is held; asthma EUR EAF complement check against the EUR t2d / hypertension / BMI / stroke files and 1000 Genomes EUR, over ALL joined rows; source chain, indel form, exposure; stops at Q-158EAFC; no fit; no push)
+
+- Start 02d11967 ($Q8/start_15_8f2.txt). Gates (gate_15_8f2.txt, gate_run_15_8f2.sh): gate_157j.sh rc 0; gate_158.sh with the
+  ten 15.8f QIDs rc 0; AEIM tail asserted; tracked-file checks OK on R6G ×2, KW, DFX, AEI, AEIM; gate_158r2.sh rc 0;
+  gate_158a2.sh Q-158OR Q-158PAL Q-158EL rc 0. Q-158AEIW added to gate_158.sh (block after AEIM, `F[]` full file name,
+  question `sed`-copied from line 1, S = c06539ae…ae2e, L = `Hold — do not insert`); gate rc 0; `tail -n 1` asserted;
+  the two table sha256 values in its line 1 == `sha256sum` of aeiw_crosstab_15_8f.tsv / aeiw_rows_15_8f.tsv ==
+  aeiw_tables_15_8f.sha256. NCs (gate_nc_15_8f2.txt): byte mutation / label `Approve as written` / one sha256 character
+  → rc 2 each; wrong expected tail and wrong table sha256 → fail; real gate rc 0 after. No other STOP reply file
+  (FP/EL2/R3/R5/R6/EAFC: 0).
+- 1ad84091: DEC-2026-11-27-ta-r4-asthma-eur-eaf-sentence-held (dec_15_8f2.py; reply quoted with `cat`, `cmp`-equal; rest
+  of DECISIONS.md byte-equal to DECISIONS.pre_15_8f2.md; lift_changed_ref counts read from aeiw_crosstab_15_8f.tsv after
+  its sha256 check; the orchestrator's 16 of 19 hand check labelled relayed context); 15.8g depends_on adds 15.8f2 and
+  carries a <hold_note> (numstat 9 / 1: the depends_on line + 8 note lines; hold_15_8f2.py); PLAN-INDEX 15.8f2 row, 15.8g
+  HELD, the 15.8 paragraph amended; the AEIW reply and this plan committed.
+- 4aeef4a5: manifests/asthma_eur_gbmi_raw_sha256.tsv (data/raw/region_analysis/sumstats/asthma.EUR.raw.gz, 986,179,593 bytes,
+  sha256 83fec739…2a88; not checksum-verified upstream: config md5 is empty and no checksum is recorded in the repo).
+  Header asserted; seeded sample Random(20261127) of 1,000 of the harmonized input's 27,892,702 data lines (per CHR:
+  1:79 2:59 3:65 4:75 5:68 6:61 7:51 8:51 9:47 10:58 11:52 12:51 13:30 14:34 15:28 16:39 17:28 18:25 19:14 20:22 21:12
+  22:12 23:39): 1,000 of 1,000 have exactly one raw row with the same CHR/POS/REF/ALT and float-equal EAF (Slurm
+  2122206); NC (one sampled EAF changed) STOPs. Raw files under data/raw/region_analysis/sumstats (not read by this plan
+  beyond asthma): bmi.EUR.raw.gz 46,754,937 B, hypertension.EUR.raw.gz 135,158,517 B, stroke.EUR.raw.gz 283,517,495 B,
+  and t2d.EUR.raw.gz 522,532,989 B — **the plan expected no t2d raw file; one exists** (deviation, recorded as
+  measured; nothing in this plan reads it). test_manifests_parse green (Slurm 2122231); its first NC (header column
+  renamed) did NOT fail because the test checks sha256 hex and duplicates, not header names (mis-built NC); redone with a
+  non-hex sha256 character → FAIL, file restored (Slurm 2122302).
+- gate_reply.py free-text form (gate_reply_freetext_15_8f2.txt): scratch reply in a tmp --dir, matching --free-text rc 0,
+  mismatching rc 2.
+- Reference provenance (data_sources.yaml; cross-tab table reference_provenance): t2d EUR (DIAMANTE 2022), hypertension
+  EUR (Evangelou 2018), BMI EUR (Yengo 2018), stroke EUR (datasets.yaml megastroke_metastroke): build GRCh37, no
+  lifted_from; asthma EUR (GBMI 2021): GRCh37, lifted_from data/processed/sumstats_harmonized/asthma.EUR.tsv.bgz
+  (GRCh38). Independence: all four references passed through this project's harmonizer; per the published study
+  descriptions (cited, not measured: GBMI, Zhou et al. 2022; DIAMANTE 2022; Evangelou 2018; Yengo 2018) the t2d,
+  hypertension and BMI files include UK Biobank, as does the GBMI asthma file. Hence verdict_with_1kg.
+- Rules as used (module constants): agree iff |EAF − EAF_ref| ≤ AGREE_TOL 0.1; complement iff |EAF + EAF_ref − 1| ≤
+  COMPLEMENT_TOL 0.1 and |EAF − EAF_ref| > DELTA_MIN 0.2; other; unavailable if either is missing; sensitivity 0.05 /
+  0.15 (both tolerances; DELTA_MIN fixed). verdict symmetric over sources with an EAF (< 3 → lt3_sources; all pairs agree
+  → all_agree; one source complement to all others with the others agreeing → <S>_outlier; else mixed);
+  verdict_with_1kg keeps an outlier verdict only if 1000G has an EAF and is not the outlier. 1000G EUR_AF by exact allele
+  key (swapped key → 1 − Σ EUR_AF; > 1 match ambiguous; symbolic ALTs never match). Indel form on the GRCh38 REF/ALT
+  (+ strand asserted for every indel): anchored, left_aligned (REF[0] ≠ S[-1]), in_repeat (the len(S) GRCh38 bases right
+  after the event equal S). Complement-vs-t2d population = non-palindromic rows with pattern_t2d complement; asthma /
+  t2d outlier rows are taken within it. Note: hypertension, BMI and stroke have no EAF at any joined indel (cross-tab
+  pattern: unavailable 32/32 flipped, 25,056/25,056 unflipped), so for indels 1000G is the only third source.
+- Additive carve-out: additive_check_15_8f2.py (ast vs 02d11967): numstat one line 607 / 0; 35 start statements
+  unchanged; 42 new (defs or UPPER_CASE constants); no module-level call. NCs (additive_nc_15_8f2.txt): def ref_match
+  appended → FAIL (b)(c); module-level print appended → FAIL (d)(e). Identity (Slurm 2122302): render_eaf_manifest(
+  eaf_diffs()) sha256 7ad5ce50…80c0. git grep: nothing in src / workflow / Snakefile* / config references the module; no
+  /rs1, /share, /gpfs_common literal; no tests import.
+- RED (Slurm 2122289): D and E AttributeError. Pilot exposure: getParseData check (eafc_pilot_parse_15_8f2.txt) OK on the
+  real script; NCs `x <- fit$pip` and `y <- fit[["alpha"]]` FAIL; the check also restricts the symbol `fit` to readRDS /
+  $lbf_variable / $sets$cs (its first run flagged `mk_tab$fit`, a 15.8e table column; the script was changed to
+  mk_tab[["fit"]], the check unchanged). Positive control (Slurm 2122357): rs9940278 → 16:53800200:C:T (first resolved
+  member of asthma.EUR.FTO_16q12 A3_1kg_newcat in multikey_15_8e.tsv) reported as a member (3 FTO asthma fits). Real run:
+  fits read 68 (36 asthma + 32 t2d EUR RDS), fits with sets 11, sumstats_unpinned 0, members 218 (status ok 169,
+  duplicate_row 49), member rows written 0 of 138 query keys (69 complement rows × key + swap); members file sha256
+  57e1d9a195c97557fa03c0018161a8416fc11ae6a9438bb71aefcd2e8ee1a932. Fit panel variants (eafc_panels_15_8f2.R, readRDS(panel)$variants only, each panel sha256 vs its manifest): 145
+  panels, 466,673 keys (sha256 73e181256b90f972747434760d4497f2e3e722af49be9f25d3b0f4a09ac6bb4d).
+- Measurement driver (Slurm 2122468, c026n01 cascadelake, 451 s, MaxRSS 2.2 GB; a dry run on c203n03, Slurm 2122489, gave
+  byte-identical manifests): 376,093 joined rows; identities 225 / 216,105 (n non-palindromic with a t2d EAF) == the
+  aggregate; flipped > 0.2: complement 16, other 3, the 19 keys of <context> equal one by one; per-row manifest 1,070
+  rows == cross-tab per_row_selection; palindromic 53,863 == independent recount (eafc_palin_recount_15_8f2.py); chain
+  rules (lifted vs input strand; oriented vs lifted flip / identity) hold on all 1,070 rows. Cross-tab sha256 531cfe77ccad8a05fd57e435f427f462776fe8293c20f1e992418e9148ddf433;
+  per-row sha256 cea895fc9b445bf511107a3068325aa78ad7b478c0458153281ceed579ef3ffc.
+- Findings (data/r4/tmp/w3f/q158/eafc_findings_15_8f2.txt, sha256 811414140d2809bb3a9b58b7f48954a78664e9ac0f1168e0cdeddb19eb03f80b) and recommendation (data/r4/tmp/w3f/q158/eafc_recommendation_15_8f2.txt, sha256
+  d8ba1465e9847f05411b214d1728ef0cbbe60e0f79958f220a35c924a50e8daf) by eafc_text_15_8f2.py from the manifests; word list asserted absent. Rule: branch fired: 2 (rule 1 test: v_n 60 < c / 2 = 34.5: False). branch-2 asthma: (i) verdict_with_1kg == asthma_outlier: 18; (ii) of them in a production asthma EUR variant set: 10 (in 18 fit keys); (iii) of those in_repeat_grch38 != true: 3 (7 in a repeat); all three met by at least one row: True. branch-2 t2d: (i) verdict_with_1kg == t2d_outlier: 11; (ii) of them in a production t2d EUR variant set: 2 (in 10 fit keys); (iii) of those in_repeat_grch38 != true: 2 (0 in a repeat); all three met by at least one row: True.
+- Tests D and E green (Slurm 2123720, c021n01, green_de_15_8f2_2123720.xml): D 600 s, E 2.4 s. Test A of 15.8f green
+  after the module change (Slurm 2123721, 325 s). NCs (Slurm 2123970, nc_15_8f2.txt; in place, restored by copy from
+  nc_bak/, sha256 equal after; PYTHONDONTWRITEBYTECODE=1 and a fresh PYTHONPYCACHEPREFIX each): (i) raw pin sha256
+  character → D fails at the pin (12 s); (ii) pattern_t2d, (iii) verdict, (iv) EAF_1kg, (v) raw_is_diff_AF_gnomAD, (vi)
+  left_aligned_grch38, (vii) cross-tab n, (vii) denominator, (vii-b) verdict_with_1kg → D fails (≈ 490 s each); (viii)
+  AGREE_TOL 0.11 → E fails on the constant (eaf_pattern(0.5, 0.605) = agree under the mutation); (ix) 1 - sum(af) →
+  1 - af[i] → E fails (0.9 vs 0.7); (x) side effect → E fails (tmp cwd not empty), nc_side_effect removed (failure lines
+  re-shown, Slurm 2124632). 12 / 12 fail.
+- 5cdc9262: module, test file, both manifests. FULL (Slurm 2124638, c022n04 Cascade Lake, HEAD 5cdc9262, 2h57m15s, --mem=96G,
+  -t 5h15m = 2 × (2h26m + 10m); MaxRSS 89.6 GiB (93,925,420 KB) — close to the 96G request): QUICK 912 P / 2 S, HEAVY 357 P / 5 S, PINS 39 P;
+  FULL 2,770 = 2,717 P / 53 S / 0 F (full_15_8f2.xml, sha256 97cc7797c5c70aa0557af5e686b8cac350eba11005cb3c84be18b1c2da2b076e); check_15_8f2.py PASS (reconcile_15_8f2.txt): (a)
+  vs full_15_7j.xml 2,694 + 74 (ten 15.8a–f SUMMARYs) + 2 = 2,770; (b) vs full_15_8f.xml +2 (this plan's ids, passed),
+  0 removed, 0 changes. Checker NC: full_15_8f.xml as NEW → CHECK FAIL.
+- No production fit, no OSF, no lock, no DRAFT edit; decision_rules.yaml locked: false, n_regions_min 7. NOT PUSHED.
+  NEXT = Carter Q-158EAFC (the orchestrator writes the reply and its sha256).
