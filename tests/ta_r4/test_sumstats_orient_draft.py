@@ -88,8 +88,8 @@ INPUTS = [("asthma", "EUR", "asthma EUR"), ("asthma", "AFR", "asthma AFR"), ("bm
 OLD_INPUTS = ("Inputs (sha256 recorded before production and verified inside every production fit, colocalization and "
               "QTL job for the summary statistics, variant catalogs and harmonized QTL files it reads; a mismatch or an "
               "unlisted input fails the job):")
-NEW_INPUTS = ("Inputs (sha256 recorded before production; production jobs read the oriented copies of these summary "
-              "statistics listed below, and every production fit, colocalization and QTL job verifies the sha256 of "
+NEW_INPUTS = ("Inputs (sha256 recorded before production; production jobs read the oriented, frequency-filtered copies "
+              "of these summary statistics listed below, and every production fit, colocalization and QTL job verifies the sha256 of "
               "those copies, the variant catalogs and the harmonized QTL files it reads; a mismatch or an unlisted "
               "input fails the job):")
 OLD_COLLECTION = ("the collection step before it keeps one row per rsid and omits unnamed variants at a position that "
@@ -149,14 +149,17 @@ def test_draft_inputs_list_the_oriented_sha256():
     assert OLD_INPUTS not in c and "verified inside every production fit" not in c
     _once(c, NEW_INPUTS)
     listed = "; ".join(f"{lab} `{pins[paths.oriented_sumstats_path(t, a)]}`" for t, a, lab in INPUTS)
+    filtered = "; ".join(f"{lab} `{pins[paths.sumstats_path(t, a, 'A3_1kg' if a == 'EUR' else 'AFR661_A3')]}`"
+                         for t, a, lab in INPUTS)
     _once(c, "Production jobs read, and verify by sha256 in every production job, copies of these files written in "
-             f"the variant catalog's allele orientation (below): {listed}.")
+             "the variant catalog's allele orientation (below) and then filtered by the allele-frequency rule (below): "
+             f"{filtered}; the oriented copies before the filter: {listed}.")
     for t, a, _ in INPUTS:
-        _once(c, pins[paths.oriented_sumstats_path(t, a)])
+        _once(listed, pins[paths.oriented_sumstats_path(t, a)])
 
 
 def test_draft_eligibility_counts_match_the_manifest():
-    rows = _rows(ELIG)
+    rows = _rows(MAN_DIR / "w3f_fit_eligibility_eafqc.tsv")
     order = []
     for r in rows:
         if r["arm"] not in order:
@@ -166,10 +169,18 @@ def test_draft_eligibility_counts_match_the_manifest():
     assert all(per[a][0] == 0 for a in order if all(r["method"] == "bound" for r in rows if r["arm"] == a))
     orient = {(r["region_safe"], r["trait"], r["ancestry"]): int(r["after_exact"]) + int(r["after_both"])
               for r in _rows(ORIENT)}
+    applied = {(r["trait"], r["ancestry"]): int(r["n_removed"]) for r in _rows(MAN_DIR / "eaf_qc_applied.tsv")}
+    removed = {}
+    for r in _rows(MAN_DIR / "eaf_qc_candidates_removed.tsv"):
+        if r["C4"] == "true" and r["class"] != "palindromic_SNV":
+            k = (r["region_safe"], r["trait"], r["ancestry"])
+            removed[k] = removed.get(k, 0) + 1
+    assert {k: sum(v for (_, t, a), v in removed.items() if (t, a) == k) for k in applied} == applied
     meas = [r for r in rows if r["method"] == "measured"]
-    m = sum(int(r["n_variants_pre_ld"]) == orient[(r["region_safe"], r["trait"], r["ancestry"])] for r in meas)
+    m = sum(int(r["n_variants_pre_ld"]) == orient[(r["region_safe"], r["trait"], r["ancestry"])]
+            - removed.get((r["region_safe"], r["trait"], r["ancestry"]), 0) for r in meas)
     row = _para("| Measured post-restriction counts")
     text = "; ".join(f"{a} {k} of {n}" for a, (k, n) in per.items())
     _once(row, f"above 16,000: {text}; total {sum(k for k, _ in per.values())}; pre-LD rows equal the orientation "
-               f"manifest in {m}/{len(meas)} measured fits.")
+               f"manifest less the rows the allele-frequency rule removes in {m}/{len(meas)} measured fits.")
     assert m == len(meas) == 83
