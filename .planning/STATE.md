@@ -26,7 +26,16 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-11-28 (evening) — **TRACK A ta-r4: W3f 15.8f4 (apply rule C4) IN PROGRESS — Task 2 steps 6-10 uncommitted, impact-after re-run Slurm 2135822 running. Carter: Q-158QC = C4. NOT PUSHED.** (★ RESUME HERE — LATEST ★)
+## 2026-11-29 — **TRACK A ta-r4: W3f 15.8f4 COMPLETE at the Q-158DISC STOP (EAF QC rule C4 applied to the 8 r4 sumstats inputs; eligibility and min-LD re-measured; disclosure drafted). NEXT = Carter Q-158DISC; 15.8g after. NOT PUSHED.** (★ RESUME HERE — LATEST ★)
+
+- Commits: 07bd774d, 84f46bb8, 59397404, f1c014c6, dcb4c473 + the Task 3 records commit. No push, no OSF, no fit; decision_rules.yaml locked: false; n_regions_min 7.
+- C4 removes 30 of 1,595,398 window rows (asthma EUR 18, t2d EUR 11, stroke AFR 1; palindromic 0; off-catalog 0); production reads the filtered copies through paths.sumstats_path.
+- Eligibility: no change (13 not eligible before and after); min-LD: 0 crossings on 119 keys (DEC-2026-11-28-ta-r4-eafqc-minld-before-rule-corrected). Untouched proof PASS (DEC-2026-11-28-ta-r4-eafqc-untouched-scope-corrected).
+- Disclosure passages in data/r4/tmp/w3f/q158/disc_*_15_8f4.txt; dry run reproduces the expected 15.8g spec-update set (2 ids); DRAFT restored, unchanged.
+- QUICK 918/2/0, PINS 39/0, heavy 4/A/D/F green (Slurm 2141102). OPEN for Carter: W3f158f4_kriging_all_fits_reporting (by-allele-key part touches frozen run_susie_rss.R).
+- NEXT: orchestrator shows Carter data/r4/tmp/w3f/q158/disc_question_15_8f4.txt line 1 (Q-158DISC), writes the reply and states its sha256; then 15.8g.
+
+## 2026-11-28 (evening) — **TRACK A ta-r4: W3f 15.8f4 (apply rule C4) IN PROGRESS — Task 2 steps 6-10 uncommitted, impact-after re-run Slurm 2135822 running. Carter: Q-158QC = C4. NOT PUSHED.** (SUPERSEDED by the 2026-11-29 block above)
 
 - 15.8f2 (asthma/t2d complement check) and 15.8f3 (QC candidate design; Neale UKB AF + hs37d5 pinned; targeted run, no FULL) complete. Carter chose C4: drop 30 rows (18 asthma EUR, 11 t2d EUR, 1 stroke AFR) where ≥3 sources make the trait file the outlier; 35 fit-variant pairs, 31 fit keys, 0 bound crossings, arms identical.
 - 15.8f4: Task 1 07bd774d; filtered copies 59397404 (verified, pinned); paths.py switch + diag repoint + test-5 checks in the tree, awaiting the impact-after re-run, NCs, commit. Then Task 3 (eligibility, disclosure draft) → STOP Q-158DISC → 15.8g (single FULL, close) → W4a-T3 lock (Carter).
