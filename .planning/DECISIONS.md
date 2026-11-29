@@ -4217,3 +4217,29 @@ Proceed with C4
   the hygiene test (failure → pass), a declared spec update. The 11 failures are identical before and after (tests/phase5,
   baseline_known_failures_15_8f4.txt).
 - **Not authorized:** nothing beyond the table correction; no fits, no push.
+
+## 2026-11-28 — DEC-2026-11-28-ta-r4-eafqc-minld-before-rule-corrected: 15.8f4 Task 3 step 1 min-LD before-run rule re-specified (Carter)
+
+- **Decider:** Carter, 2026-11-28, in chat (option "Gate on min_use; measure crossings").
+- **Measured premise failure:** the PLAN's "before runs: rc 0 exactly where the 15.8f3 *_ok_before flags are all true"
+  fired on 50 of 119 keys (coverage 0.16-0.49, overlap and min_use passing, rc 0; manifests/eaf_qc_ld_bounds.tsv,
+  array 2140000). Frozen src/legacy/region_analysis/scripts/run_susie_rss.R accepts a panel at line 501 only with
+  overlap >= min_ld_overlap and coverage >= min_ld_coverage, but lines 538-563 still return the best panel with overlap
+  >= min_ld_min_use as a partial overlap (rc 0); LD_DECLARED_REJECTED is only reached when no such panel exists.
+- **Rule:** before runs: rc 0 exactly where min_use_ok_before is true (else STOP). Overlap and coverage are recorded as
+  measured values and must equal the 15.8f3 overlap/coverage flags as an identity per key (else STOP); they do not gate
+  rc. A crossing is evaluated per bound from the before vs after measured value, not from rc; an observed crossing not
+  in minld_expected_15_8f4.txt = STOP.
+- **Test 6:** written in full per <new_tests> before NCs (xii)/(xiii) are run.
+- **Not authorized:** no frozen-script change; no fits; no push.
+
+## 2026-11-28 — DEC-2026-11-28-ta-r4-eafqc-untouched-scope-corrected: 15.8f4 Task 3 step 2 untouched-proof file set adds the PLAN and .continue-here.md (orchestrator, under Carter's --auto --chain)
+
+- **Decider:** orchestrator, 2026-11-28, under Carter's "Proceed --auto --chain"; a scope correction of an enforcer, no
+  production or numeric effect.
+- **Measured:** `git diff --name-only a22888d0 HEAD` (start_15_8f4.txt) has two paths outside the PLAN's files_modified:
+  (1) ta-r4-W3f-eaf-qc-rule-implement-PLAN.md, first added in 07bd774d (after the start commit), so the check could
+  never pass for it; (2) .continue-here.md, touched only by 35f8c486 (session-close handoff). Every other part of the
+  untouched proof passed (296/296 pre-existing pins, 1173 results-tree entries, the 5 differing files, pin prefix).
+- **Rule:** the subset check allows exactly those two extra paths; any other path outside files_modified = STOP.
+- **Not authorized:** nothing else.

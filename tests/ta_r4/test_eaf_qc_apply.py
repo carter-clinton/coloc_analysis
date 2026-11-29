@@ -273,11 +273,83 @@ def test_production_reads_the_filtered_copies_and_diagnostics_the_oriented(tmp_p
 
 
 def test_filtered_eligibility_equals_the_reconstruction():
-    el = MAN_DIR / "w3f_fit_eligibility_eafqc.tsv"
-    base = MAN_DIR / "w3f_fit_eligibility.tsv"
-    with open(el) as f:
-        new = list(csv.DictReader(f, delimiter="\t"))
-    with open(base) as f:
-        old = list(csv.DictReader(f, delimiter="\t"))
-    assert len(new) == len(old) == 815
-    assert (MAN_DIR / "eaf_qc_ld_bounds.tsv").exists()
+    """N1 eligibility on the filtered inputs == the 15.8f3 reconstruction; min-LD bounds measured before / after
+    (DEC-2026-11-28-ta-r4-eafqc-minld-before-rule-corrected: rc gates on min_use only; overlap / coverage are
+    measured values equal to the 15.8f3 flags; crossings per bound from measured before vs after)."""
+    from ta_r4 import commands, paths
+    from ta_r4 import measure_fit_eligibility as mfe
+
+    def rows(p):
+        with open(p, newline="") as f:
+            return list(csv.DictReader(f, delimiter="\t"))
+
+    def key(x):
+        return (x["arm"], x["trait"], x["ancestry"], x["region_safe"])
+
+    r = _rule()
+    scope = r["scope"] if r["scope"] != "none" else "-"
+    new = {key(x): x for x in rows(MAN_DIR / "w3f_fit_eligibility_eafqc.tsv")}
+    old = {key(x): x for x in rows(MAN_DIR / "w3f_fit_eligibility.tsv")}
+    fk = {key(x): x for x in rows(FIT_KEYS) if x["candidate"] == r["candidate"] and x["scope"] == scope}
+    pins = _pins()
+    assert len(new) == len(old) == len(fk) == 815 and set(new) == set(old) == set(fk)
+    meas = {k for k, x in old.items() if x["method"] == "measured"}
+    assert len(meas) == 83 and {k for k, x in new.items() if x["method"] in ("measured", "ld_bound_crossed")} == meas
+
+    bounds = rows(MAN_DIR / "eaf_qc_ld_bounds.tsv")
+    ldb = {(key(x), x["side"]): x for x in bounds}
+    assert len(ldb) == len(bounds)
+    crossing = {k for (k, s), x in ldb.items() if s == "after" and x["observed_crossing"] not in ("false",
+                                                                                                "listed_not_observed")}
+    for k in sorted(new):
+        n, o, f = new[k], old[k], fk[k]
+        assert n["sumstats_sha256"] == pins[paths.sumstats_path(k[1], k[2], k[0])], k
+        if k not in meas:
+            assert {c: n[c] for c in n if c != "sumstats_sha256"} == {c: o[c] for c in o if c != "sumstats_sha256"}, k
+            continue
+        for c in ("panel_n_var", "catalog_sha256", "panel_sha256"):
+            assert n[c] == o[c], (k, c)
+        if k in crossing:
+            assert n["status"] == "ld_bound_crossed" and n["eligible"] == "false", k
+            continue
+        assert n["method"] == "measured" and n["status"] != "ld_bound_crossed", k
+        pre_n, pre_o, v_n, v_o = (int(n["n_variants_pre_ld"]), int(o["n_variants_pre_ld"]), int(n["n_variants"]),
+                                  int(o["n_variants"]))
+        assert pre_n == pre_o - int(f["n_subset_removed"]), k
+        assert v_n == v_o - int(f["n_var_removed"]), k
+        assert (pre_o, v_o, pre_n, v_n) == tuple(int(f[c]) for c in ("n_subset_before", "n_var_before",
+                                                                     "n_subset_after", "n_var_after")), k
+        assert n["eligible"] == str(v_n <= commands.SUSIE_MAX_VARIANTS).lower(), k
+    changed = {k for k in new if new[k]["eligible"] != old[k]["eligible"]} - crossing
+    assert changed == {k for k, f in fk.items() if f["eligible_before"] != f["eligible_after"]}
+
+    want = {k for k, f in fk.items() if int(f["n_subset_removed"]) > 0 or int(f["n_var_removed"]) > 0} | meas
+    assert {k for k, _ in ldb} == want and len(ldb) == 2 * len(want)
+    ids, pol = mfe.region_ids(), {}
+    listed = {k for k, f in fk.items() if f["crosses"].strip()}  # == minld_expected_15_8f4.txt (Task 1)
+    names = (("overlap_ok", "min_ld_overlap", "overlap"), ("coverage_ok", "min_ld_coverage", "coverage"),
+             ("min_use_ok", "min_ld_min_use", "overlap"))
+    for k in sorted(want):
+        if k[0] not in pol:
+            cmd = commands.fit_command(*k, mfe.arm_config(k[0], str(REPO_ROOT)), region_id=ids[k[3]])
+            pol[k[0]] = yaml.safe_load((REPO_ROOT / cmd[cmd.index("--policy") + 1]).read_text())["susie"]
+        ok = {}
+        for side in ("before", "after"):
+            x = ldb[(k, side)]
+            if int(x["rc"]) == 0:
+                assert x["ld_status"] == "accepted"
+                assert int(x["overlap"]) == int(x["n_variants"])
+                assert float(x["coverage"]) == int(x["n_variants"]) / int(x["n_variants_pre_ld"])
+            else:
+                assert x["ld_status"] == "LD_DECLARED_REJECTED"
+            ok[side] = {b: float(x[v]) >= pol[k[0]][t] for b, t, v in names}
+            assert ok[side] == {b: fk[k][f"{b}_{side}"] == "true" for b, _, _ in names}, (k, side)
+        assert (int(ldb[(k, "before")]["rc"]) == 0) == (fk[k]["min_use_ok_before"] == "true"), k
+        crossed = sorted(b for b, _, _ in names if ok["before"][b] != ok["after"][b])
+        obs = ldb[(k, "after")]["observed_crossing"]
+        assert ldb[(k, "after")]["expected_crossing"] == str(k in listed).lower(), k
+        if crossed:
+            assert k in listed and obs == ",".join(crossed), k
+        else:
+            assert obs == ("listed_not_observed" if k in listed else "false"), k
+    assert {k for k in crossing if k in meas} == {k for k, x in new.items() if x["status"] == "ld_bound_crossed"}
