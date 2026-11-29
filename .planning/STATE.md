@@ -26,7 +26,15 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-11-29 — **TRACK A ta-r4: W3f 15.8f4 COMPLETE at the Q-158DISC STOP (EAF QC rule C4 applied to the 8 r4 sumstats inputs; eligibility and min-LD re-measured; disclosure drafted). NEXT = Carter Q-158DISC; 15.8g after. NOT PUSHED.** (★ RESUME HERE — LATEST ★)
+## 2026-11-29 04:35 — **TRACK A ta-r4: SESSION CLOSE. 15.8f4 COMPLETE (…120e17d3); Carter Q-158DISC = "Approve as written"; 15.8g RUNNING (background executor). NOT PUSHED.** (★ RESUME HERE — LATEST ★)
+
+- Q-158DISC reply: W3f-carter-15-8-Q-158DISC-reply-2026-11-29.txt (sha256 be346a9c…239f), written by the orchestrator, uncommitted; 15.8g Task 1 commits it.
+- 15.8f4 Task 3 DECs (Carter/orchestrator): -eafqc-nc-table-corrected, -eafqc-minld-before-rule-corrected, -eafqc-untouched-scope-corrected.
+- 15.8g executor started ~04:24 EST: insert passages, test C, brief-blind review (Codex), single FULL, close. No commit/Slurm job yet at close.
+- OPEN for Carter: W3f158f4_kriging_all_fits_reporting (frozen run_susie_rss.R + run_aggregation.py, before the lock).
+- Resume: HANDOFF.json resume_on_reconnect + ta_r4_w3f_15_8g_progress.
+
+## 2026-11-29 — **TRACK A ta-r4: W3f 15.8f4 COMPLETE at the Q-158DISC STOP (EAF QC rule C4 applied to the 8 r4 sumstats inputs; eligibility and min-LD re-measured; disclosure drafted). NEXT = Carter Q-158DISC; 15.8g after. NOT PUSHED.** (SUPERSEDED by 2026-11-29 04:35 above)
 
 - Commits: 07bd774d, 84f46bb8, 59397404, f1c014c6, dcb4c473 + the Task 3 records commit. No push, no OSF, no fit; decision_rules.yaml locked: false; n_regions_min 7.
 - C4 removes 30 of 1,595,398 window rows (asthma EUR 18, t2d EUR 11, stroke AFR 1; palindromic 0; off-catalog 0); production reads the filtered copies through paths.sumstats_path.
@@ -3014,7 +3022,8 @@ The following narrative reflects the project state immediately before the 2026-0
 Phase: 02 (3-way-qtl-colocalization) — RECOVERY Stage 2 narrow validation COMPLETE, awaiting user LSF fire
 Plan: RECOVERY — `.planning/phases/02-3-way-qtl-colocalization/RECOVERY_PLAN.md` (4 stages; Stages 1, 1d, 3-first-pass, 2-narrow DONE)
 Status: recovery_stage_2_awaiting_fire -> Carter fires production re-fit -> Stage 4 (CP#1-final decision)
-Last activity: 2026-11-28 evening (latest) - SESSION CLOSE: 15.8f4 mid-Task 2 (switch uncommitted; Slurm 2135822); Carter Q-158QC C4.
+Last activity: 2026-11-29 04:35 (latest) - SESSION CLOSE: 15.8f4 complete (120e17d3); Carter Q-158DISC Approve; 15.8g running; not pushed.
+Last activity (PRIOR): 2026-11-28 evening - SESSION CLOSE: 15.8f4 mid-Task 2 (switch uncommitted; Slurm 2135822); Carter Q-158QC C4.
 Last activity (PRIOR): 2026-11-27 morning (latest) - 15.8f done to AEIW stop; Carter Hold; 15.8f2 executing; 15.8g held; 13 commits not pushed.
 Last activity (PRIOR): 2026-11-26 (latest) - 15.8a complete; 15.8a2 running; all commits pushed (Carter approved).
 Last activity (PRIOR): 2026-11-22 evening - SESSION CLOSE: 15.7h2 in close (FULL 2039942 running); asthma dropped from proxy; production catalog GRCh37 verified; 12 commits not pushed.

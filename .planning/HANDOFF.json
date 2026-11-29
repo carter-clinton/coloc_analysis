@@ -1,7 +1,7 @@
 {
   "status_PRIOR_2026_11_26": "W3f 15.7j COMPLETE 2026-11-25 (99ab219d review + records commit); 15.8 planned (W3f157_* items); W4a depends_on left for 15.8f; decision_rules.yaml locked: false; nothing pushed (last push 892c4443).",
   "version": "1.0",
-  "timestamp": "2026-11-28T17:35:00-05:00",
+  "timestamp": "2026-11-29T04:35:00-05:00",
   "phase": "ta-r4",
   "phase_name": "ta-r4-head-to-head-reanalysis-and-submission",
   "phase_dir": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission",
@@ -568,9 +568,9 @@
   ],
   "resume_entry_point_PRIOR_2026_11_09": "Resume session b1f97279 (inside tmux on login01): `claude --resume b1f97279-8c68-4ff1-82f1-7f863029cf07`, then: you were interrupted mid-15.5 at the asthma.EUR build check; continue. Fallback (fresh session): /gsd-execute-phase ta-r4-head-to-head-reanalysis-and-submission -> 15.5, reusing the WIP in ta_r4_w3f_15_5_in_progress after verifying it.",
   "timestamp_reason_2026_11_17": "session c8312220 close: 15.5a planned/checked/committed; executor mid-Task 1",
-  "headline": "ta-r4 W3f 15.8: asthma/t2d opposite-allele EAF defect corrected by rule C4 (drop the 30 non-palindromic rows where ≥3 sources make the trait file the outlier with 1000G agreeing; 35 fit-variant pairs in 31 fit keys; 0 bound crossings; arms identical). Neale UKB AF + hs37d5 pinned. FULL deferred to 15.8g (Carter BATCH Q1).",
+  "headline": "ta-r4 W3f 15.8: C4 EAF QC rule implemented and disclosure approved (Q-158DISC); 15.8g running (insert passages, review, FULL, close).",
   "headline_PRIOR_2026_11_25": "ta-r4 W3f 15.7h2: exact credible-set purity on the scored matrix (Carter Q-PURITY A), k2d identity panels skip mapping + 56G (Q-MEMK2D), asthma DROPPED from the region-contribution proxy (Carter 2026-11-22: legacy catalog carries superseded GRCh38 asthma positions -> corrected-asthma repro fits mix builds). Production variants_r4 verified GRCh37 in 31/31 regions (Slurm 2039532, manifests/w3f_157h2_build_check.tsv). 12 asthma pilot fits (24 files) ran = pre-lock pilot fits for 15.7i. Next 15.7i -> 15.7j, chain stops before W4a-T3.",
-  "status": "W3f 15.8f2 and 15.8f3 COMPLETE (15.8f3 records a22888d0). Carter Q-158QC = C4 (2026-11-28). 15.8f4 (apply C4) IN PROGRESS: Task 1 07bd774d; Task 2 steps 1-5 84f46bb8 + 59397404 (filtered copies *.r4_eafqc.tsv.bgz written/verified/pinned: asthma.EUR -18, t2d.EUR -11, stroke.AFR -1, others 0); Task 2 steps 6-10 (paths.py switch, diag repoint, test-5 argv checks) UNCOMMITTED in the tree, impact-after re-run Slurm 2135822 RUNNING (~1 h), GREEN 2135823 done; then NCs + commit. Then Task 3 (eligibility re-measure, untouched proof, disclosure draft), Task 4 = STOP Q-158DISC (Carter approves wording). Then 15.8g (insert, review, single FULL, close). Last push 5cdc9262; ~18 commits local.",
+  "status": "W3f 15.8f4 COMPLETE (07bd774d, 84f46bb8, 59397404, f1c014c6, dcb4c473, 120e17d3). Carter Q-158DISC = 'Approve as written' (2026-11-29); reply file W3f-carter-15-8-Q-158DISC-reply-2026-11-29.txt written by the orchestrator, sha256 be346a9c2c018131df229a70f419d165f5eb8b4ff960fe2042ee0ae59809239f, UNCOMMITTED (15.8g Task 1 commits it as received). 15.8g (insert, brief-blind review, single FULL, close) RUNNING as a background gsd-executor subagent started 2026-11-29 ~04:24 EST; no 15.8g commit or Slurm job yet at session close. NOT PUSHED.",
   "status_PRIOR_2026_11_25": "W3f 15.7h2 IN CLOSE: Task 1-2 committed (688a6220 DEC 1d, 4f3d692a tests, dd5eb803 manifest + build check + proxy without asthma); FULL Slurm 2039942 (close_15_7h2) RUNNING since ~18:20, ~2 h; executor subagent of session c8312220 will reconcile per id vs full_15_7h.xml (target 2,691 = 2,638P/53S/0F) and write LOG/STATE/PLAN-INDEX/SUMMARY. 12 commits ahead of origin (last push 892c4443). Slurm survives a disconnect; the executor does NOT.",
   "ta_r4_w3f_15_5a": {
     "plan": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-catalog-dupkey-producer-and-guard-PLAN.md",
@@ -591,9 +591,11 @@
     ]
   },
   "resume_on_reconnect": [
-    "Reattach: login02 `tmux attach -t coloc` or resume the session by id. FIRST: ListAgents and `git log --oneline -8`.",
-    "15.8f4 complete at the Q-158DISC STOP (07bd774d, 84f46bb8, 59397404, f1c014c6, dcb4c473 + the Task 3 records commit). Await Carter Q-158DISC: the orchestrator shows data/r4/tmp/w3f/q158/disc_question_15_8f4.txt line 1, writes W3f-carter-15-8-Q-158DISC-reply-<date>.txt byte-for-byte and states its sha256; then 15.8g (insert, review, single FULL, close).",
-    "OPEN for Carter: W3f158f4_kriging_all_fits_reporting. NOT PUSHED."
+    "Reattach: `tmux attach -t coloc` on login01 (or `claude --resume c8312220-f76b-46f3-96cc-4d31344a5b63`). FIRST: ListAgents, `squeue -u $USER`, `git log --oneline -8`, `git status --short | grep -v '^??'`.",
+    "If the 15.8g executor is still listed running: stand down and wait for its hand-back; verify its claims (commits, verify rc, FULL per-id reconciliation vs baseline, review verdict) before reporting to Carter.",
+    "If the session died mid-15.8g: read the subagent transcript tail (.claude/projects/.../<session>/subagents/agent-a27d7011548f7ffac.jsonl), check for partial uncommitted DRAFT/test edits and running Slurm jobs, then re-launch a 15.8g executor from the last committed task (never duplicate a live one).",
+    "Q-158DISC reply file must be committed by 15.8g Task 1 as received; if it is still untracked, do not rewrite it — its sha256 is be346a9c….",
+    "OPEN for Carter: W3f158f4_kriging_all_fits_reporting (before the lock). NOT PUSHED; push only on Carter's word."
   ],
   "resume_on_reconnect_PRIOR_2026_11_25": [
     "Reattach: login02 `tmux attach -t coloc`; if dead `claude --resume c8312220-f76b-46f3-96cc-4d31344a5b63`. Trust `git log --oneline -12` + this file over your context (a resumed session once loaded a stale transcript branch).",
@@ -833,5 +835,26 @@
     "scratch": "data/r4/tmp/w3f/q158 (deviations_15_8f4.txt, baseline_known_failures_15_8f4.txt, impact_before/after_15_8f4.xml, untouched_before_15_8f4.json, consumer_census_15_8f4.txt)",
     "execution_lesson": "gsd-executor agents ran out of context on this 756-line plan; use general-purpose agents, one step-range each, with sed line ranges (Task 2 = plan lines ~499-611; new_tests ~360-423; context 164-284)",
     "full_target_15_8g": "2,779 = 2,726 P / 53 S / 0 F (C4 branch) + any declared changes; reconcile per id over 14 SUMMARYs incl. 15.8f3/f4; 28 tests outside FULL scope noted in 15.8f3 SUMMARY"
+  },
+  "status_PRIOR_2026_11_28_evening": "W3f 15.8f2 and 15.8f3 COMPLETE (15.8f3 records a22888d0). Carter Q-158QC = C4 (2026-11-28). 15.8f4 (apply C4) IN PROGRESS: Task 1 07bd774d; Task 2 steps 1-5 84f46bb8 + 59397404 (filtered copies *.r4_eafqc.tsv.bgz written/verified/pinned: asthma.EUR -18, t2d.EUR -11, stroke.AFR -1, others 0); Task 2 steps 6-10 (paths.py switch, diag repoint, test-5 argv checks) UNCOMMITTED in the tree, impact-after re-run Slurm 2135822 RUNNING (~1 h), GREEN 2135823 done; then NCs + commit. Then Task 3 (eligibility re-measure, untouched proof, disclosure draft), Task 4 = STOP Q-158DISC (Carter approves wording). Then 15.8g (insert, review, single FULL, close). Last push 5cdc9262; ~18 commits local.",
+  "headline_PRIOR_2026_11_28": "ta-r4 W3f 15.8: asthma/t2d opposite-allele EAF defect corrected by rule C4 (drop the 30 non-palindromic rows where ≥3 sources make the trait file the outlier with 1000G agreeing; 35 fit-variant pairs in 31 fit keys; 0 bound crossings; arms identical). Neale UKB AF + hs37d5 pinned. FULL deferred to 15.8g (Carter BATCH Q1).",
+  "resume_on_reconnect_PRIOR_2026_11_28": [
+    "Reattach: login02 `tmux attach -t coloc` or resume the session by id. FIRST: ListAgents and `git log --oneline -8`.",
+    "15.8f4 complete at the Q-158DISC STOP (07bd774d, 84f46bb8, 59397404, f1c014c6, dcb4c473 + the Task 3 records commit). Await Carter Q-158DISC: the orchestrator shows data/r4/tmp/w3f/q158/disc_question_15_8f4.txt line 1, writes W3f-carter-15-8-Q-158DISC-reply-<date>.txt byte-for-byte and states its sha256; then 15.8g (insert, review, single FULL, close).",
+    "OPEN for Carter: W3f158f4_kriging_all_fits_reporting. NOT PUSHED."
+  ],
+  "ta_r4_w3f_15_8g_progress": {
+    "status": "RUNNING at session close (background subagent of session c8312220/c77fe842; it dies with this claude process)",
+    "start_head": "the orchestrator's session-close commit on top of 120e17d3",
+    "decs_to_carry": [
+      "DEC-2026-11-28-ta-r4-eafqc-nc-table-corrected",
+      "DEC-2026-11-28-ta-r4-eafqc-minld-before-rule-corrected",
+      "DEC-2026-11-28-ta-r4-eafqc-untouched-scope-corrected"
+    ],
+    "q158disc_dec_notes": [
+      "15.8f4 Task 3 <verify> rc 1 only on the 'pilot' grep, which contradicts the plan's own template; Carter approved text containing it; the grep is the mis-specified part",
+      "passage 4 commits to code not yet written: OPEN W3f158f4_kriging_all_fits_reporting (frozen run_susie_rss.R + run_aggregation.py) before the lock"
+    ],
+    "known_baseline_failures": "11 tests/phase5 ids, data/r4/tmp/w3f/q158/baseline_known_failures_15_8f4.txt (files deleted in c2dfb089)"
   }
 }
