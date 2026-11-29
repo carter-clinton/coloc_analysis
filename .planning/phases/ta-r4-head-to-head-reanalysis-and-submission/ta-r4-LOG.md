@@ -2270,3 +2270,108 @@ index c517ffb7..a0ffd52e 100644
 - NC table: Task 2 entry and DEC-2026-11-28-ta-r4-eafqc-nc-table-corrected, plus (xii) and (xiii) above.
 - pre-lock pilot fits not re-run (orchestrator 2026-11-27). No fit, no OSF, no lock, no push; decision_rules.yaml locked: false, n_regions_min 7.
 - Verify note: the PLAN's Task 3 verify greps disc_sentence for the word `pilot`, but the <disclosure> template's passage 1 must say "The pre-lock pilot fits (Purpose) were run before this check and are not re-run." The text follows the template; the verify's `pilot` clause therefore cannot pass (reported, not worked around).
+
+## 2026-11-29 — W3f 15.8g (Carter Q-158DISC "Approve as written": the four allele-frequency / kriging passages inserted; (m) + Pre-Paste; brief-blind re-review; the single 15.8 FULL; records)
+
+### Task 1 (gates, DEC, insertion, test C)
+
+- Start sha 43c8f18b (orchestrator session-close commit; touches only HANDOFF, STATE, .continue-here). Gates of 15.8f4 re-run
+  ($Q8/gate_run_15_8g.sh → gate_15_8g.txt OVERALL FAIL=0; gate_nc_15_8g.txt 18 NCs rc 2, real gates rc 0). Q-158F4D was
+  replaced by Q-158BATCH3 in 15.8f4 and is gated there (gate_158batch.sh). Min-LD follow-on key absent → 13 SUMMARYs.
+- Q-158DISC: reply W3f-carter-15-8-Q-158DISC-reply-2026-11-29.txt, sha256
+  be346a9c2c018131df229a70f419d165f5eb8b4ff960fe2042ee0ae59809239f (resume message). First gate run: rc 2, `date in line 1
+  2026-11-28 != file name date 2026-11-29` (STOP reported). Carter option (b) → DEC-2026-11-29-ta-r4-q158disc-reply-date-rule:
+  the gate_158.sh Q-158DISC block now requires exactly one reply file and line-1 date <= file-name date <= today, stages the
+  copy under the line-1 date, and takes the question text from $Q8/disc_question_15_8f4.txt; gate_reply.py unchanged.
+  NCs ($Q8/gate_disc_15_8g.txt, scratch copies under $Q8/nc_disc_15_8g/): file-name date 2026-11-27 < line 1 → rc 2; file
+  date tomorrow → rc 2; a second reply file → rc 2; label `Hold — do not insert` → rc 2; one byte mutated → rc 2; one sha256
+  character → rc 2; real gate rc 0. Line 2 `Approve as written`; line 1 cmp-equal to disc_question_15_8f4.txt; the 8 «»
+  segments rebuild the 4 passage files (sha256 == disc_15_8f4.sha256 == HANDOFF W3f158f4_Q158DISC_pending); 12 manifests
+  in line 1 == sha256sum now ($Q8/disc_checks_15_8g.txt).
+- Commit 3a7e136f: reply file as received + DECISIONS.md (the orchestrator's date-rule DEC + DEC-2026-11-29-ta-r4-draft-eaf-qc-
+  and-kriging-wording, reply quoted cmp-equal; rest byte-equal to $Q8/DECISIONS.pre_15_8g.md).
+- Test C RED ($Q8/red_15_8g.txt: anchor count 0). Insertion $Q8/insert_15_8g.py: anchors / old strings unique; DRAFT
+  e172a8ab… → de611355…; each approved segment once after, old strings 0. test_sumstats_orient_draft failing set ==
+  {test_draft_inputs_list_the_oriented_sha256, test_draft_eligibility_counts_match_the_manifest} (== 15.8f4 expected).
+  Spec updates applied by $Q8/spec_15_8g.py (5 asserted-unique replacements; diffstat 18+/7-). Test C green in Slurm 2143319
+  (c020n01, junit $Q8/green_c_15_8g_2143319.xml, 1 passed). 5 DRAFT test files: 54 passed / 2 skipped.
+- NCs ($Q8/nc_15_8g.txt): (iv) n_ao 19→20 → C fails (number mismatch); (v) passage 4 removed → C fails; (vi) one filtered
+  sha256 character → test_draft_inputs_list_the_oriented_sha256 fails; restored, sha256 equal, C green.
+- Deviation (spec wording): "the oriented sha256 are still each required once" cannot hold in (c) as approved — the 5 inputs
+  the rule leaves unchanged (asthma AFR, BMI EUR, hypertension EUR, stroke EUR, t2d AFR; n_removed 0) have filtered sha256 ==
+  oriented sha256, so passage 2 lists each of them twice. Implemented as: each oriented sha256 once in the "before the
+  filter" list, and the whole passage-2 list once; test C additionally asserts the (c)-wide count is 2 exactly when
+  n_removed == 0, else 1. Eligibility spec: per trait × ancestry × region removals from eaf_qc_candidates_removed.tsv
+  (C4 true, non-palindromic), asserted to sum to eaf_qc_applied.tsv n_removed per input (eaf_qc_applied.tsv itself has no
+  region column); m = 83/83 (7 of the 83 have a removal).
+- Commit 3c2447ea: DRAFT + test C + spec updates.
+
+### Task 2 — text-vs-code table (HEAD 3c2447ea + the (m)/Pre-Paste edit; before the review)
+
+| Item | Code / manifest (file:line at HEAD) | DRAFT clause | Match |
+|---|---|---|---|
+| R2 orientation | src/python/ta_r4/sumstats_orient.py:1-15 (harmonize); paths.py:67 oriented_sumstats_path, :75 eafqc_sumstats_path; collector_drop_audit.py (06b68482); $MAN/catalog_collector_drops.tsv | (c) "The catalog keeps each variant in the allele orientation of the first file that names it …"; "the collection step before it keeps one row per rsid …" | yes |
+| R3 E7 fit yield | src/python/ta_r4/estimands.py:465-471 (frozen = purity-filtered fit_cs_filtered; JSON count kept as frozen_value_json_unfiltered) | (e) E7 "both sides count purity-filtered credible sets; the earlier fit JSON's count, which includes impure sets (h), is reported alongside" | yes |
+| R4 QTL precision | src/snakemake/scripts/run_qtl_coloc.R:88-92, :166 (--json-full-precision, digits = I(17)); run_qtl_group_r4.py:31,:33 json_full_precision true for QTL_A3/A2, :37 None for QTL_legacy | (e) E7 QTL tiers "also reported with the A3 QTL posteriors rounded to 4 decimals, as the earlier pipeline rounded them" | yes |
+| Matched rounding | src/python/ta_r4/estimands.py:468, :479-480 (fixed_value_qtl_4dp, changed_qtl_4dp) | same E7 clause | yes |
+| R5 multi-key | src/snakemake/scripts/ta_r4/cs_cross_purity.R:58-62 (refused_multi_key fails), :8 header | (e) "A member whose name resolves to more than one allele key is an error." | yes |
+| cs_cross_purity.R:13 header | `DUPLICATE_ROW, BAD_OCCURRENCE, UNRESOLVED and AMBIGUOUS are errors even under --allow-absent.` — omits REFUSED_MULTI_KEY, which :58 makes an error | — (code comment) | comment stale: OPEN for Carter (code comment in a frozen script; not edited) |
+| R6 BLAS | envs/r_coloc.yml:12 libopenblas=0.3.34; src/python/ta_r4/job_guard.py:4-7, :31 (--blas-pinned; not_checked otherwise) | (k) "… with an OpenBLAS library other than version 0.3.34 in a job that runs in the R …" | yes |
+| R7 chronology | manifests/prelock_pilot_fits.tsv; DRAFT text only (Q-158R7) | Purpose "the lock therefore separates gated production execution from pilot fitting …" | yes (approved text) |
+| Q-F3N | src/python/ta_r4/run_qtl_group_r4.py:31,:33 nan_gwas_below_threshold True (QTL_A3, QTL_A2), :35-37 False (QTL_legacy), :285-286 | Pre-Paste 15.7g row "passed by r4_qtl_tiers for the A3 and A2 QTL arms only" | yes |
+| Passage 1 finding | sumstats_r4_orientation_eaf_asthma_eur_complement_crosstab.tsv (table=pattern, reference=t2d, stratum=all, SNV+indel: n → 216,330 / complement 69); …_complement.tsv (pattern_t2d, n_sources ≥ 3 → 60; verdict → 19 / 11; verdict_with_1kg → 18 / 11; raw_match exact for the 19) | (c) passage 1 sentence 1 | yes (test C) |
+| Passage 1 correction | eaf_qc_applied.tsv n_removed (per input; == n_lines_src − n_lines_out); eaf_qc_candidates_crosstab.tsv (removed, C4, true: denominator → 1,595,398; region_safe → 31); eaf_qc_candidates_removed.tsv (C4, class, in_catalog → 30, 0 off-catalog); eaf_qc_candidates_fit_keys.tsv (C4: n_var_removed → 35 pairs, 31 of 815 fits); w3f_fit_eligibility_eafqc.tsv vs w3f_fit_eligibility.tsv eligible (0 changes); eaf_qc_ld_bounds.tsv observed_crossing (0) | (c) passage 1 sentences 2-4 | yes (test C) |
+| Passage 2 | sumstats_r4_sha256.tsv (paths.sumstats_path → .r4_eafqc.; paths.oriented_sumstats_path) | (c) Inputs paragraph | yes (test C, spec test) |
+| Passage 3 | w3f_fit_eligibility_eafqc.tsv (eligible, arm, method, n_variants_pre_ld) − sumstats_r4_orientation.tsv (after_exact + after_both) − removed rows per region | Measured post-restriction counts row | yes (spec test) |
+| Passage 4 | run_susie_rss.R:1368-1374 (D3 kriging_rss in every fit; records n_outliers, max_logLR); estimands.py:116-117, :123 (E5 columns, real-LD arms) | (e) after E5 | text commits to post-lock code: OPEN W3f158f4_kriging_all_fits_reporting |
+| 15.8e header flag | cs_cross_purity.R:13 (as above) | — | OPEN for Carter |
+
+No DRAFT mismatch requiring a text change before the review.
+
+### Task 2 — (m), Pre-Paste, review, dispositions
+
+- $Q8/draft_m_15_8g.py: (m) + 23 15.8 code commits (each `git merge-base --is-ancestor` HEAD; the reverted caa5e6e3 / 5ee7efe0
+  excluded); Pre-Paste + 8 RESOLVED rows (R2 under 15.8a2–a4 with the 15.8a audit as its measurement, R3, R4, R5, R6, R7,
+  Q-F3N, allele-frequency QC 15.8f2–f4). test_amendment_text + test_prelock_pilot_fits + test C green.
+- Review (brief-blind, as 15.7j): extract 6,034 words (review_input.md); prompt = 15.7j prefix (359 B) + extract + suffix
+  (35 B), both byte-equal to $Q/codex_prompt.md around its extract; prompt sha256 0ef25a25…1da; codex-cli 0.166.0 (W4a
+  scratch install), `codex exec --skip-git-repo-check --sandbox read-only -m gpt-6.1-sol -`, from the repo root, rc 0 first
+  attempt, 04:50:32 → 05:04:02 EST, 385,236 tokens; reviewed HEAD 3c2447ea + DRAFT working copy (sha256 in
+  $Q8/codex_draft_sha256.txt). Output 38,518 B sha256 06841f26…b3bb, banked in ta-r4-W3f-15-8-AMENDMENT-REVIEW-as-received.md
+  (embedded block == raw stdout; NC one changed word → not equal).
+- Verdict: "I would require revisions before locking this." 32 findings (R1–R10 + Q1–Q22 qualification rows) = 32 rows:
+  DRAFT fixed 2 (R2 (k) AFR cap: 3 of 30 fits / 5 of 30 rows per AFR arm, from w3f_fit_eligibility_eafqc.tsv + pair
+  manifest; R7 orientation lead clause), OPEN for Carter 9 (R1 effective priors; R3 kriging = existing key; R4 numeric
+  readers; R5 guard scope; R6 fit inventory; R8 catalog-present denominator; R9 failure policy; Q7 "agree" tolerance; Q16
+  109-component scope), rejected with evidence 1 (R10, pre-lock by design), noted 20. Fixes by $Q8/draft_fix_15_8g.py,
+  outside every approved passage (each approved segment still once). NC: `pivot` in (a) → test_draft_extract_framing
+  FAILED; restored sha256 equal ($Q8/nc_task2_15_8g.txt).
+- Commit e230c871 (DRAFT + review file).
+
+### Task 3 — the single 15.8 FULL
+
+- T = 2 × (177 min 15.8f2 FULL + 1,815 s test F (15.8f3) + 195 s test 4 (15.8f4)) = 421 → 435 min (07:15:00; QOS MaxWall
+  4-00:00:00). Slurm 2143402, cascadelake c023n04, --mem=128G, HEAD e230c871, elapsed 4:02:59, MaxRSS 104,969,996 K
+  (100.1 GiB). QUICK 919 P / 2 S; HEAVY 359 P / 5 S; PINS 39 P; FULL 2,726 passed / 53 skipped / 0 failed.
+- check_15_8g.py (13 SUMMARYs in $Q8/summary_set_15_8g.txt; the 15.8f4 SUMMARY has no frontmatter, so its title
+  "(15.8f4)" is matched; short-form declared ids resolved to tests.ta_r4.* and required to exist in the base):
+  (a) 2694 + 6 + 14 + 8 + 6 + 16 + 8 + 6 + 6 + 2 + 2 + 2 + 2 + 6 + 1 = 2779 = 2726 P / 53 S / 0 F; removed 0, added 85 (all
+  passed), 0 outcome changes, 22 declared updates passed → passed, 8 declared ids new within 15.8 checked as added; PASS.
+  (b) 2770 + 8 + 1 = 2779; removed 0, added 9, 0 outcome changes, 8 declared passed → passed; PASS.
+  Checker NCs ($Q8/check_nc_15_8g.txt): full_15_8f2.xml as NEW → FAIL rc 1; 15.8f4 SUMMARY copy minus one New id → FAIL rc 1.
+- The 11 tests/phase5 ids of baseline_known_failures_15_8f4.txt are outside the FULL's scope (close.sh runs tests/ta_r4,
+  m3, phase1, phase2), as in full_15_7j.xml and full_15_8f2.xml; no id reconciled for them.
+
+### Task 4 — records
+
+- HANDOFF ($Q8/handoff_15_8g.py): W3f157_R2…R7 + W3f157_QF3N_premise RESOLVED (old text under _PRE_2026_11_24);
+  W3f158f_Q158AEIW_pending, W3f158f3_full_deferred, W3f158f4_disclosure, W3f158f3_targeted_run, W3f158f4_Q158DISC_pending
+  → CLOSED / RESOLVED / ANSWERED (old text under _PRE_15_8g); new OPEN for Carter: W3f158g_R1_effective_priors,
+  W3f158g_R4_numeric_readers, W3f158g_R5_guard_scope, W3f158g_R6_fit_inventory, W3f158g_R8_denominator_label,
+  W3f158g_R9_failure_policy, W3f158g_Q7_agree_tolerance, W3f158g_Q16_purity_109_scope, W3f158g_cs_cross_purity_header;
+  still OPEN W3f158f4_kriging_all_fits_reporting. read_first + the review; suite_baselines_ta_r4_latest = the 15.8g FULL;
+  resume_on_reconnect rewritten (old under _PRIOR_2026_11_29_15_8g). Keys: top 146 → 149, production_blockers 50 → 71;
+  every pre-existing string present.
+- W4a PLAN `git diff`: `-depends_on: ["ta-r4-W3f-review-suite-and-close"]` / `+depends_on: ["ta-r4-W3f-15-8-insert-review-and-close"]`.
+- No src / config edit (git diff 43c8f18b..HEAD -- src config empty); no fit or pilot re-run; decision_rules.yaml locked:
+  false, n_regions_min 7; no push, OSF or lock.

@@ -26,7 +26,15 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-11-29 04:35 — **TRACK A ta-r4: SESSION CLOSE. 15.8f4 COMPLETE (…120e17d3); Carter Q-158DISC = "Approve as written"; 15.8g RUNNING (background executor). NOT PUSHED.** (★ RESUME HERE — LATEST ★)
+## 2026-11-29 — **TRACK A ta-r4: W3f 15.8g COMPLETE — 15.8 CLOSED (Q-158DISC passages inserted; (m)/Pre-Paste; brief-blind re-review banked; single FULL 2,779 reconciled). NEXT = the OPEN items for Carter, then W4a-T3 lock presentation. NOT PUSHED.** (★ RESUME HERE — LATEST ★)
+
+- Commits: 3a7e136f (Q-158DISC reply as received + reply-date-rule DEC + DISC wording DEC), 3c2447ea (DRAFT passages, test C, 2 declared spec updates), e230c871 ((m)/Pre-Paste, review banked), + the records commit. No push, OSF, lock or fit; decision_rules.yaml locked: false; n_regions_min 7.
+- Review (Codex 0.166.0 gpt-6.1-sol, brief-blind): "revisions before locking"; 32 findings = 32 rows: DRAFT fixed 2 (R2 AFR cap 3/30 fits, 5/30 rows; R7 orientation clause), OPEN for Carter 9, rejected 1 (R10 not yet locked), noted 20.
+- FULL Slurm 2143402 (cascadelake, 4:02:59, MaxRSS 100.1 GiB): 2,779 = 2,726 P / 53 S / 0 F; per id vs full_15_7j.xml (+85) and vs full_15_8f2.xml (+9), 0 removed, 0 outcome changes; check_15_8g.py PASS.
+- OPEN for Carter (HANDOFF w4a_checkpoint.production_blockers): W3f158f4_kriging_all_fits_reporting; W3f158g_R1_effective_priors (coloc.abf adjust_prior vs SuSiE arms); W3f158g_R4_numeric_readers; W3f158g_R5_guard_scope (Q-158KW wording); W3f158g_R6_fit_inventory; W3f158g_R8_denominator_label (Q-158DISC wording); W3f158g_R9_failure_policy; W3f158g_Q7_agree_tolerance (Q-158DISC wording); W3f158g_Q16_purity_109_scope (Q-F15V3 wording); W3f158g_cs_cross_purity_header.
+- W4a depends_on = ["ta-r4-W3f-15-8-insert-review-and-close"]. Resume: HANDOFF.json resume_on_reconnect.
+
+## 2026-11-29 04:35 — **TRACK A ta-r4: SESSION CLOSE. 15.8f4 COMPLETE (…120e17d3); Carter Q-158DISC = "Approve as written"; 15.8g RUNNING (background executor). NOT PUSHED.** (SUPERSEDED by the 2026-11-29 15.8g COMPLETE block above)
 
 - Q-158DISC reply: W3f-carter-15-8-Q-158DISC-reply-2026-11-29.txt (sha256 be346a9c…239f), written by the orchestrator, uncommitted; 15.8g Task 1 commits it.
 - 15.8f4 Task 3 DECs (Carter/orchestrator): -eafqc-nc-table-corrected, -eafqc-minld-before-rule-corrected, -eafqc-untouched-scope-corrected.
