@@ -26,7 +26,14 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-11-29 — **TRACK A ta-r4: W3f 15.8g COMPLETE — 15.8 CLOSED (Q-158DISC passages inserted; (m)/Pre-Paste; brief-blind re-review banked; single FULL 2,779 reconciled). NEXT = the OPEN items for Carter, then W4a-T3 lock presentation. NOT PUSHED.** (★ RESUME HERE — LATEST ★)
+## 2026-12-01 — **TRACK A ta-r4: 15.8 CLOSED (491159f9). NEXT = plan W3f 15.9 fix-up wave for the 10 open pre-lock items, Carter's decisions batched first; then one FULL; then W4a-T3 lock presentation. NOT PUSHED (21 commits, HEAD after 44e38862).** (★ RESUME HERE — LATEST ★)
+
+- Open items (HANDOFF w4a_checkpoint.production_blockers): code R1 effective priors, R4 round-trip readers, R5 guard scope, R6 fit inventory, R9 failure policy, kriging all-fits by allele key, cs_cross_purity header; wording R8 denominator, Q7 agree tolerance, Q16 purity-109 scope.
+- Decisions to batch for Carter: R1 intent, R5 extend guard vs reword, R9 policy, kriging reporting scope, R8/Q7/Q16 wording.
+- Run long plans with general-purpose agents per step range; session should run inside tmux (`tmux attach -t coloc || tmux new -s coloc`).
+- Resume: HANDOFF.json next_step_2026_12_01 + resume_on_reconnect. decision_rules.yaml locked: false; n_regions_min 7; no fit, OSF, lock or push.
+
+## 2026-11-29 — **TRACK A ta-r4: W3f 15.8g COMPLETE — 15.8 CLOSED (Q-158DISC passages inserted; (m)/Pre-Paste; brief-blind re-review banked; single FULL 2,779 reconciled). NEXT = the OPEN items for Carter, then W4a-T3 lock presentation. NOT PUSHED.** (SUPERSEDED by the 2026-12-01 block above)
 
 - Commits: 3a7e136f (Q-158DISC reply as received + reply-date-rule DEC + DISC wording DEC), 3c2447ea (DRAFT passages, test C, 2 declared spec updates), e230c871 ((m)/Pre-Paste, review banked), + the records commit. No push, OSF, lock or fit; decision_rules.yaml locked: false; n_regions_min 7.
 - Review (Codex 0.166.0 gpt-6.1-sol, brief-blind): "revisions before locking"; 32 findings = 32 rows: DRAFT fixed 2 (R2 AFR cap 3/30 fits, 5/30 rows; R7 orientation clause), OPEN for Carter 9, rejected 1 (R10 not yet locked), noted 20.
@@ -3030,7 +3037,8 @@ The following narrative reflects the project state immediately before the 2026-0
 Phase: 02 (3-way-qtl-colocalization) — RECOVERY Stage 2 narrow validation COMPLETE, awaiting user LSF fire
 Plan: RECOVERY — `.planning/phases/02-3-way-qtl-colocalization/RECOVERY_PLAN.md` (4 stages; Stages 1, 1d, 3-first-pass, 2-narrow DONE)
 Status: recovery_stage_2_awaiting_fire -> Carter fires production re-fit -> Stage 4 (CP#1-final decision)
-Last activity: 2026-11-29 04:35 (latest) - SESSION CLOSE: 15.8f4 complete (120e17d3); Carter Q-158DISC Approve; 15.8g running; not pushed.
+Last activity: 2026-12-01 (latest) - SESSION CLOSE: 15.8 closed; next = plan 15.9 (10 open pre-lock items, decisions batched); 21 commits not pushed.
+Last activity (PRIOR): 2026-11-29 04:35 (latest) - SESSION CLOSE: 15.8f4 complete (120e17d3); Carter Q-158DISC Approve; 15.8g running; not pushed.
 Last activity (PRIOR): 2026-11-28 evening - SESSION CLOSE: 15.8f4 mid-Task 2 (switch uncommitted; Slurm 2135822); Carter Q-158QC C4.
 Last activity (PRIOR): 2026-11-27 morning (latest) - 15.8f done to AEIW stop; Carter Hold; 15.8f2 executing; 15.8g held; 13 commits not pushed.
 Last activity (PRIOR): 2026-11-26 (latest) - 15.8a complete; 15.8a2 running; all commits pushed (Carter approved).
