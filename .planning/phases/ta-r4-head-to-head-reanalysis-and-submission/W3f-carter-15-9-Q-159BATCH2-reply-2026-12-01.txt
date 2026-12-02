@@ -1,0 +1,7 @@
+Questions Q-159BATCH2 (2026-12-01), wording corrections to already-approved DRAFT text (15.8g review findings):
+Q1 (R8): the approved DRAFT passage says '30 of 1,595,398 rows'; that denominator counts only rows present in the catalog (1,598,153 total minus 2,755 off-catalog). Correct the wording?
+Carter reply Q1 (verbatim, selected option): Relabel denominator (Recommended)
+Q2 (Q7): the approved passage says the other sources 'agree' without saying how close. The code uses a pairwise EAF difference of at most 0.1. State the tolerance?
+Carter reply Q2 (verbatim, selected option): State the 0.1 tolerance (Recommended)
+Q3 (Q16): the approved pilot-fit paragraph says 'the 109 credible-set components of the 20 production-panel fits'; the 109 are the components with more than 100 members, in 12 of the 20 fits. Correct it?
+Carter reply Q3 (verbatim, selected option): Correct the scope (Recommended)

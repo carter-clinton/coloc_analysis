@@ -1,0 +1,9 @@
+Questions Q-159BATCH1 (2026-12-01), the 15.9 pre-lock decisions asked in one batch (HANDOFF w4a_checkpoint.production_blockers):
+Q1 (R1 priors): coloc.abf (arm A1) silently lowers p1/p2 to 1/(nsnps+1) when nsnps·p ≥ 1; coloc.susie (the SuSiE arms) does not, and run_coloc_pair_r4.R records the requested, not the used, priors. What should 15.9 do?
+Carter reply Q1 (verbatim, selected option): Record and disclose (Recommended)
+Q2 (R5 guard): the approved (k) text says every production job refuses another CPU/BLAS, but the final aggregation's cross-purity step runs outside the guard, and the guard records the OpenBLAS core type without refusing a wrong one.
+Carter reply Q2 (verbatim, selected option): Extend the guard (Recommended)
+Q3 (R9 policy): what happens when a real-data fit exhausts its retry ladder, or coloc.susie errors, after the lock?
+Carter reply Q3 (verbatim, selected option): Record 'none', disclose (Recommended)
+Q4 (kriging): the approved passage promises a per-fit, by-allele-key report for every production fit, but run_susie_rss.R records only counts and aggregation reports only the real-LD arms.
+Carter reply Q4 (verbatim, selected option): Implement as approved (Recommended)
