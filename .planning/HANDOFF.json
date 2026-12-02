@@ -1,7 +1,7 @@
 {
   "status_PRIOR_2026_11_26": "W3f 15.7j COMPLETE 2026-11-25 (99ab219d review + records commit); 15.8 planned (W3f157_* items); W4a depends_on left for 15.8f; decision_rules.yaml locked: false; nothing pushed (last push 892c4443).",
   "version": "1.0",
-  "timestamp": "2026-11-29T04:35:00-05:00",
+  "timestamp": "2026-12-02T11:10:00-05:00",
   "phase": "ta-r4",
   "phase_name": "ta-r4-head-to-head-reanalysis-and-submission",
   "phase_dir": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission",
@@ -590,9 +590,9 @@
   ],
   "resume_entry_point_PRIOR_2026_11_09": "Resume session b1f97279 (inside tmux on login01): `claude --resume b1f97279-8c68-4ff1-82f1-7f863029cf07`, then: you were interrupted mid-15.5 at the asthma.EUR build check; continue. Fallback (fresh session): /gsd-execute-phase ta-r4-head-to-head-reanalysis-and-submission -> 15.5, reusing the WIP in ta_r4_w3f_15_5_in_progress after verifying it.",
   "timestamp_reason_2026_11_17": "session c8312220 close: 15.5a planned/checked/committed; executor mid-Task 1",
-  "headline": "ta-r4 W3f 15.8: C4 EAF QC rule implemented and disclosure approved (Q-158DISC); 15.8g running (insert passages, review, FULL, close).",
+  "headline": "TRACK A ta-r4 W3f 15.9 IN PROGRESS: Ranges A-F done + Q-159WORD answered 'Approve as written' (reply f00d4ee2); Range H (insert the 5 approved passages, test W, 2 declared spec updates) RUNNING in a background agent at close; then I (Codex brief-blind review), J (single FULL cascadelake), K (close).",
   "headline_PRIOR_2026_11_25": "ta-r4 W3f 15.7h2: exact credible-set purity on the scored matrix (Carter Q-PURITY A), k2d identity panels skip mapping + 56G (Q-MEMK2D), asthma DROPPED from the region-contribution proxy (Carter 2026-11-22: legacy catalog carries superseded GRCh38 asthma positions -> corrected-asthma repro fits mix builds). Production variants_r4 verified GRCh37 in 31/31 regions (Slurm 2039532, manifests/w3f_157h2_build_check.tsv). 12 asthma pilot fits (24 files) ran = pre-lock pilot fits for 15.7i. Next 15.7i -> 15.7j, chain stops before W4a-T3.",
-  "status": "W3f 15.8f4 COMPLETE (07bd774d, 84f46bb8, 59397404, f1c014c6, dcb4c473, 120e17d3). Carter Q-158DISC = 'Approve as written' (2026-11-29); reply file W3f-carter-15-8-Q-158DISC-reply-2026-11-29.txt written by the orchestrator, sha256 be346a9c2c018131df229a70f419d165f5eb8b4ff960fe2042ee0ae59809239f, UNCOMMITTED (15.8g Task 1 commits it as received). 15.8g (insert, brief-blind review, single FULL, close) RUNNING as a background gsd-executor subagent started 2026-11-29 ~04:24 EST; no 15.8g commit or Slurm job yet at session close. NOT PUSHED.",
+  "status": "15.9 Range H in progress (uncommitted DRAFT + test edits in tree are Range H's work, not stray). Pushed to origin through f591ea86 on Carter's word; f00d4ee2 onward NOT pushed.",
   "status_PRIOR_2026_11_25": "W3f 15.7h2 IN CLOSE: Task 1-2 committed (688a6220 DEC 1d, 4f3d692a tests, dd5eb803 manifest + build check + proxy without asthma); FULL Slurm 2039942 (close_15_7h2) RUNNING since ~18:20, ~2 h; executor subagent of session c8312220 will reconcile per id vs full_15_7h.xml (target 2,691 = 2,638P/53S/0F) and write LOG/STATE/PLAN-INDEX/SUMMARY. 12 commits ahead of origin (last push 892c4443). Slurm survives a disconnect; the executor does NOT.",
   "ta_r4_w3f_15_5a": {
     "plan": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-catalog-dupkey-producer-and-guard-PLAN.md",
@@ -613,10 +613,10 @@
     ]
   },
   "resume_on_reconnect": [
-    "Reattach: `tmux attach -t coloc` on login01. FIRST: `squeue -u $USER`, `git log --oneline -8`, `git status --short | grep -v '^??'`.",
-    "15.8 is CLOSED (15.8g COMPLETE 2026-11-29; commits 3a7e136f, 3c2447ea, e230c871; NOT PUSHED). W4a depends on ta-r4-W3f-15-8-insert-review-and-close.",
-    "NEXT = the OPEN items for Carter first (w4a_checkpoint.production_blockers: W3f158f4_kriging_all_fits_reporting and the W3f158g_* keys), then W4a-T3 lock presentation.",
-    "decision_rules.yaml locked: false, n_regions_min 7; no fit, no OSF, no lock, no push."
+    "Check whether the Range H background agent is still alive: git log --oneline -5 (look for a Range H insertion commit after f00d4ee2), squeue -u $USER, tail data/r4/tmp/w3f/q159/progress_15_9.tsv (an 'H' row = done).",
+    "If no H row and the session died: the tree may hold partial Range H edits (osf-amendment-r4-DRAFT.md, tests/ta_r4/test_eaf_qc_disclosure.py, test_prelock_pilot_fits.py, maybe test_prelock_disclosure_15_9.py). Inspect diffs vs $Q9/word_15_9 passages; either have a fresh general-purpose agent finish Task 12 from the current tree or `git restore` those exact paths (never .config.json) and re-run Range H from scratch. Do NOT re-ask Carter: Q-159WORD is answered.",
+    "Then run Ranges I, J, K one general-purpose agent each (see the plan; brief each with carry-forward notes in ta_r4_w3f_15_9_progress).",
+    "Push only on Carter's word; never OSF/lock/production fire; decision_rules.yaml locked: false, n_regions_min 7."
   ],
   "resume_on_reconnect_PRIOR_2026_11_25": [
     "Reattach: login02 `tmux attach -t coloc`; if dead `claude --resume c8312220-f76b-46f3-96cc-4d31344a5b63`. Trust `git log --oneline -12` + this file over your context (a resumed session once loaded a stale transcript branch).",
@@ -625,7 +625,7 @@
     "Then 15.7i (pilot-fit disclosure recount incl. 12 fits; STOP for Carter v3 only if the numbers differ from v2), then 15.7j. Stop before W4a-T3 lock (Carter).",
     "Push only when Carter asks (he has approved pushing verified plan sets; last push 892c4443)."
   ],
-  "resume_entry_point": ".planning/HANDOFF.json ta_r4_w3f_15_5_close + STATE.md 2026-11-18 (evening) block + plan ta-r4-W3f-ukb-panels-biallelic-PLAN.md",
+  "resume_entry_point": "HANDOFF.json ta_r4_w3f_15_9_progress + resume_on_reconnect; STATE.md top block; plan ta-r4-W3f-15-9-prelock-fixups-PLAN.md Task 12 onward.",
   "headline_PRIOR_2026_11_17": "ta-r4 W3f: 15.5 stopped at Rule-4 (r4 catalogs duplicate CHR:POS:REF:ALT under 2 SNP_IDs; 248,257 extra rows / 877,756). Carter chose option 1 (fix both ends) 2026-11-17. Plan 15.5a written, plan-checker FLAG fixed, committed 79ff8dc2. Executor RUNNING as a subagent of session c8312220 (NOT tmux) — at Task 1 RED (18 failing tests in data/r4/tmp/w3f/dupkey/red_t1.txt, 23:46); DEC committed c6c450fc. No Slurm jobs queued at close. Local 2 ahead of origin (not pushed — push forbidden inside 15.5a).",
   "status_PRIOR_2026_11_17": "15.5a IN PROGRESS (Task 1 of 3). 15.5 remainder + 15.6 wait on it.",
   "resume_on_reconnect_PRIOR_2026_11_17": [
@@ -909,5 +909,43 @@
     "known_baseline_failures": "11 tests/phase5 ids, data/r4/tmp/w3f/q158/baseline_known_failures_15_8f4.txt (files deleted in c2dfb089)"
   },
   "next_step_2026_12_01": "Plan W3f 15.9 fix-up wave: ask Carter ALL decisions in one batch first (R1 effective-prior intent; R5 extend guard vs reword; R9 failure policy; kriging allele-key reporting scope; wording fixes R8/Q7/Q16), then code fixes R1/R4/R5/R6/R9/kriging/cs_cross_purity header, one FULL (cascadelake, >=128G), then W4a-T3 lock presentation. Run long plans with general-purpose agents per step range (gsd-executor ran out of context on 700+ line plans). 20 commits unpushed at 491159f9 (push only on Carter's word).",
-  "next_step_2026_12_01_decisions": "ALL 15.9 decisions answered by Carter 2026-12-01 (untracked reply files, orchestrator-written; commit with the 15.9 DEC): W3f-carter-15-9-Q-159BATCH1-reply-2026-12-01.txt (R1 record+disclose priors; R5 extend guard; R9 record 'none'+disclose; kriging implement as approved) and W3f-carter-15-9-Q-159BATCH2-reply-2026-12-01.txt (R8 relabel denominator; Q7 state 0.1 tolerance; Q16 correct scope). Remaining no-decision items: R4 round-trip readers, R6 frozen fit inventory, cs_cross_purity header. NEXT: plan 15.9 (planner + checker), execute with general-purpose agents per step range; the three wording corrections are shown to Carter once for approval before insertion; one FULL (cascadelake >=128G); then W4a-T3 lock presentation."
+  "next_step_2026_12_01_decisions": "ALL 15.9 decisions answered by Carter 2026-12-01 (untracked reply files, orchestrator-written; commit with the 15.9 DEC): W3f-carter-15-9-Q-159BATCH1-reply-2026-12-01.txt (R1 record+disclose priors; R5 extend guard; R9 record 'none'+disclose; kriging implement as approved) and W3f-carter-15-9-Q-159BATCH2-reply-2026-12-01.txt (R8 relabel denominator; Q7 state 0.1 tolerance; Q16 correct scope). Remaining no-decision items: R4 round-trip readers, R6 frozen fit inventory, cs_cross_purity header. NEXT: plan 15.9 (planner + checker), execute with general-purpose agents per step range; the three wording corrections are shown to Carter once for approval before insertion; one FULL (cascadelake >=128G); then W4a-T3 lock presentation.",
+  "headline_PRIOR_2026_12_02": "ta-r4 W3f 15.8: C4 EAF QC rule implemented and disclosure approved (Q-158DISC); 15.8g running (insert passages, review, FULL, close).",
+  "status_PRIOR_2026_12_02": "W3f 15.8f4 COMPLETE (07bd774d, 84f46bb8, 59397404, f1c014c6, dcb4c473, 120e17d3). Carter Q-158DISC = 'Approve as written' (2026-11-29); reply file W3f-carter-15-8-Q-158DISC-reply-2026-11-29.txt written by the orchestrator, sha256 be346a9c2c018131df229a70f419d165f5eb8b4ff960fe2042ee0ae59809239f, UNCOMMITTED (15.8g Task 1 commits it as received). 15.8g (insert, brief-blind review, single FULL, close) RUNNING as a background gsd-executor subagent started 2026-11-29 ~04:24 EST; no 15.8g commit or Slurm job yet at session close. NOT PUSHED.",
+  "resume_on_reconnect_PRIOR_2026_12_02": [
+    "Reattach: `tmux attach -t coloc` on login01. FIRST: `squeue -u $USER`, `git log --oneline -8`, `git status --short | grep -v '^??'`.",
+    "15.8 is CLOSED (15.8g COMPLETE 2026-11-29; commits 3a7e136f, 3c2447ea, e230c871; NOT PUSHED). W4a depends on ta-r4-W3f-15-8-insert-review-and-close.",
+    "NEXT = the OPEN items for Carter first (w4a_checkpoint.production_blockers: W3f158f4_kriging_all_fits_reporting and the W3f158g_* keys), then W4a-T3 lock presentation.",
+    "decision_rules.yaml locked: false, n_regions_min 7; no fit, no OSF, no lock, no push."
+  ],
+  "resume_entry_point_PRIOR_2026_12_02": ".planning/HANDOFF.json ta_r4_w3f_15_5_close + STATE.md 2026-11-18 (evening) block + plan ta-r4-W3f-ukb-panels-biallelic-PLAN.md",
+  "ta_r4_w3f_15_9_progress": {
+    "plan": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9-prelock-fixups-PLAN.md (43a8e57d; plan-checked twice: BLOCK->FLAG->fixed)",
+    "progress_file": "data/r4/tmp/w3f/q159/progress_15_9.tsv (one row per range with commit shas; $Q9 = data/r4/tmp/w3f/q159)",
+    "ranges_done": {
+      "A": "829fbbb6",
+      "B": "a57f68c8,54fc98c5,a0595a27,1b2d801f (R_CODE_REF=54fc98c)",
+      "C": "bdf1418c,ac7f647d",
+      "C2": "33e8436b,546e7362,d1c12ef4,4a6e0fea",
+      "D": "cdd3fc7c,9a803b6a,ce9edfd0",
+      "E": "a68979f7,9ae2ad65,8999934e,1a888988",
+      "F": "f591ea86 (scratch wording package $Q9/word_15_9/)",
+      "G": "Q-159WORD 'Approve as written' 2026-12-02; reply W3f-carter-15-9-Q-159WORD-reply-2026-12-02.txt sha256 c051899c657c7652055e2e89c50f427fe1ee246106576bfb6ff07c37ed469afd; committed f00d4ee2"
+    },
+    "orchestrator_rulings": [
+      "Range B: 13 allele-less Track B fixture cases NA_EXPECTED under forced production flags (designed KRIGING_KEYS_NO_ALLELES refusal); no fit-number difference anywhere",
+      "Range C: QTL flag placed before --json-full-precision (still before --qtl-orient) to keep argv pins green",
+      "Range C2: make_fixture_repo copies env-lock manifest (declared fixture update)",
+      "Range E: two confirmatory byte-comparison tests drop ONLY '# guard=' lines (status/coverage/body still compared)",
+      "Planner: run_qtl_coloc.R extension opt-in (--record-priors-and-errors, QTL_A3/QTL_A2 only); Track B and QTL_legacy unchanged"
+    ],
+    "suite_state_after_E": "QUICK 982p/2s/0f; PINS 39/0; HEAVY 386p/5s/0f; tests/m3 1285p/34s/0f; check_E PASS vs full_15_8g.xml (90 new, 23 declared)",
+    "remaining": [
+      "H: finish insertion/test W/spec updates/ledger_H, commit",
+      "I: brief-blind Codex review + dispositions",
+      "J: single FULL (cascadelake, 160G, -t 9:00:00) reconciled per id vs full_15_8g.xml using ledger_B,C,C2,D,E,H",
+      "K: HANDOFF 10 blockers -> RESOLVED with shas (old text under _PRE_15_9), W4a depends_on, PLAN-INDEX, LOG, STATE, SUMMARY"
+    ],
+    "minor_noted": "job_guard missing env-lock manifest raises uncaught FileNotFoundError (still non-zero) - clarity only, unfixed"
+  }
 }
