@@ -1274,9 +1274,7 @@ if (is.null(fit) && ladder_exhausted_none) {
     n_variants = nrow(subset),
     variant_catalog_path = opt$`variant-list`,
     variant_catalog_attempted = variant_catalog_attempted,
-    variant_catalog_used = used_variant_catalog,
-    variant_catalog_fallback = variant_catalog_fallback,
-    ld_overlap_zero_fallback = ld_overlap_zero_fallback
+    variant_catalog_used = used_variant_catalog
   )
   dir.create(dirname(opt$output), showWarnings = FALSE, recursive = TRUE)
   write(toJSON(result, auto_unbox = TRUE, pretty = TRUE, na = "null"), opt$output)
