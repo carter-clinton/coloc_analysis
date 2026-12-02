@@ -4,6 +4,7 @@ cross-purity Rscript run under the job guard on the job env (R5).
 from __future__ import annotations
 
 import json
+import os
 import shutil
 import subprocess
 from pathlib import Path
@@ -12,6 +13,7 @@ import pandas as pd
 import pytest
 
 from .conftest import REPO_ROOT
+from .fixtures.conda_prefix import r4_conda_prefix
 from .test_run_aggregation import PY, _run, build_tree, final_repo
 
 from ta_r4 import estimands, expected_fits, paths
@@ -183,3 +185,99 @@ def test_te4_e5_diagnostics_body_unchanged(tmp_path):
     assert p.returncode == 0, p.stderr[-3000:]
     new, old = _body(tmp_path / "new/e5_diagnostics.tsv"), _body(tmp_path / "old/e5_diagnostics.tsv")
     assert new == old and len(new.splitlines()) > 1
+
+
+# ---- T-E5 / T-E6: FINAL cross-purity under the job guard -------------------------------------------------------------
+GUARDED = (("A2_identity", "A3_1kg"), ("A3_1kg", "A3_ukb"))  # fit arm -> panel arm (run_aggregation.CROSS_PURITY)
+
+
+@pytest.fixture
+def guarded_repo(tmp_path, monkeypatch):
+    """final_repo with bin/r4_fire.sh committed before the lock, and the CUR0 fits of A2_identity and A3_1kg recording
+    their catalog and panel, with every panel present: their cross-purity reaches the Rscript."""
+    from ta_r4.arms import ARMS
+
+    from .fixtures import make_fixture_repo as M
+
+    monkeypatch.setattr(M, "COPY_FILES", (*M.COPY_FILES, "bin/r4_fire.sh"))
+    repo = final_repo(tmp_path)
+    for fit_arm, panel_arm in GUARDED:
+        for js in (repo / RES / fit_arm / "fine_mapping/susie").glob("*.EUR.CUR0.json"):
+            d = json.loads(js.read_text())
+            d.update(variant_catalog_path=str(repo / paths.catalog_path(ARMS[fit_arm]["route"], "CUR0")),
+                     ld_file_declared=str(repo / paths.panel_path(fit_arm, "CUR0")))
+            js.write_text(json.dumps(d))
+        for arm in (fit_arm, panel_arm):
+            p = repo / paths.panel_path(arm, "CUR0")
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_bytes(b"")
+    return repo
+
+
+def _recorders(events, rc=0):
+    def guard(cmd, *, cwd, env):
+        events.append(("guard", cmd, Path(cwd), env.get("CONDA_PREFIX")))
+        return rc
+
+    def purity(repo, rds, panel, allow_absent, *, rscript="Rscript", **kw):
+        events.append(("rscript", Path(rds).parts[-4], rscript))
+        return pd.DataFrame(columns=["cs"])
+
+    return guard, purity
+
+
+def test_te5_final_guards_each_fit_arm_before_its_first_rscript(guarded_repo, tmp_path):
+    from ta_r4 import commands, job_guard
+    from ta_r4.conda_job_env import job_env_dir
+
+    repo = guarded_repo
+    prefix = str(job_env_dir(repo / "envs/r_coloc.yml", r4_conda_prefix()))
+    events = []
+    guard, purity = _recorders(events)
+    out = tmp_path / "out"
+    assert _run(repo, out, guard_runner=guard, purity_runner=purity) == 0
+    guards = [e for e in events if e[0] == "guard"]
+    rs = [e for e in events if e[0] == "rscript"]
+    n_cur0 = sum(len(list((repo / RES / a / "fine_mapping/susie").glob("*.EUR.CUR0.json"))) for a, _ in GUARDED)
+    assert sorted({e[1] for e in rs}) == sorted(a for a, _ in GUARDED) and len(rs) == n_cur0 > 2
+    want = {a: commands.gate_command("production", arm=a, config=job_guard.merged_config_from_files(repo, a),
+                                     label=f"aggregation.cross_purity.{a}", blas_pinned=True) for a, _ in GUARDED}
+    assert [g[1] for g in guards] == [want[a] for a in dict.fromkeys(e[1] for e in rs)]
+    for a in want:
+        first_r = next(i for i, e in enumerate(events) if e[0] == "rscript" and e[1] == a)
+        assert [i for i, e in enumerate(events) if e[0] == "guard" and e[1] == want[a]][0] < first_r
+    assert all(g[2] == repo and g[3] == prefix for g in guards)
+    assert all(os.path.realpath(Path(e[2]).parent.parent) == os.path.realpath(prefix) and Path(e[2]).name == "Rscript"
+               for e in rs)
+    head = (out / "kriging_all_fits.tsv").read_text().splitlines()
+    assert head[0] == "# status=FINAL" and head[2] == "# guard=passed A2_identity,A3_1kg"
+
+
+def test_te6_guard_failure_is_exit_3_nothing_written(guarded_repo, tmp_path, capsys):
+    events = []
+    guard, purity = _recorders(events, rc=1)
+    out = tmp_path / "out"
+    assert _run(guarded_repo, out, guard_runner=guard, purity_runner=purity) == 3
+    assert not out.exists() or not any(out.iterdir())
+    assert not [e for e in events if e[0] == "rscript"]
+    assert "job guard" in capsys.readouterr().err
+
+
+def test_te6_draft_runs_no_guard_and_says_so(guarded_repo, tmp_path):
+    from ta_r4.run_aggregation import TABLES
+
+    events = []
+    guard, purity = _recorders(events)
+    out = tmp_path / "out"
+    assert _run(guarded_repo, out, draft=True, guard_runner=guard, purity_runner=purity) == 0
+    assert not [e for e in events if e[0] == "guard"]
+    assert {e[2] for e in events if e[0] == "rscript"} == {"Rscript"}
+    for t in TABLES:
+        assert (out / f"{t}.tsv").read_text().splitlines()[2] == "# guard=not_run (DRAFT)", t
+
+
+def test_te6_default_guard_runner_returns_the_exit_code(tmp_path):
+    from ta_r4.run_aggregation import _run_guard
+
+    assert _run_guard(["true"], cwd=tmp_path, env=dict(os.environ)) == 0
+    assert _run_guard(["false"], cwd=tmp_path, env=dict(os.environ)) == 1

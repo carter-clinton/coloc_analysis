@@ -8,7 +8,8 @@ QTL arm's summary or tier table is missing or its rows (or the QTL_A3 JSON docs)
 by id, or if FINAL and a cross-purity fit's JSON records a catalog or panel other than the one it is resolved with,
 or if FINAL and a fit of config/ta_r4/expected_fits.tsv has no JSON, a fit JSON is outside it or a fit that is not an
 early exit has no RDS (DRAFT lists them and builds the fit tables over the inventory), or if FINAL and a fit's kriging
-outlier_keys are absent or do not match its counts (estimands.KRIGING_REFUSED);
+outlier_keys are absent or do not match its counts (estimands.KRIGING_REFUSED), or if FINAL and the job guard refuses
+the job env whose Rscript would run cross-purity for a fit arm;
 exits 3 (FINAL and DRAFT) unless every simulation.yaml cell is present and matches its design by identity;
 --draft (fixtures only) writes every table labelled DRAFT. Every table carries a coverage header line.
 """
@@ -18,6 +19,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -26,7 +28,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from ta_r4 import branch_classifier, coloc_coverage, estimands, expected_fits, paths
+from ta_r4 import branch_classifier, coloc_coverage, commands, conda_job_env, estimands, expected_fits, job_guard, paths
 from ta_r4.arms import ARMS
 from ta_r4.commands import A1_FIT_ARMS, P12_KEYS
 from ta_r4.id_reconcile import reconcile, stable_index
@@ -52,7 +54,9 @@ QTL_PP_COLS = ["PP.H0.abf", "PP.H1.abf", "PP.H2.abf", "PP.H3.abf", "PP.H4.abf"] 
 CODE_ROOT = Path(__file__).resolve().parents[3]  # the repo holding src/python/assign_tiers.py
 TIER_COLS = ["region", "ancestry", "tier", "best_gwas_pph4", "best_qtl_pph4", "resolving_gene", "resolving_tissue",
              "resolving_qtl_source", "all_supporting_sources", "neg_ctrl_set"]
-RSCRIPT = "Rscript"  # from envs/r_coloc.yml on PATH (as commands.py)
+RSCRIPT = "Rscript"  # DRAFT only; FINAL runs <job env>/bin/Rscript under the job guard
+R_COLOC_YML = "envs/r_coloc.yml"
+FIRE_SCRIPT = "bin/r4_fire.sh"  # its single R4_CONDA_PREFIX= line is the Snakemake --conda-prefix
 CROSS_PURITY_R = "src/snakemake/scripts/ta_r4/cs_cross_purity.R"
 #: (fit arm, panel arm, allow absent members) scored by cs_cross_purity.R (Pitfall 9). Absent members are allowed
 #: only between panels with different variant sets (native UKB/1000G, AFR504/AFR661).
@@ -80,8 +84,56 @@ class CrossPurityInputMismatch(RuntimeError):
     """A fit's JSON records a variant catalog or LD panel other than the one cross-purity would resolve it with."""
 
 
+class GuardRefused(RuntimeError):
+    """The job guard refused the job env FINAL's cross-purity Rscript runs in."""
+
+
+def _run_guard(cmd, *, cwd, env):
+    p = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True)
+    sys.stderr.write(p.stdout + p.stderr)
+    return p.returncode
+
+
+def job_env(repo):
+    """The Snakemake job env of envs/r_coloc.yml under bin/r4_fire.sh's R4_CONDA_PREFIX (conda_job_env.job_env_dir)."""
+    found = re.findall(r"(?m)^R4_CONDA_PREFIX=(\S+)$", (Path(repo) / FIRE_SCRIPT).read_text())
+    if len(found) != 1:
+        raise GuardRefused(f"{FIRE_SCRIPT}: {len(found)} R4_CONDA_PREFIX= lines, want exactly 1")
+    return conda_job_env.job_env_dir(Path(repo) / R_COLOC_YML, found[0])
+
+
+class _Guard:
+    """FINAL: before the first cross-purity Rscript of a fit arm, the job guard (lock gate, config digest, CPU, kernel
+    env, --blas-pinned) runs through `runner` with CONDA_PREFIX = the job env; that env's Rscript then runs."""
+
+    def __init__(self, repo, runner):
+        self.repo, self.runner, self.prefix, self.passed = Path(repo), runner, None, []
+
+    def rscript(self, fit_arm):
+        if self.prefix is None:
+            try:
+                self.prefix = job_env(self.repo)
+            except (OSError, RuntimeError) as e:
+                raise GuardRefused(f"job guard: job env not resolved: {e}") from e
+        if fit_arm not in self.passed:
+            try:
+                cfg = job_guard.merged_config_from_files(self.repo, fit_arm)
+            except OSError as e:
+                raise GuardRefused(f"job guard: run configuration of {fit_arm} not read: {e}") from e
+            cmd = commands.gate_command("production", arm=fit_arm, config=cfg,
+                                        label=f"aggregation.cross_purity.{fit_arm}", blas_pinned=True)
+            rc = self.runner(cmd, cwd=self.repo, env={**os.environ, "CONDA_PREFIX": str(self.prefix)})
+            if rc != 0:
+                raise GuardRefused(f"job guard exit {rc} for cross-purity fit arm {fit_arm} on {self.prefix}")
+            self.passed.append(fit_arm)
+        return str(Path(self.prefix) / "bin" / "Rscript")
+
+    def header(self):
+        return f"passed {','.join(self.passed)}" if self.passed else "not_run (no cross-purity Rscript)"
+
+
 def _rscript_purity(repo, fit_rds, panel_rds, allow_absent, *, fit_sumstats, fit_catalog, region_safe, regions_csv,
-                    fit_panel):
+                    fit_panel, rscript=RSCRIPT):
     """cs_cross_purity.R on one fit: members resolve through the fit's sumstats, catalog and panel (15.7c, F10).
     Never passes --allow-duplicate-rows (production fits)."""
     from ta_r4.run_qtl_group_r4 import region_ids
@@ -91,7 +143,7 @@ def _rscript_purity(repo, fit_rds, panel_rds, allow_absent, *, fit_sumstats, fit
     tmp.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=tmp) as td:
         out = Path(td) / "cross_purity.tsv"
-        subprocess.run([RSCRIPT, str(Path(repo) / CROSS_PURITY_R), "--fit", str(fit_rds), "--panel", str(panel_rds),
+        subprocess.run([rscript, str(Path(repo) / CROSS_PURITY_R), "--fit", str(fit_rds), "--panel", str(panel_rds),
                         "--output", str(out), "--fit-sumstats", str(fit_sumstats), "--fit-catalog", str(fit_catalog),
                         "--region-id", region_id, "--regions-csv", str(regions_csv), "--fit-panel", str(fit_panel),
                         *(["--allow-absent"] if allow_absent else [])],
@@ -120,11 +172,12 @@ def _fit_input_problems(repo, fit_arm, f, catalog, fit_panel):
     return out
 
 
-def _cross_purity(repo, fits, runner, final=True):
+def _cross_purity(repo, fits, runner, final=True, guard=None):
     """Every fit of each fit arm, whatever its status. Fits that exited early, have no RDS / panel, or whose RDS has
     no credible set get one row with a note; a fit with sets gets one row per set. Each scored fit's JSON must record
     the catalog paths.catalog_path(route, region) and the panel paths.panel_path(fit_arm, region): otherwise FINAL
-    raises CrossPurityInputMismatch naming the fit and DRAFT prints it and scores nothing (note fit_inputs_mismatch)."""
+    raises CrossPurityInputMismatch naming the fit and DRAFT prints it and scores nothing (note fit_inputs_mismatch).
+    With a guard (_Guard), the runner gets rscript=guard.rscript(fit_arm) (GuardRefused on a guard failure)."""
     out = []
     regions_csv = Path(repo) / paths.regions_csv()
     for fit_arm, panel_arm, allow_absent in CROSS_PURITY:
@@ -149,9 +202,11 @@ def _cross_purity(repo, fits, runner, final=True):
                 print(f"run_aggregation: DRAFT {msg}", file=sys.stderr)
                 out.append({**key, "note": "fit_inputs_mismatch"})
                 continue
+            env = {"rscript": guard.rscript(fit_arm)} if guard is not None else {}
             t = runner(repo, rds, panel, allow_absent,
                        fit_sumstats=Path(repo) / paths.sumstats_path(f.trait, f.ancestry, fit_arm),
-                       fit_catalog=catalog, region_safe=f.region_safe, regions_csv=regions_csv, fit_panel=fit_panel)
+                       fit_catalog=catalog, region_safe=f.region_safe, regions_csv=regions_csv, fit_panel=fit_panel,
+                       **env)
             if not len(t):
                 out.append({**key, "note": "no_cs"})
             out += [{**key, **r} for r in t.to_dict("records")]
@@ -400,7 +455,7 @@ def _ids(man, rules, **override):
     return set(estimands.select_manifest(man, {**spec, **override}).row_id)
 
 
-def build_tables(repo, rules, man, rows, fits, purity_runner, *, final, kriging):
+def build_tables(repo, rules, man, rows, fits, purity_runner, *, final, kriging, guard=None):
     conf = rules["confirmatory"]
     ref = conf["reference_arm"]
     a1v = conf["rows"].get("a1_varset")
@@ -439,7 +494,7 @@ def build_tables(repo, rules, man, rows, fits, purity_runner, *, final, kriging)
 
     t["e4_finemap_structure"] = estimands.e4_finemap_structure(fits)
     t["e4_no_cs_rate"] = estimands.e4_no_cs_rate(rows, fits)
-    t["e4_cross_purity"] = _cross_purity(repo, fits, purity_runner, final=final)
+    t["e4_cross_purity"] = _cross_purity(repo, fits, purity_runner, final=final, guard=guard)
     real_ld = [a for a, r in ARMS.items() if r["stage"] == "production" and r["validator_mode"] == "real_ld"]
     t["e5_diagnostics"] = estimands.e5_diagnostics(fits[fits.arm.isin(real_ld)])
     t["e6_panel_contrast"] = estimands.e6_panel_contrast(rows, fits, rules, ids, E6, P12_KEYS)
@@ -492,7 +547,7 @@ def _coverage(repo, man):
     return "; ".join(f"{a} missing={len(m)} extra={len(x)}" for a, (m, x) in res.items()), res
 
 
-def run_aggregation(repo, out_dir, *, draft=False, purity_runner=_rscript_purity) -> int:
+def run_aggregation(repo, out_dir, *, draft=False, purity_runner=_rscript_purity, guard_runner=_run_guard) -> int:
     repo, out_dir = Path(repo), Path(out_dir)
     status = estimands.output_status(repo)
     if status != "FINAL" and not draft:
@@ -542,15 +597,16 @@ def run_aggregation(repo, out_dir, *, draft=False, purity_runner=_rscript_purity
             print(f"run_aggregation: FINAL refused, {len(bad)} fit(s) without matching kriging outlier_keys; nothing"
                   " written", file=sys.stderr)
             return 3
+    guard = None if draft else _Guard(repo, guard_runner)
     try:
         tables = build_tables(repo, rules, man, estimands.load_rows(repo, man), fits, purity_runner, final=not draft,
-                              kriging=kriging)
-    except (estimands.SimulationIncomplete, CrossPurityInputMismatch) as e:
+                              kriging=kriging, guard=guard)
+    except (estimands.SimulationIncomplete, CrossPurityInputMismatch, GuardRefused) as e:
         print(f"run_aggregation: {e}; nothing written", file=sys.stderr)
         return 3
     if tuple(tables) != TABLES:
         raise RuntimeError(f"table set {sorted(tables)} != TABLES")
-    head = f"# status={status}\n# coverage={cov}\n"
+    head = f"# status={status}\n# coverage={cov}\n# guard={'not_run (DRAFT)' if guard is None else guard.header()}\n"
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in TABLES:
         with open(out_dir / f"{name}.tsv", "w") as fh:
