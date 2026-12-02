@@ -713,6 +713,13 @@ option_list <- list(
   make_option("--exact-purity", type = "character", default = "false",
               help = paste("'true' | 'false'. When true credible-set purity is the minimum |r| over all pairs of",
                            "set members (n_purity = the number of variants), not a random 100-member subsample.")),
+  # W3f 15.9 (DEC-2026-12-01-run-susie-rss-ladder-none-and-kriging-keys-unfreeze).
+  make_option("--ladder-exhausted-none", type = "character", default = "false",
+              help = paste("'true' | 'false'. When true an exhausted retry ladder writes the early exit",
+                           "status ladder_exhausted instead of refitting on identity LD.")),
+  make_option("--kriging-outlier-keys", type = "character", default = "false",
+              help = paste("'true' | 'false'. When true d3_ld_quality carries outlier_keys (CHR:POS:REF:ALT)",
+                           "and n_tested.")),
   make_option("--variant-list", type = "character", help = "Optional TSV restricting variants (CHR,POS,REF,ALT)"),
   make_option("--credible-set", type = "double", default = 0.95, help = "Credible set probability"),
   make_option("--policy", type = "character", default = "config/susie_policy.yaml",
@@ -774,6 +781,18 @@ exact_purity <- local({
   if (identical(v, "true"))  return(TRUE)
   if (identical(v, "false")) return(FALSE)
   stop(sprintf("--exact-purity must be true|false, got %s", v))
+})
+ladder_exhausted_none <- local({
+  v <- opt$`ladder-exhausted-none` %||% "false"
+  if (identical(v, "true"))  return(TRUE)
+  if (identical(v, "false")) return(FALSE)
+  stop(sprintf("--ladder-exhausted-none must be true|false, got %s", v))
+})
+kriging_outlier_keys <- local({
+  v <- opt$`kriging-outlier-keys` %||% "false"
+  if (identical(v, "true"))  return(TRUE)
+  if (identical(v, "false")) return(FALSE)
+  stop(sprintf("--kriging-outlier-keys must be true|false, got %s", v))
 })
 L_DEFAULT            <- policy$susie$L                    %||% 10L
 COVERAGE             <- policy$susie$coverage             %||% 0.95
@@ -1222,6 +1241,52 @@ ladder_out <- run_susie_with_ladder(
 )
 fit <- ladder_out$fit
 convergence_status <- ladder_out$status
+if (is.null(fit) && ladder_exhausted_none) {
+  warning(sprintf("Retry ladder exhausted for %s (%s); recording ladder_exhausted (no identity refit).",
+                  opt$region, opt$ancestry))
+  result <- list(
+    trait = opt$trait,
+    ancestry = opt$ancestry,
+    method = opt$method,
+    region_id = opt$region,
+    chrom = reg$chr,
+    start = reg$start,
+    end = reg$end,
+    sumstats = opt$sumstats,
+    ld_dir = opt$`ld-dir`,
+    ld_matrix = ld_source,
+    ld_file_declared = opt$`ld-file`,
+    ld_authoritative = ld_authoritative,
+    ld_allele_aware               = ld_allele_aware,
+    ld_allele_exact               = ld_allele_counts$exact %||% NA_integer_,
+    ld_allele_flipped             = ld_allele_counts$flipped %||% NA_integer_,
+    ld_allele_dropped_ambiguous   = ld_allele_counts$dropped_ambiguous %||% NA_integer_,
+    ld_allele_dropped_palindromic = ld_allele_counts$dropped_palindromic %||% NA_integer_,
+    ld_allele_dropped_mismatch    = ld_allele_counts$dropped_mismatch %||% NA_integer_,
+    ld_allele_dropped_unusable    = ld_allele_counts$dropped_unusable %||% NA_integer_,
+    ld_allele_catalog_join        = allele_catalog_join %||% NA_character_,
+    ld_status = ld_status,
+    ld_overlap = ld_overlap,
+    ld_overlap_fraction = ld_overlap_fraction,
+    status = "ladder_exhausted",
+    ladder_status = convergence_status,
+    notes = "retry ladder returned no fit; no identity-LD refit",
+    n_variants = nrow(subset),
+    variant_catalog_path = opt$`variant-list`,
+    variant_catalog_attempted = variant_catalog_attempted,
+    variant_catalog_used = used_variant_catalog,
+    variant_catalog_fallback = variant_catalog_fallback,
+    ld_overlap_zero_fallback = ld_overlap_zero_fallback
+  )
+  dir.create(dirname(opt$output), showWarnings = FALSE, recursive = TRUE)
+  write(toJSON(result, auto_unbox = TRUE, pretty = TRUE, na = "null"), opt$output)
+  fit_rds_path <- sub("\\.json$", ".fit.rds", opt$output)
+  saveRDS(list(status = "ladder_exhausted",
+               region = opt$region,
+               ladder_status = convergence_status,
+               n_variants = nrow(subset)), file = fit_rds_path)
+  quit(status = 0)
+}
 if (is.null(fit)) {
   # Final identity fallback (preserves prior behavior of always returning a fit object)
   message(sprintf(
@@ -1383,6 +1448,22 @@ d3 <- if (!is.null(krig)) {
     list(n_outliers = NA_integer_, max_logLR = NA_real_, lambda = NA_real_)
   }
 } else list(n_outliers = NA_integer_, max_logLR = NA_real_, lambda = NA_real_)
+if (kriging_outlier_keys) {
+  if (!all(c("REF", "ALT") %in% names(subset)) ||
+      any(is.na(subset$REF) | is.na(subset$ALT) | !nzchar(trimws(subset$REF)) | !nzchar(trimws(subset$ALT))))
+    stop(sprintf("KRIGING_KEYS_NO_ALLELES: region=%s trait=%s ancestry=%s", opt$region, opt$trait, opt$ancestry),
+         call. = FALSE)
+  conc_k <- if (!is.null(krig)) krig$conditional_dist %||% krig$conc else NULL
+  if (!is.null(conc_k) && !is.null(conc_k$logLR) && is.numeric(conc_k$z)) {
+    k <- paste(toupper(trimws(as.character(subset$CHR))), as.integer(subset$POS),
+               toupper(trimws(as.character(subset$REF))), toupper(trimws(as.character(subset$ALT))), sep = ":")
+    d3$outlier_keys <- I(sort(k[which(conc_k$logLR > 2 & abs(conc_k$z) > 2)], method = "radix"))
+    d3$n_tested <- nrow(subset)
+  } else {
+    d3$outlier_keys <- NA
+    d3$n_tested <- NA_integer_
+  }
+}
 
 # D3b -- m3-02e Move 3 (Zou 2022): SuSiE-RSS estimate_s z-vs-LD consistency guard.
 # estimate_s_rss returns a scalar s in [0,1] measuring agreement between the GWAS

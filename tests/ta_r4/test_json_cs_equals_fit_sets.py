@@ -40,7 +40,8 @@ def _fit(root, script_text=None):
 
         def pre_fix_argv(*a, **k):  # the substrate predates N1, the 15.5a guard and 15.7f --exact-purity
             cmd = real(*a, **k)
-            for flag in ("--cap-after-ld-restriction", "--require-unique-allele-key", "--exact-purity"):
+            for flag in ("--cap-after-ld-restriction", "--require-unique-allele-key", "--exact-purity",
+                         "--ladder-exhausted-none", "--kriging-outlier-keys"):
                 i = cmd.index(flag)
                 cmd = cmd[:i] + cmd[i + 2:]
             return cmd

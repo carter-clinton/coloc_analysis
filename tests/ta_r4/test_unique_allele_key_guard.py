@@ -42,7 +42,7 @@ def _argv(cap, flag=None):
     cmd = commands.fit_command(ARM, TRAIT, ANC, REGION, cfg, region_id=REGION)
     assert cmd[1].startswith("SUSIE_MAX_VARIANTS=")
     cmd[1] = f"SUSIE_MAX_VARIANTS={cap}"
-    for f in (FLAG, "--exact-purity"):  # 15.7f: the pre-guard substrate (1f77128) predates --exact-purity
+    for f in (FLAG, "--exact-purity", "--ladder-exhausted-none", "--kriging-outlier-keys"):  # 1f77128 predates them
         while f in cmd:
             i = cmd.index(f)
             del cmd[i:i + 2]

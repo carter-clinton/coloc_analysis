@@ -90,9 +90,10 @@ def _sub(code, **kw):
 def _argv(flag):
     cfg = merged_config("config/ta_r4/overlay_base.yaml", f"config/ta_r4/overlay_{ARM}.yaml")
     cmd = commands.fit_command(ARM, TRAIT, ANC, REGION, cfg, region_id=REGION)
-    while FLAG in cmd:
-        i = cmd.index(FLAG)
-        del cmd[i:i + 2]
+    for f in (FLAG, "--ladder-exhausted-none", "--kriging-outlier-keys"):  # 15.9: PRE_157F predates both
+        while f in cmd:
+            i = cmd.index(f)
+            del cmd[i:i + 2]
     return cmd + ([FLAG, flag] if flag is not None else [])
 
 
@@ -223,7 +224,7 @@ def test_fit_command_passes_exact_purity_for_production_arms():
         cmd = _arm_cmd(arm, ARMS[arm])
         assert cmd.count(FLAG) == 1 and cmd[cmd.index(FLAG) + 1] == "true", arm
         assert cmd.index(FLAG) == cmd.index("--require-unique-allele-key") + 2, arm
-        assert cmd.index(FLAG) + 2 == cmd.index("--variant-list"), arm
+        assert cmd.index(FLAG) + 2 == cmd.index("--ladder-exhausted-none"), arm  # 15.9 flags follow
 
 
 def test_repro_arms_do_not_pass_exact_purity():

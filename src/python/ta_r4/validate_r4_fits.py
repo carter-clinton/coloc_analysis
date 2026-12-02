@@ -23,6 +23,7 @@ from ta_r4.arms import ARMS
 
 MODES = ("real_ld", "identity_matched", "legacy_any")
 EARLY_EXIT = ("no_variants", "too_many_variants")
+LADDER_EXHAUSTED = ("ladder_exhausted",)  # no fit content, but every LD check still runs
 LD_STATUS_RE = re.compile(r"^ld_loaded;(overlap_ok|partial_overlap);")
 IDENTITY_MATRIX = (None, "identity", "identity_fallback")
 MISSING_STATUS = ("ld_dir_missing", "ld_missing")
@@ -172,7 +173,8 @@ def main(argv=None):
     cls = classify_fit(fit, receipt)
     for name in violations:
         print(f"VIOLATION {name} fit={a.fit}")
-    print(f"validate_r4_fits mode={a.mode} n=1 early_exit={int(cls == 'early_exit')} "
+    early = cls == "early_exit" or fit.get("status") in LADDER_EXHAUSTED
+    print(f"validate_r4_fits mode={a.mode} n=1 early_exit={int(early)} "
           f"ld_source_class={cls} violations={len(violations)}")
     return 1 if violations else 0
 
