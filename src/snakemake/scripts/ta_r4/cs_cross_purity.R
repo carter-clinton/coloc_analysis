@@ -10,7 +10,7 @@
 # swapped, or the strand complement of a non-palindromic SNV): one match is present, several are AMBIGUOUS, none is
 # absent. Absent members are errors (UNMATCHED) unless --allow-absent; then they are counted (n_present <
 # n_cs_variants, note partial_present) and a CS with fewer than min(2, size) members present has NA purity (note
-# fewer_than_2_present). DUPLICATE_ROW, BAD_OCCURRENCE, UNRESOLVED and AMBIGUOUS are errors even under --allow-absent.
+# fewer_than_2_present). DUPLICATE_ROW, REFUSED_MULTI_KEY, BAD_OCCURRENCE, UNRESOLVED and AMBIGUOUS are errors even under --allow-absent.
 # Output TSV: cs, size, n_cs_variants, n_present, min_abs_corr, mean_abs_corr, purity_fit, note, n_route_sumstats,
 # n_route_panel, n_route_chrpos, n_match_exact, n_match_swapped, n_match_strand, n_refused_multi_key.
 suppressPackageStartupMessages({ library(optparse); library(data.table) })

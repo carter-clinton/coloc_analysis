@@ -4,8 +4,8 @@ job's run configuration, CPU type and OpenBLAS env are the committed ones, and w
   python -m ta_r4.job_guard check --stage production --arm ARM --config-sha256 HEX --record-dir DIR --label LABEL [--blas-pinned]
 
 With --blas-pinned (gated rules whose conda env is envs/r_coloc.yml; 15.8b, Carter Q-158R6G A) it also refuses a job
-whose CONDA_PREFIX does not load the libopenblas version pinned in envs/r_coloc.yml; without it the BLAS is not read
-and the record says so.
+whose CONDA_PREFIX does not load the libopenblas version pinned in envs/r_coloc.yml, or whose OpenBLAS corename is not
+the `corename` row of the env lock manifest (15.9 R5); without it the BLAS is not read and the record says so.
 
 The digest is the one commands.gate_command rendered from the job's merged Snakemake config; the guard recomputes it
 from the three committed configuration files, so a --config / --configfile / profile override fails here.
@@ -13,6 +13,7 @@ from the three committed configuration files, so a --config / --configfile / pro
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import json
 import os
@@ -28,6 +29,7 @@ from ta_r4.r4_lock_gate import LockGateError
 ALLOWED_OPENBLAS_ENV = ("OPENBLAS_VERBOSE", "OPENBLAS_NUM_THREADS")
 CASCADELAKE = {"family": 6, "model": 85, "required": ("avx512_vnni",), "absent": ("avx512_bf16",)}
 R_COLOC_YML = "envs/r_coloc.yml"
+ENV_LOCK_TSV = ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/env_lock_r_coloc_job.tsv"
 BLAS_NOT_CHECKED_REASON = ("no --blas-pinned: the rule's conda env is not envs/r_coloc.yml, so the job runs no R and "
                            "its BLAS is not pinned (Q-158R6G A)")
 _PIN_LINE = re.compile(r"^\s*-\s*libopenblas\b(.*)$")
@@ -109,6 +111,18 @@ def libopenblas_pin(repo):
     return exact[0]
 
 
+def expected_corename(repo):
+    """The value of the single `corename` row of the env lock manifest ENV_LOCK_TSV."""
+    path = Path(repo) / ENV_LOCK_TSV
+    with open(path) as fh:
+        rows = list(csv.DictReader((ln for ln in fh if not ln.startswith("#")), delimiter="\t"))
+    values = [r["value"] for r in rows if r["kind"] == "corename"]
+    if len(values) != 1 or not values[0]:
+        raise JobGuardError(f"{ENV_LOCK_TSV} must have exactly one non-empty corename row, found {len(values)} "
+                            f"corename rows")
+    return values[0]
+
+
 def default_blas_probe(library):
     """(openblas_get_config, openblas_get_corename) of `library`, called in a fresh `sys.executable -I` process (the
     guard's own interpreter; the r_coloc env has no python3), so the guard never loads that OpenBLAS itself."""
@@ -160,8 +174,9 @@ def blas_facts(prefix, probe=None, r_probe=None):
     return facts
 
 
-def blas_violations(facts, pin):
-    """Every way `facts` differs from the pinned OpenBLAS (one distinct message per check); [] = pinned."""
+def blas_violations(facts, pin, corename):
+    """Every way `facts` differs from the pinned OpenBLAS and its env lock `corename` (one distinct message per check);
+    [] = pinned."""
     prefix = facts.get("prefix")
     if not prefix:
         return ["CONDA_PREFIX is unset: the job's conda env, and so its BLAS, is unknown"]
@@ -182,6 +197,9 @@ def blas_violations(facts, pin):
     if len(tokens) < 2 or tokens[0] != "OpenBLAS" or tokens[1] != pin:
         out.append(f"OpenBLAS runtime version of {facts['libblas.so.3']}: config {config!r} is not version {pin}"
                    + (f" ({facts['probe_error']})" if facts["probe_error"] else ""))
+    if facts["corename"] != corename:
+        out.append(f"OpenBLAS corename {facts['corename']!r} of {facts['libblas.so.3']} != {corename!r}, the corename "
+                   f"row of {ENV_LOCK_TSV}")
     if not facts["rscript"]:
         out.append(f"{prefix}/bin/Rscript is missing: the BLAS R loads cannot be checked")
     elif not facts["r_blas"] or os.path.realpath(facts["r_blas"]) != want:
@@ -221,8 +239,9 @@ def check(repo, arm, digest, *, environ, cpuinfo, record_dir, label, blas_pinned
         raise JobGuardError(f"OpenBLAS variables other than {list(ALLOWED_OPENBLAS_ENV)} are set: {bad}")
     if blas_pinned:
         pin = libopenblas_pin(repo)
+        corename = expected_corename(repo)
         facts = blas_facts(environ.get("CONDA_PREFIX"), blas_probe, r_blas_probe)
-        bad = blas_violations(facts, pin)
+        bad = blas_violations(facts, pin, corename)
         if bad:
             raise JobGuardError(f"BLAS is not the libopenblas {pin} pinned in {R_COLOC_YML}: " + "; ".join(bad))
         blas = {"status": "pinned", "version": pin, "library": facts["libblas.so.3"], "config": facts["config"],

@@ -204,10 +204,10 @@ def test_real_job_env_passes_and_named_env_is_refused():
     pin = job_guard.libopenblas_pin(REPO_ROOT)
     d = job_env_dir(YML, R4_CONDA_PREFIX)
     facts = job_guard.blas_facts(str(d), None, None)
-    assert job_guard.blas_violations(facts, pin) == [], facts
+    assert job_guard.blas_violations(facts, pin, job_guard.expected_corename(REPO_ROOT)) == [], facts
     corename = [r["value"] for r in _lock_rows() if r["kind"] == "corename"]
     assert corename == [facts["corename"]], (corename, facts)
-    named = job_guard.blas_violations(job_guard.blas_facts(str(NAMED_ENV), None, None), pin)
+    named = job_guard.blas_violations(job_guard.blas_facts(str(NAMED_ENV), None, None), pin, corename[0])
     assert any(v.startswith(f"conda-meta libopenblas version 0.3.32 != pin {pin}") for v in named), named
 
 
@@ -263,3 +263,50 @@ def test_gate_command_flags_only_the_r_coloc_env(tmp_path):
         with pytest.raises(ValueError, match="blas_pinned"):
             commands.gate_command("production", ARM, cfg, label=LABEL, **kw)
     assert commands.gate_command("repro") == ["true"]
+
+
+# ---- 15.9 R5: the OpenBLAS corename must be the env lock's `corename` row ------------------------------------------
+
+def _corename_probe(pin, corename):
+    return lambda library: (f"OpenBLAS {pin} DYNAMIC_ARCH NO_AFFINITY {corename} MAX_THREADS=128", corename)
+
+
+def _manifest_repo(tmp_path, corename_rows):
+    """A copy of the guard's committed inputs whose env lock manifest has the given `corename` row values."""
+    repo = tmp_path / "repo"
+    for rel in job_guard.CONFIG_FILES(ARM) + [job_guard.R_COLOC_YML]:
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / rel, repo / rel)
+    rel = LOCK_TSV.relative_to(REPO_ROOT)
+    (repo / rel).parent.mkdir(parents=True)
+    keep = [ln for ln in LOCK_TSV.read_text().splitlines(keepends=True) if not ln.startswith("corename\t")]
+    extra = [f"corename\topenblas_get_corename\t0.3.34\t\t\t{c}\n" for c in corename_rows]
+    (repo / rel).write_text("".join(keep + extra))
+    return repo
+
+
+def test_tg1_guard_refuses_a_corename_other_than_the_env_lock(tmp_path, gate_passes):
+    pin = job_guard.libopenblas_pin(REPO_ROOT)
+    want = [r["value"] for r in _lock_rows() if r["kind"] == "corename"]
+    assert len(want) == 1 and job_guard.expected_corename(REPO_ROOT) == want[0]
+    prefix = blas_prefix(tmp_path / "p", pin)
+    with pytest.raises(job_guard.JobGuardError, match=rf"corename 'Haswell'.*'{want[0]}'"):
+        _run(tmp_path, prefix, pin, probe=_corename_probe(pin, "Haswell"))
+    rec = _run(tmp_path, prefix, pin, probe=_corename_probe(pin, want[0]))
+    assert rec["blas"]["corename"] == want[0]
+
+
+def test_tg2_expected_corename_is_read_from_the_manifest(tmp_path, gate_passes):
+    pin = job_guard.libopenblas_pin(REPO_ROOT)
+    repo = _manifest_repo(tmp_path / "a", ["Cooperlake"])
+    assert job_guard.expected_corename(repo) == "Cooperlake"
+    prefix = blas_prefix(tmp_path / "p", pin)
+    sp, sr = blas_stubs(prefix, pin)
+    env = {**CLEAN_ENV, "CONDA_PREFIX": str(prefix)}
+    digest = job_guard.config_digest(job_guard.merged_config_from_files(repo, ARM))
+    with pytest.raises(job_guard.JobGuardError, match="corename 'SkylakeX'.*'Cooperlake'"):
+        job_guard.check(repo, ARM, digest, environ=env, cpuinfo=CASCADELAKE, record_dir=tmp_path / "rec",
+                        label=LABEL, blas_pinned=True, blas_probe=sp, r_blas_probe=sr)
+    for rows in ([], ["SkylakeX", "SkylakeX"]):
+        with pytest.raises(job_guard.JobGuardError, match=f"{len(rows)} corename rows"):
+            job_guard.expected_corename(_manifest_repo(tmp_path / f"n{len(rows)}", rows))
