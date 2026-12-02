@@ -17,7 +17,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from ta_r4 import commands, paths
+from ta_r4 import commands, job_guard, paths
 from ta_r4 import harmonize_qtl_r4 as H
 from ta_r4 import run_qtl_group_r4 as Q
 from ta_r4.conda_job_env import job_env_dir
@@ -34,7 +34,7 @@ PRODUCTION_RULES = ("r4_run_finemap", "r4_coloc_pair", "r4_coloc_A1", "r4_sim", 
                     "r4_qtl_tiers")
 REPO_COPIES = ("config/susie_policy.yaml", "config/qtl_sources.yaml", "config/pph4_thresholds.yaml",
                "src/legacy/region_analysis/scripts/run_susie_rss.R", "src/snakemake/scripts",
-               paths.panel_manifest_path("A3_1kg", "EUR"), H.DL_MANIFEST)
+               paths.panel_manifest_path("A3_1kg", "EUR"), H.DL_MANIFEST, job_guard.ENV_LOCK_TSV)
 
 
 def _write(path, header, rows):
