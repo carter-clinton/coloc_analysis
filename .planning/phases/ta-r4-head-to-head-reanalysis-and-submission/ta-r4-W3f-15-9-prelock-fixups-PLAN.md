@@ -181,7 +181,7 @@ Q-159WORD (asked at Range G; Task 11).
   `compile()` the perturbed source text at call time (a same-second, same-length edit can run stale .pyc).
 - Fix the producer, not only the consumer (R9 and kriging are producer changes in run_susie_rss.R).
 - Pass/fail of a suite run is read from its junit XML (tests > 0, failures + errors == 0), never by grepping pytest text.
-- Ledger: each range writes `$Q9/ledger_<range>.tsv` (`kind\tjunit_id\treason`; kind ∈ new / declared / rename).
+- Ledger: each range writes `$Q9/ledger_<range>.tsv` (ledger_C.tsv covers Tasks 4 and 4b; ledger_C2.tsv Task 5) (`kind\tjunit_id\treason`; kind ∈ new / declared / rename).
   A declared spec update is allowed only for a pre-existing test whose expectation encodes the old behaviour this plan
   changes on purpose (new argv flags, new JSON fields, new TABLES entry, fixture inventory); its reason names the item.
   Anything else failing = STOP.
@@ -229,7 +229,7 @@ committed at 5c2bc705. Range K corrects that string (old text kept under a `_PRE
   script already writes; RDS `list(status = "ladder_exhausted", region = …)` like the existing early exits. No fit RDS.
 - Kriging keys: `d3_ld_quality$outlier_keys` (sorted CHR:POS:REF:ALT of `which(conc$logLR > 2 & abs(conc$z) > 2)`
   from the panel-restricted subset, as the allele-aware join normalized it) and `d3_ld_quality$n_tested` (nrow(subset)).
-  krig NULL → outlier_keys null, n_tested NA. Under the flag, a subset without usable REF/ALT stops
+  krig NULL → outlier_keys NA, n_tested NA_integer_ (rendered null). Under the flag, a subset without usable REF/ALT stops
   (`KRIGING_KEYS_NO_ALLELES`).
 - Coloc fields: `p1_effective`, `p2_effective`, `p12_effective` (NA for method none), `priors_adjusted` (TRUE iff any
   effective ≠ requested); coloc.susie error → method `none`, none_reason `coloc_susie_error`, `error_message`.
@@ -237,13 +237,16 @@ committed at 5c2bc705. Range K corrects that string (old text kept under a `_PRE
   = measure_fit_eligibility.fit_keys(repo) ∪ {(A3_ukb, t, EUR, HLA_6p21) for t in the traits of the EUR HLA_6p21
   pair-manifest rows} (exploratory true only for these). `expected_fits.check(repo)` re-derives and compares.
 - Serialization (run_susie_rss.R writes with `toJSON(auto_unbox = TRUE)`): `outlier_keys = I(sort(keys))` so 0 / 1 /
-  many outliers are always a JSON array (`[]`, `["k"]`, …); krig NULL or no conditional_dist → `outlier_keys = NULL`
-  written as JSON null (explicit `na`/`null` handling asserted) and `n_tested = NA`; aggregation shows those fits with
+  many outliers are always a JSON array (`[]`, `["k"]`, …); krig NULL or no conditional_dist → under the flag
+  `outlier_keys = NA` and `n_tested = NA_integer_`, which the existing `toJSON(…, na = "null")` writes as JSON null
+  (the toJSON call's arguments are NOT changed); aggregation shows those fits with
   note `kriging_failed` and NA counts (not an error).
 - Effective priors: coloc_pair_core's coloc_susie path records `res$priors` only when the method stays coloc_susie and
   `res$priors` is non-NULL, asserting it equals the requested priors (`PRIORS_EFFECTIVE` stop otherwise); every other
   path (none rows, trim_by_posterior dropping all pairs, coloc.susie returning `data.table(nsnps = NA)` when a side has
   no CS) records NA effective priors and NA priors_adjusted.
+- run_qtl_coloc.R error output (under the flag): `status = "coloc_susie_error"`, `method = "none"`,
+  `none_reason = "coloc_susie_error"`, `error_message`, plus the provenance the no-CS early outputs carry; exit 0.
 - run_qtl_coloc.R (shared with Track B): new strict option `--record-priors-and-errors` (default false). QTL_A3 and
   QTL_A2 pass true via run_qtl_group_r4.QTL_ARMS (a new key, like json_full_precision); QTL_legacy and Track B
   qtl_coloc.smk do not. With true: requested priors = the defaults coloc.susie passes on (read at run time from
@@ -328,7 +331,7 @@ committed at 5c2bc705. Range K corrects that string (old text kept under a `_PRE
     - T-B1 ladder: with susieR::susie_rss replaced (namespace override in an Rscript -e wrapper) by a function that stops when its R is NOT an identity matrix and otherwise calls the original, `--ladder-exhausted-none true` exits 0 with JSON status `ladder_exhausted`, a `ladder_status`, no `identity` substring in ld_matrix / ld_status / convergence_status, RDS status `ladder_exhausted`, no fit content; with the flag absent the same run reaches and completes the identity fallback (unchanged behaviour: convergence_status contains `identity_fallback`)
     - T-B2 validator: a ladder_exhausted fit passes validate_r4_fits real_ld only if its LD fields pass every existing LD check (fixture with a bad ld_status still fails); every existing identity-fallback shape still fails
     - T-B3 kriging keys: on a fixture with a planted outlier (one z sign-flipped in strong LD), outlier_keys == the keys at `which(logLR > 2 & |z| > 2)` recomputed independently in the test by susieR::kriging_rss on the same z / R, length == n_outliers ≥ 1, n_tested == n_variants; flag absent → no outlier_keys / n_tested fields
-    - T-B3b serialization (Python reads the JSON): 0 outliers → `[]`, 1 → a one-element list, many → a sorted list; kriging forced NULL (kriging_rss overridden to stop) → outlier_keys is JSON null, n_tested null
+    - T-B3b serialization (Python reads the JSON): 0 outliers → `[]`, 1 → a one-element list, many → a sorted list; kriging forced NULL (kriging_rss overridden to stop) → outlier_keys is JSON null and n_tested null (both keys present); NC: `outlier_keys = NULL` in a perturbed copy drops the key → T-B3b fails
     - T-B4 argv: commands.fit_command passes both flags `true` for every non-legacy arm (A3_1kg, A2_identity, A3_ukb, A3_ukb_isect, A3_1kg_isect, AFR661_A3, AFR661_A2, AFR504_A3) and neither for repro arms
     - T-B5 strict parse: `--kriging-outlier-keys yes` / `--ladder-exhausted-none 1` stop with a message
   </behavior>
@@ -446,25 +449,32 @@ committed at 5c2bc705. Range K corrects that string (old text kept under a `_PRE
     - T-C6: with `--record-priors-and-errors true` a QTL fixture output records p1/p2/p12 requested (== `formals(coloc::coloc.bf_bf)` defaults, read in the test) and effective (== `res$priors`), priors_adjusted false; with no GWAS / QTL CS the existing early output carries NA effective priors
     - T-C7: coloc::coloc.susie overridden to stop → exit 0, method `none`, none_reason `coloc_susie_error`, error_message non-empty; without the flag the same run exits non-zero (unchanged)
     - T-C8: qtl_command passes the flag for QTL_A3 and QTL_A2 only (QTL_legacy argv unchanged; test_qtl_group_runner legacy argv pin stays green)
-    - T-C9: the QTL summary / tier aggregation and run_aggregation's QTL coverage accept a `coloc_susie_error` output as a recorded none row (counted, not missing)
+    - T-C9: run_qtl_group_r4.run_row with an injected `run` that writes the T-C7 error output (exit 0) writes a doc that keeps status `coloc_susie_error` and method `none`; aggregate_qtl_coloc.method_columns on it gives none_status == `coloc_susie_error`; run_aggregation's QTL coverage counts it (present, not missing). NC: run_row overwriting status with `success` (perturbed source, compile()) → T-C9 fails
   </behavior>
   <action>
     1. Probe (no edit): feed a `coloc_susie_error`-shaped output to aggregate_qtl_coloc.py and to run_aggregation's QTL
        coverage on a fixture; record what each does in `$Q9/qtl_none_probe.txt`. Write tests → RED `$Q9/red_4b.txt`.
     2. run_qtl_coloc.R per <context>; strict parse; default path untouched. run_qtl_group_r4.QTL_ARMS gains
-       `record_priors_and_errors` ("true" for QTL_A3 / QTL_A2, None for QTL_legacy); qtl_command appends it after
-       `--exact-purity`. If the probe showed a consumer rejecting or dropping the none output, fix that consumer so it
+       `record_priors_and_errors` ("true" for QTL_A3 / QTL_A2, None for QTL_legacy); qtl_command inserts it before
+       `--qtl-orient` (not before `--exact-purity`: test_purity_determinism.py:427 pins `cmd[-4:] == [--exact-purity,
+       true, --output, OUT]` and :428 pins `--exact-purity` at `--qtl-orient` + 2, so only a position before
+       `--qtl-orient` keeps both green — the 15.8c precedent). Declared in ledger_C (reason R1/R9 QTL flag):
+       test_purity_determinism.py:339-345 (`_qtl_run` strips 15.8c/15.7f flags for the PRE_157F script; the new flag
+       joins the strip list) and any argv pin in test_qtl_group_runner.py (e.g. test_fixed_arms_argv, :60) that the
+       insertion moves. If the probe showed a consumer rejecting or dropping the none output, fix that consumer so it
        counts it (aggregate_qtl_coloc.py change behind the existing r4 `--with-method-columns` path only).
     3. NCs (`$Q9/nc_4b.txt`): flag parsed but tryCatch absent → T-C7 fails; QTL_A2 missing the flag → T-C8 fails;
        effective priors typed as constants (perturbed copy with p1 changed in formals via a wrapper) → T-C6 fails.
-    4. Isolation: full `tests/m3` + tests/ta_r4 QTL files (test_qtl_*.py, test_purity_determinism.py) in one sbatch
-       (`-t 3:00:00 --mem=64G`, junit `$Q9/m3_C.xml`): every pre-existing id identical to full_15_8g.xml (checked per
-       id by script), failures + errors == 0; declared updates only per the ledger rule.
+    4. Isolation: full `tests/m3`, tests/phase2/test_run_qtl_coloc.py and the tests/ta_r4 QTL files (test_qtl_*.py,
+       test_purity_determinism.py) in one sbatch (`-t 3:00:00 --mem=64G`, junit `$Q9/m3_C.xml`). `$Q9/check_C.py`:
+       every id in m3_C.xml that is in `$Q8/full_15_8g.xml` has the same outcome there unless it is in ledger_C.tsv
+       (declared, must pass); ids not in full_15_8g.xml must be ledger_C `new`; failures + errors == 0; NC: a copy of
+       m3_C.xml with one passed id marked failed makes check_C.py exit non-zero. Declared updates only per the ledger rule.
     5. Commit `feat(ta-r4-W3f): r4 QTL coloc records priors and coloc.susie errors as method none (opt-in; Track B
        unchanged) (15.9 R1/R9)` + STATE.md. Record `C\t<shas>\t0`.
   </action>
   <verify>
-    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -B -m pytest tests/ta_r4/test_qtl_priors_and_error_none.py tests/ta_r4/test_qtl_group_runner.py -q -p no:cacheprovider && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -c "import xml.etree.ElementTree as E;r=E.parse('data/r4/tmp/w3f/q159/m3_C.xml').getroot();s=r if r.tag=='testsuite' else r.find('testsuite');assert int(s.get('tests'))>0 and int(s.get('failures'))+int(s.get('errors'))==0"</automated>
+    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -B -m pytest tests/ta_r4/test_qtl_priors_and_error_none.py tests/ta_r4/test_qtl_group_runner.py -q -p no:cacheprovider && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 data/r4/tmp/w3f/q159/check_C.py</automated>
   </verify>
   <done>QTL_A3 / QTL_A2 coloc outputs record requested and effective priors and turn coloc.susie errors into recorded none rows; Track B and QTL_legacy unchanged (full tests/m3 identical per id).</done>
 </task>
@@ -487,6 +497,7 @@ committed at 5c2bc705. Range K corrects that string (old text kept under a `_PRE
        (comment only; `git diff -U0` shows one line). test_cs_cross_purity*.py green.
     4. Run test_job_guard_blas.py (heavy ids in one sbatch on cascadelake: test_real_job_env_passes_and_named_env_is_refused
        must still pass on the real job env), test_job_guard.py, test_in_job_gate.py.
+       Write `$Q9/ledger_C2.tsv` (header-only if no new/declared ids; the T-G ids are `new`).
     5. Commit `feat(ta-r4-W3f): job guard refuses an OpenBLAS corename other than the env lock's; cross-purity header
        (15.9 R5/header)` — explicit paths + STATE.md. Record `C2\t<shas>\t0`.
   </action>
@@ -597,10 +608,11 @@ committed at 5c2bc705. Range K corrects that string (old text kept under a `_PRE
        test_confirmatory_completeness.py pass a recording fake guard_runner (declared, ledger_E). NCs (`$Q9/nc_9.txt`):
        guard call skipped → T-E5 fails; guard failure ignored → T-E6 fails.
     3. Suites under Slurm (cascadelake, `-t 4:00:00 --mem=128G`, `$Q9/targeted_E.sh`): QUICK, PINS, the FULL HEAVY suite
-       (`pytest tests/ta_r4 -m r4_heavy`) and full tests/m3, junit `$Q9/targeted_E_<suite>.xml`. Every failure must be
+       (`pytest tests/ta_r4 -m r4_heavy`) full tests/m3 and tests/phase2/test_run_qtl_coloc.py, junit `$Q9/targeted_E_<suite>.xml`. Every failure must be
        a ledger-declared id already edited; else STOP.
     4. Commit `feat(ta-r4-W3f): final aggregation runs cross-purity under the job guard (15.9 R5)` + STATE.md.
-       Record `E\t<shas>\t0`. Concatenate ledger_B..E into `$Q9/ledger_15_9.tsv` (sorted, no duplicate id).
+       Record `E\t<shas>\t0`. Concatenate exactly `ledger_B.tsv ledger_C.tsv ledger_C2.tsv ledger_D.tsv ledger_E.tsv` (each must exist,
+       possibly header-only) into `$Q9/ledger_15_9.tsv` (sorted, no duplicate id).
   </action>
   <verify>
     <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -B -m pytest tests/ta_r4/test_kriging_all_fits_and_aggregation_guard.py tests/m3/test_source_freeze_pins.py -q -p no:cacheprovider && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -c "import glob,xml.etree.ElementTree as E;fs=glob.glob('data/r4/tmp/w3f/q159/targeted_E_*.xml');assert len(fs)>=4,fs;import sys
@@ -631,10 +643,11 @@ for f in fs:
          requested and the effective priors.
        - R9 (new, in (k) after `such fits enter colocalization as method \`none\` rows (d).`): a production fit whose
          retry ladder ends without a fit is recorded as an early exit (`ladder_exhausted`, never an identity-LD fit),
-         listed in E4 with that note, and enters colocalization as a method `none` row; a coloc.susie error (trait pair
-         or QTL) is recorded as a method `none` row with its reason; both count in exact coverage, and the method `none`
-         rows are counted by reason in the row-drop table (n_none_fit_early_exit, n_none_coloc_susie_error) — the text
-         names the tables exactly as run_aggregation writes them (check at HEAD).
+         listed in E4 with that note, and enters colocalization as a method `none` row; a coloc.susie error is recorded
+         as a method `none` row with its reason; both count in exact coverage. Trait-pair `none` rows are counted by
+         reason in `row_drops` (n_none_fit_early_exit, n_none_coloc_susie_error); a QTL coloc.susie error appears in
+         `qtl_rows` with none_status `coloc_susie_error` (aggregate_qtl_coloc.method_columns, :59-60). Table names are
+         written exactly as run_aggregation.TABLES spells them.
        - Kriging orientation (only if the approved passage 4 would otherwise be ambiguous): one clause stating that the
          allele keys are in the summary statistics' REF:ALT orientation; otherwise none.
        - R8 (replace in passage 1): `30 of 1,595,398 rows` → the same count over "rows present in the variant catalog"
@@ -688,7 +701,7 @@ for f in fs:
   <name>Task 12 (Range H): gate Q-159WORD; DEC; insert byte for byte; test W; declared spec updates; DRAFT (m)/Pre-Paste</name>
   <files>.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159WORD-reply-<date>.txt, .planning/DECISIONS.md, .planning/amendments/osf-amendment-r4-DRAFT.md, tests/ta_r4/test_prelock_disclosure_15_9.py, tests/ta_r4/test_eaf_qc_disclosure.py, tests/ta_r4/test_prelock_pilot_fits.py, .planning/STATE.md</files>
   <behavior>
-    - Test W (`test_draft_15_9_disclosures_match_code_and_manifests`, quick): each of the five passages appears exactly once (wraps joined) at its anchor / in place of its old string; the old strings of R8 / Q7 / Q16 are absent; every number re-derived as Task 10 reads it; the R1 threshold N is derived by calling `coloc:::adjust_prior(p1, N)` and `(p1, N − 1)` in $RS (adjusts at N, not at N − 1), never by re-deriving the formula; the tolerance equals orientation_eaf.COMPLEMENT_TOL; RED before insertion, GREEN after
+    - Test W (`test_draft_15_9_disclosures_match_code_and_manifests`, quick): each of the five passages appears exactly once (wraps joined) at its anchor / in place of its old string; the old strings of R8 / Q7 / Q16 are absent; every number re-derived as Task 10 reads it; the R1 threshold N is derived by calling `coloc:::adjust_prior(p1, N)` and `(p1, N − 1)` in $RS (adjusts at N, not at N − 1), never by re-deriving the formula; the tolerance equals orientation_eaf.COMPLEMENT_TOL; every table name the passages cite (backticked) is in run_aggregation.TABLES and every column name cited (n_none_*, none_status) is produced by the code (estimands row_drop_table / aggregate_qtl_coloc.method_columns, checked on the Range E fixtures); RED before insertion, GREEN after
   </behavior>
   <action>
     1. Gate: resume-message sha256 == `sha256sum` of the reply, else STOP; 2 lines; line 1 == `Question Q-159WORD (<date>): ` +
@@ -699,7 +712,7 @@ for f in fs:
        apply exactly those updates (only the pinned strings change) → `$Q9/ledger_H.tsv`. Test W, test_amendment_text.py,
        test_eaf_qc_disclosure.py, test_prelock_pilot_fits.py, test_sumstats_orient_draft.py green.
     3. NCs on the DRAFT in place (sha256 restore): Q7 tolerance `0.1` → `0.2` → test W fails; Q16 old string restored →
-       test W fails; R1 threshold printed as N − 1 → test W fails (`$Q9/nc_12.txt`).
+       test W fails; R1 threshold printed as N − 1 → test W fails; `row_drops` renamed `row_drop` in the passage → test W fails (`$Q9/nc_12.txt`).
     4. DRAFT (m) gains the 15.9 code commits with short labels (ladder-none + kriging keys (D-28 lift); effective priors
        and coloc error rows; corename guard; round-trip readers; fit inventory; kriging all-fit table; aggregation under
        the guard); the Pre-Paste gains RESOLVED rows for the 10 items (commit + plan). One script, old strings unique;
@@ -749,7 +762,9 @@ for f in fs:
        (15.8g: 4:02:59, MaxRSS 100.1 GiB; T = 2 × that, rounded up; if T > `sacctmgr show qos normal format=MaxWall`, use
        MaxWall). Record job id, node, HEAD, elapsed, MaxRSS. OUT_OF_MEMORY or TIMEOUT: resubmit once with --mem=192G or
        MaxWall (recorded); a second failure = STOP. Nothing commits while it runs.
-    2. `$Q9/check_15_9.py` (from `$Q8/check_15_8g.py`): against `$Q8/full_15_8g.xml` (totals read from the file):
+    2. Rebuild `$Q9/ledger_15_9.tsv` from the explicit list `ledger_B.tsv ledger_C.tsv ledger_C2.tsv ledger_D.tsv
+       ledger_E.tsv ledger_H.tsv` (each must exist; a missing file = STOP) and assert it contains the Task 9 version.
+       `$Q9/check_15_9.py` (from `$Q8/check_15_8g.py`): against `$Q8/full_15_8g.xml` (totals read from the file):
        removed == ledger renames (expected none); added == ledger `new` ids, each passed; ledger `declared` ids passed →
        passed (or added if new); every other id identical outcome; 0 failed; totals == base + N_new. Checker NCs:
        full_15_8g.xml given as the new file fails; a ledger copy with one new id removed fails. Arithmetic line to
