@@ -184,8 +184,11 @@ def test_confirmatory_tables_unchanged(agg, tmp_path):
     est.e7_frozen_vs_fixed = lambda *a, **k: e7(*a, fit_cs_filtered=filtered, **k)
     old.estimands = est
     assert old.run_aggregation(root / "repo", tmp_path / "old", draft=True) == 0
+    def no_guard(p):  # the 15.9 `# guard=` header line (T-E6) is dropped; every other byte is compared
+        return b"".join(ln for ln in p.read_bytes().splitlines(keepends=True) if not ln.startswith(b"# guard="))
+
     for name in CONFIRMATORY:
-        a = (tmp_path / "old" / f"{name}.tsv").read_bytes()
-        b = (root / "out" / f"{name}.tsv").read_bytes()
+        a = no_guard(tmp_path / "old" / f"{name}.tsv")
+        b = no_guard(root / "out" / f"{name}.tsv")
         assert len(a.splitlines()) > 3, name
         assert a == b, name

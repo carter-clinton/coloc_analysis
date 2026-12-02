@@ -290,6 +290,7 @@ def test_confirmatory_outputs_unchanged(tmp_path):
                        capture_output=True, text=True, cwd=tmp_path)
     assert p.returncode == 0, p.stderr[-3000:]
     for t in ("branch_outcomes", "e1_paired_delta", "e2_agreement_sweep", "e3_reclassification"):
-        new, old = ((tmp_path / d / f"{t}.tsv").read_bytes() for d in ("new", "old"))
+        new, old = (b"".join(ln for ln in (tmp_path / d / f"{t}.tsv").read_bytes().splitlines(keepends=True)
+                             if not ln.startswith(b"# guard=")) for d in ("new", "old"))  # 15.9 T-E6 header line
         assert new == old, t
     assert (tmp_path / "new/negative_controls.tsv").read_bytes() != b""
