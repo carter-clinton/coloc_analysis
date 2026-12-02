@@ -40,8 +40,9 @@ FINDING = re.compile(
 CORRECTION = re.compile((
     r"Before fitting, one rule is applied to the 8 summary-statistics inputs: a row is removed where, with at least "
     r"three frequency sources at the same allele key \(the other inputs of the same ancestry and 1000 Genomes\), its "
-    r"EAF is complementary to every other source and those agree, 1000 Genomes among them\. In the @ region windows "
-    r"it removes @ of @ rows \(" + ", ".join(re.escape(lab) + " @ of @" for _, _, lab in INPUTS) +
+    r"EAF is complementary to every other source and those agree within an allele-frequency difference of " +
+    re.escape(str(oe.COMPLEMENT_TOL)) + r", 1000 Genomes among them\. In the @ region windows it removes @ of the @ "
+    r"rows present in the variant catalog \(per input, of its rows present in the catalog: " + ", ".join(re.escape(lab) + " @ of @" for _, _, lab in INPUTS) +
     r"; A/T and C/G SNVs are not filtered by this rule; @ of them outside the variant catalog\), changing @ \(fit, "
     r"variant\) pairs in @ of @ production fits; no fit's eligibility under the 16,000-variant cap or its LD-overlap "
     r"bounds changes; variant catalogs and LD panels are unchanged\.").replace("@", NUM))

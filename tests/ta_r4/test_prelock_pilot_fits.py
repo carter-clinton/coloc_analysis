@@ -68,9 +68,16 @@ def _unwrap(name):
     return (MAN_DIR.parent / name).read_text().rstrip("\n").replace("\n", " ")
 
 
+#: Q16 replacement Carter approved at Q-159WORD (W3f 15.9), applied to the F15 record, which is not edited.
+Q16_OLD = "the 109 credible-set components of the 20 production-panel fits"
+Q16_NEW = "the 109 credible-set components with more than 100 members, in 12 of the 20 production-panel fits,"
+
+
 def test_draft_paragraph_equals_the_approved_file_unwrapped():
     text = DRAFT.read_text()
     para = _unwrap(APPROVED)
+    assert para.count(Q16_OLD) == 1
+    para = para.replace(Q16_OLD, Q16_NEW)
     h = [ln for ln in text.split("\n") if ln.startswith("(h) **Known-answer results (before the lock).**")]
     assert len(h) == 1 and h[0].endswith(" " + para)
     assert text.count("**Pre-lock pilot fits.**") == 1
