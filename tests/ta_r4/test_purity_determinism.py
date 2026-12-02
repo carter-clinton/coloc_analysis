@@ -338,7 +338,7 @@ def _qenv(seed, root):
 
 def _qtl_run(root, qtl_arm, row, out, flag, seed=1, script=None):
     cmd = G.qtl_command(qtl_arm, row, out, 1.0)
-    for f in (FLAG, "--json-full-precision"):  # 15.8c: the PRE_157F script has neither option
+    for f in (FLAG, "--json-full-precision", "--record-priors-and-errors"):  # 15.8c/15.9: PRE_157F has none
         while f in cmd:
             i = cmd.index(f)
             del cmd[i:i + 2]

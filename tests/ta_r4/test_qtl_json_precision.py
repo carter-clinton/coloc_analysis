@@ -210,7 +210,8 @@ def test_default_output_is_byte_identical_to_the_pre_15_8c_script(qtl_root, tmp_
             outs = []
             for which, script in (("new", None), ("old", pre_dir / "run_qtl_coloc.R")):
                 out = f"out/{which}_{qtl_arm}_{tag}.json"
-                cmd = _strip(G.qtl_command(qtl_arm, _qrow(feature=feature), out, 1.0), FLAG)
+                cmd = _strip(_strip(G.qtl_command(qtl_arm, _qrow(feature=feature), out, 1.0), FLAG),
+                             "--record-priors-and-errors")  # 15.9: the pre-15.8c script predates it
                 if qs is not None:
                     cmd = _set(cmd, "--qtl-sumstats", qs)
                 _qrun(qtl_root, cmd, script=script)

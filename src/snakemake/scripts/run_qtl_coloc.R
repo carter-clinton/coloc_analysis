@@ -90,6 +90,12 @@ option_list <- list(
               default = "false",
               help = paste("'true' or 'false'. When true the result JSON is written",
                            "with digits = I(17), so every number is recovered exactly.")),
+  # W3f 15.9 R1/R9 (DEC-2026-12-01-ta-r4-w3f-15-9-prelock-fixups).
+  make_option("--record-priors-and-errors", dest = "record_priors_and_errors", type = "character",
+              default = "false",
+              help = paste("'true' or 'false'. When true every output records the requested",
+                           "(coloc.bf_bf defaults) and effective coloc.susie priors, and a",
+                           "coloc.susie error is written as method none (coloc_susie_error), exit 0.")),
   make_option("--output",        type = "character",
               help = "Output JSON path")
 )
@@ -169,6 +175,12 @@ if (!identical(JSON_FULL_PRECISION_FLAG, "true") && !identical(JSON_FULL_PRECISI
                JSON_FULL_PRECISION_FLAG), call. = FALSE)
 }
 JSON_FULL_PRECISION <- identical(JSON_FULL_PRECISION_FLAG, "true")
+RECORD_PRIORS_FLAG <- opt$record_priors_and_errors %||% "false"
+if (!identical(RECORD_PRIORS_FLAG, "true") && !identical(RECORD_PRIORS_FLAG, "false")) {
+  stop(sprintf("--record-priors-and-errors must be exactly 'true' or 'false', got '%s'",
+               RECORD_PRIORS_FLAG), call. = FALSE)
+}
+RECORD_PRIORS <- identical(RECORD_PRIORS_FLAG, "true")
 write_result <- function(x, path) {
   if (JSON_FULL_PRECISION) {
     write_json(x, path, auto_unbox = TRUE, pretty = TRUE, na = "null", digits = I(17))
@@ -265,8 +277,18 @@ qtl_orient_provenance <- function() {
        qtl_orient_dropped_unparseable = g("dropped_unparseable"))
 }
 
-attach_ld_provenance <- function(result) {
-  extra <- c(ld_provenance(), qtl_orient_provenance())
+# Off the flag: nothing. eff: coloc.susie's $priors, NULL when it returned none or never ran (NA effective).
+priors_provenance <- function(eff = NULL) {
+  if (!RECORD_PRIORS) return(list())
+  f <- formals(coloc::coloc.bf_bf)
+  req <- c(eval(f$p1), eval(f$p2), eval(f$p12))
+  e <- if (is.null(eff)) rep(NA_real_, 3) else unname(as.numeric(unlist(eff)[c("p1", "p2", "p12")]))
+  list(p1 = req[1], p2 = req[2], p12 = req[3], p1_effective = e[1], p2_effective = e[2], p12_effective = e[3],
+       priors_adjusted = if (is.null(eff)) NA else any(e != req))
+}
+
+attach_ld_provenance <- function(result, eff = NULL) {
+  extra <- c(ld_provenance(), qtl_orient_provenance(), priors_provenance(eff))
   for (nm in names(extra)) result[[nm]] <- extra[[nm]]
   result
 }
@@ -764,7 +786,38 @@ if (n_cs_gwas == 0) {
 # -------------------------------------------------------------------------
 # 9. Run coloc.susie
 # -------------------------------------------------------------------------
-res <- coloc::coloc.susie(gwas_fit, qtl_fit)
+if (RECORD_PRIORS) {
+  res <- tryCatch(coloc::coloc.susie(gwas_fit, qtl_fit), error = function(e) e)
+  if (inherits(res, "error")) {
+    result <- list(
+      status        = "coloc_susie_error",
+      message       = conditionMessage(res),
+      method        = "none",
+      none_reason   = "coloc_susie_error",
+      error_message = conditionMessage(res),
+      qtl_source    = opt$qtl_source %||% NA_character_,
+      tissue        = opt$tissue %||% NA_character_,
+      gene_id       = opt$gene_id %||% NA_character_,
+      region        = opt$region %||% NA_character_,
+      ancestry      = opt$ancestry %||% NA_character_,
+      n_snps_overlap = n_snps_overlap,
+      qtl_n         = opt$sample_size %||% NA_integer_,
+      qtl_sdy       = opt$sdy %||% NA_real_,
+      summary       = list(),
+      all_pairs     = list(),
+      n_cs_gwas     = n_cs_gwas,
+      n_cs_qtl      = n_cs_qtl
+    )
+    result <- attach_ld_provenance(result)
+    dir.create(dirname(opt$output), recursive = TRUE, showWarnings = FALSE)
+    write_result(result, opt$output)
+    cat(sprintf("[run_qtl_coloc] coloc_susie_error for %s/%s -- wrote %s\n",
+                opt$gene_id %||% "?", opt$tissue %||% "?", opt$output))
+    quit(status = 0)
+  }
+} else {
+  res <- coloc::coloc.susie(gwas_fit, qtl_fit)
+}
 summary_dt <- as.data.table(res$summary)
 
 # -------------------------------------------------------------------------
@@ -807,7 +860,7 @@ output <- list(
   n_cs_gwas      = n_cs_gwas,
   n_cs_qtl       = n_cs_qtl
 )
-output <- attach_ld_provenance(output)
+output <- attach_ld_provenance(output, if (RECORD_PRIORS) res$priors)
 
 # -------------------------------------------------------------------------
 # 11. Write output JSON

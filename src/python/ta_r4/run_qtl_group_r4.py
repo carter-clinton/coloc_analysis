@@ -28,13 +28,13 @@ QTL_SCRIPT = "src/snakemake/scripts/run_qtl_coloc.R"
 ASSIGN_TIERS = "src/python/assign_tiers.py"
 QTL_ARMS = {
     "QTL_A3": {"fit_arm": "A3_1kg", "ld_allele_join": "true", "qtl_orient": "true", "exact_purity": "true",
-               "json_full_precision": "true", "nan_gwas_below_threshold": True},
+               "json_full_precision": "true", "record_priors_and_errors": "true", "nan_gwas_below_threshold": True},
     "QTL_A2": {"fit_arm": "A2_identity", "ld_allele_join": "true", "qtl_orient": "true", "exact_purity": "true",
-               "json_full_precision": "true", "nan_gwas_below_threshold": True},
+               "json_full_precision": "true", "record_priors_and_errors": "true", "nan_gwas_below_threshold": True},
     # the pre-fix argv (E7): no --variant-list, no --qtl-orient, as qtl_coloc.smk rendered it for EUR
     # QTL_legacy keeps the earlier NaN-GWAS rule (no --nan-gwas-below-threshold; Carter Q-F3NL)
     "QTL_legacy": {"fit_arm": "repro_routeL", "ld_allele_join": "false", "qtl_orient": None, "exact_purity": None,
-                   "json_full_precision": None, "nan_gwas_below_threshold": False},
+                   "json_full_precision": None, "record_priors_and_errors": None, "nan_gwas_below_threshold": False},
 }
 SOURCE_KEY = {"eqtl": "gtex_eqtl", "sqtl": "gtex_sqtl"}
 ANCESTRY = "EUR"
@@ -106,6 +106,8 @@ def qtl_command(qtl_arm, row, output, sdy):
            "--policy", ARMS[fa]["policy"], "--ld-allele-join", a["ld_allele_join"]]
     if a["ld_allele_join"] == "true":
         cmd += ["--variant-list", catalog(qtl_arm, reg)]
+    if a["record_priors_and_errors"] is not None:
+        cmd += ["--record-priors-and-errors", a["record_priors_and_errors"]]
     if a["json_full_precision"] is not None:
         cmd += ["--json-full-precision", a["json_full_precision"]]
     if a["qtl_orient"] is not None:
