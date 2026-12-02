@@ -10,9 +10,11 @@
 #                      run_qtl_coloc.R bridges (qtl_bridge(), its steps 3-4c replicated), GWAS beta/se from the
 #                      region sumstats rows of the fit's names, QTL quant with --sdy.
 # Fit names map to sumstats rows through the fit's LD panel (map_fit_names, W3f N2); any unmapped name is an error.
-# Early-exit fits and empty / no-finite-H4 coloc.susie summaries are written as method "none" with none_reason (N8).
+# Early-exit fits (incl. ladder_exhausted), empty / no-finite-H4 coloc.susie summaries and a coloc.susie error
+# (coloc_susie_error, error_message) are written as method "none" with none_reason (N8, 15.9 R9).
 # Priors come only from --priors (p1, p2, the --p12-key value, overlap_min, trim_by_posterior) and are
-# written into every output. Package defaults are never used.
+# written into every output. Package defaults are never used. p1/p2/p12_effective are the priors coloc used
+# (coloc.abf's $priors; coloc.susie's $priors when it returns one; else NA), priors_adjusted any effective != requested.
 # coloc_pair_core() is shared with simulate_coloc_r4.R (W3c), which source()s this file; main() runs only as a script.
 suppressPackageStartupMessages({
   library(optparse)
@@ -36,7 +38,16 @@ run_abf <- function(ra, rb, keys, ti_a, ti_b, pri, labels) {
   if (!length(keys)) fail("NO_SHARED_VARIANTS", "no variants shared by %s and %s", labels[1], labels[2])
   res <- coloc.abf(dataset(ra, keys, ti_a), dataset(rb, keys, ti_b), p1 = pri$p1, p2 = pri$p2, p12 = pri$p12)
   s <- as.list(res$summary)
-  list(summary = list(s), pp = unname(unlist(s[sprintf("PP.H%d.abf", 0:4)])), n_snps = as.integer(s$nsnps), keys = keys)
+  list(summary = list(s), pp = unname(unlist(s[sprintf("PP.H%d.abf", 0:4)])), n_snps = as.integer(s$nsnps), keys = keys,
+       priors = res$priors)
+}
+# p1/p2/p12_effective and priors_adjusted from the priors coloc returned (NULL: all NA)
+effective_priors <- function(eff, pri) {
+  if (is.null(eff)) return(list(p1_effective = NA_real_, p2_effective = NA_real_, p12_effective = NA_real_,
+                                priors_adjusted = NA))
+  e <- unname(as.numeric(unlist(eff)[c("p1", "p2", "p12")]))
+  list(p1_effective = e[1], p2_effective = e[2], p12_effective = e[3],
+       priors_adjusted = any(e != c(pri$p1, pri$p2, pri$p12)))
 }
 a1_matched <- function(fa, fb, ti_a, ti_b, pri, labels) {
   keys <- sort(intersect(fa$keys, fb$keys), method = "radix")
@@ -48,8 +59,10 @@ coloc_pair_core <- function(fa, fb, ti_a, ti_b, pri, mode, labels = c("trait_a",
   if (!mode %in% c("A1_matched", "susie")) fail("MODE", "coloc_pair_core runs A1_matched or susie, not %s", mode)
   n_cs <- function(f) if (is.null(f$fit)) NA_integer_ else length(f$fit$sets$cs)
   out <- list(n_cs_a = n_cs(fa), n_cs_b = n_cs(fb), fallback_reason = NA_character_, pp_h4_max = NA_real_,
-              n_cs_pairs = NA_integer_, n_cs_pairs_h4_ge_0.8 = NA_integer_, none_reason = NA_character_)
+              n_cs_pairs = NA_integer_, n_cs_pairs_h4_ge_0.8 = NA_integer_, none_reason = NA_character_,
+              error_message = NA_character_)
   pp <- rep(NA_real_, 5)
+  eff <- NULL
   zero <- if (mode == "susie") c(if (out$n_cs_a == 0) "n_cs_a==0", if (out$n_cs_b == 0) "n_cs_b==0")
   if (mode == "A1_matched" || length(zero)) {
     r <- a1_matched(fa, fb, ti_a, ti_b, pri, labels)
@@ -59,9 +72,15 @@ coloc_pair_core <- function(fa, fb, ti_a, ti_b, pri, mode, labels = c("trait_a",
     method <- "coloc_susie"
     keys <- sort(setdiff(intersect(colnames(fa$fit$lbf_variable), colnames(fb$fit$lbf_variable)), "null"),
                  method = "radix")
-    res <- coloc.susie(fa$fit, fb$fit, p1 = pri$p1, p2 = pri$p2, p12 = pri$p12, overlap.min = pri$overlap_min,
-                       trim_by_posterior = pri$trim)
-    if (is.null(res$summary) || !"PP.H4.abf" %in% names(res$summary) || !nrow(res$summary)) {
+    res <- tryCatch(coloc.susie(fa$fit, fb$fit, p1 = pri$p1, p2 = pri$p2, p12 = pri$p12,
+                                overlap.min = pri$overlap_min, trim_by_posterior = pri$trim),
+                    error = function(e) e)
+    if (inherits(res, "error")) {
+      method <- "none"
+      out$none_reason <- "coloc_susie_error"
+      out$error_message <- conditionMessage(res)
+      r <- list(summary = list(), n_snps = length(keys), keys = keys)
+    } else if (is.null(res$summary) || !"PP.H4.abf" %in% names(res$summary) || !nrow(res$summary)) {
       method <- "none"
       out$none_reason <- "coloc_susie_empty"
       r <- list(summary = list(), n_snps = length(keys), keys = keys)
@@ -79,9 +98,18 @@ coloc_pair_core <- function(fa, fb, ti_a, ti_b, pri, mode, labels = c("trait_a",
         out$none_reason <- "coloc_susie_no_finite_h4"
       }
       r <- list(summary = lapply(seq_len(nrow(sm)), function(i) as.list(sm[i])), n_snps = length(keys), keys = keys)
+      if (method == "coloc_susie" && !is.null(res$priors)) {
+        eff <- res$priors
+        got <- unname(as.numeric(unlist(eff)[c("p1", "p2", "p12")]))
+        if (!identical(got, c(pri$p1, pri$p2, pri$p12))) {
+          fail("PRIORS_EFFECTIVE", "coloc.susie returned priors %s, requested %s", toString(got),
+               toString(c(pri$p1, pri$p2, pri$p12)))
+        }
+      }
     }
   }
-  if (method %in% c("A1_abf_matched", "fallback_abf")) { pp <- r$pp; out$pp_h4_max <- pp[5] }
+  if (method %in% c("A1_abf_matched", "fallback_abf")) { pp <- r$pp; out$pp_h4_max <- pp[5]; eff <- r$priors }
+  out[names(effective_priors(NULL, pri))] <- effective_priors(eff, pri)
   list(method = method, pp = pp, r = r, out = out)
 }
 
@@ -372,7 +400,9 @@ qtl_abf_main <- function(opt) {
                 region_id = opt$`region-id`, type_gwas = ti_g$type, sdY_gwas = ti_g$sdY, N_gwas = ti_g$N,
                 qtl_sdy = sdy, qtl_n = nq, ld_allele_join = opt$`ld-allele-join`, qtl_orient = opt$`qtl-orient`,
                 match_key = b$match_key, ld_key_space = b$ld_key_space, name_map = nm$counts,
-                p12_key = opt$`p12-key`, p1 = P$p1, p2 = P$p2, p12 = P$p12, n_snps = r$n_snps,
+                p12_key = opt$`p12-key`, p1 = P$p1, p2 = P$p2, p12 = P$p12),
+           effective_priors(r$priors, P),
+           list(n_snps = r$n_snps,
                 variant_set_sha256 = digest::digest(paste(sort(b$snps, method = "radix"), collapse = "\n"),
                                                     algo = "sha256", serialize = FALSE),
                 pp_h0 = pp[1], pp_h1 = pp[2], pp_h2 = pp[3], pp_h3 = pp[4], pp_h4 = pp[5],
@@ -443,7 +473,7 @@ main <- function() {
     if (!is.null(fit$sets$cs)) for (i in seq_along(fit$sets$cs)) names(fit$sets$cs[[i]]) <- ren(names(fit$sets$cs[[i]]))
     list(fit = fit, keys = key, rows = ss[idx], name_map = m$counts)
   }
-  EARLY_EXIT <- c("no_variants", "too_many_variants")
+  EARLY_EXIT <- c("no_variants", "too_many_variants", "ladder_exhausted")
   read_fit <- function(path, label) {
     fit <- readRDS(path)
     if (is.null(fit$lbf_variable)) {
@@ -498,17 +528,18 @@ main <- function() {
   }
 
   # --- run ----------------------------------------------------------------------------------------------------------
-  out <- list(n_cs_a = NA_integer_, n_cs_b = NA_integer_, fallback_reason = NA_character_,
+  out <- c(list(n_cs_a = NA_integer_, n_cs_b = NA_integer_, fallback_reason = NA_character_,
               pp_h4_max = NA_real_, n_cs_pairs = NA_integer_, n_cs_pairs_h4_ge_0.8 = NA_integer_,
               n_matched_allele = NA_integer_, n_matched_pos_only = NA_integer_, n_allele_mismatch = NA_integer_,
               n_dropped_duplicate = NA_integer_, n_dropped_unusable = NA_integer_, none_reason = NA_character_,
-              name_map_a = NULL, name_map_b = NULL)
+              name_map_a = NULL, name_map_b = NULL, error_message = NA_character_), effective_priors(NULL, P))
 
   if (opt$mode == "A1_allvars") {
     r <- a1_allvars()
     method <- "A1_abf_allvars"
     out[names(r$counts)] <- r$counts
     pp <- r$pp; out$pp_h4_max <- pp[5]
+    out[names(effective_priors(NULL, P))] <- effective_priors(r$priors, P)
   } else {
     raw_a <- read_fit(opt$`fit-a`, "fit_a"); raw_b <- read_fit(opt$`fit-b`, "fit_b")
     if (!is.na(raw_a$early_exit) || !is.na(raw_b$early_exit)) {

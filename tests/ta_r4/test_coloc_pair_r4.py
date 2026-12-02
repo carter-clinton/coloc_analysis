@@ -29,7 +29,8 @@ KEYS = {"row_id", "arm", "mode", "method", "trait_a", "trait_b", "ancestry", "re
         "fallback_reason", "n_snps", "variant_set_sha256", *PP, "pp_h4_max", "n_cs_pairs",
         "n_cs_pairs_h4_ge_0.8", "summary", "n_matched_allele", "n_matched_pos_only", "n_allele_mismatch",
         "n_dropped_duplicate", "n_dropped_unusable", "coloc_version", "susieR_version", "R.version.string",
-        "none_reason", "name_map_a", "name_map_b"}
+        "none_reason", "name_map_a", "name_map_b", "error_message", "p1_effective", "p2_effective",
+        "p12_effective", "priors_adjusted"}
 SAME, MIX, NULL, OVR = (pair_row(r) for r in ("FIXP_SAME", "FIXP_MIX", "FIXP_NULL", "FIXP_OVR"))
 
 
