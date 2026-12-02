@@ -301,3 +301,41 @@ def test_tb5_strict_parse(base, tmp_path, flag, value):
     p = _run(cmd, root)
     assert p.returncode != 0
     assert f"{flag} must be true|false, got {value}" in p.stderr, p.stderr[-2000:]
+
+
+# --- T-B6 KRIGING_KEYS_NO_ALLELES refusal (allele-less input, legacy join) ------------------------------
+
+def _drop_alleles(root):
+    ss = root / paths.sumstats_path(TRAIT, ANC, ARM)
+    lines = gzip.open(ss, "rt").read().splitlines()
+    hdr = lines[0].split("\t")
+    r, a = hdr.index("REF"), hdr.index("ALT")
+    out = [lines[0]]
+    for ln in lines[1:]:
+        f = ln.split("\t")
+        f[r] = f[a] = ""
+        out.append("\t".join(f))
+    plain = ss.with_suffix("")
+    plain.write_text("\n".join(out) + "\n")
+    with open(ss, "wb") as fh:
+        _ok(subprocess.run([f"{HTS_BIN}/bgzip", "-f", "-c", str(plain)], stdout=fh, stderr=subprocess.PIPE))
+    plain.unlink()
+    _ok(_run([f"{HTS_BIN}/tabix", "-f", "-s", "1", "-b", "2", "-e", "2", "-S", "1", ss], root))
+
+
+def _legacy_join(cmd):
+    cmd = list(cmd)
+    cmd[cmd.index("--ld-allele-aware") + 1] = "false"
+    return cmd
+
+
+@pytest.mark.r4_heavy
+def test_tb6_kriging_keys_refuse_allele_less_subset(base, tmp_path):
+    root = _case(base, tmp_path)
+    _drop_alleles(root)
+    p, _ = _fit(root, _legacy_join(_argv()))
+    assert p.returncode != 0
+    assert "KRIGING_KEYS_NO_ALLELES:" in p.stderr, p.stderr[-2000:]
+    p, d = _fit(root, _legacy_join(_argv(flags=False)))
+    _ok(p)
+    assert d["status"] in ("ok", "non_converged") and "outlier_keys" not in d["d3_ld_quality"]
