@@ -44,6 +44,9 @@ COLOC_SUSIE_DEFAULTS = {"p1": 1e-4, "p2": 1e-4, "p12": 5e-6, "overlap_min": 0.5,
 #: LD_JOIN_FATAL reasons that are a property of the data (too few bridged rows), recorded as a row status.
 BELOW_FLOOR = ("panel_bridge_below_threshold", "qtl_orient_below_threshold")
 NO_CS = ("no_qtl_cs", "no_gwas_cs")
+#: run_qtl_coloc.R --record-priors-and-errors keys: requested priors, then the priors coloc used (null: none returned).
+REQUESTED_PRIORS = ("p1", "p2", "p12")
+EFFECTIVE_PRIORS = ("p1_effective", "p2_effective", "p12_effective", "priors_adjusted")
 
 
 def fit_arm(qtl_arm):
@@ -166,6 +169,7 @@ def run_row(qtl_arm, row, region_id, odir, tmpdir, pri, sdy, run=subprocess.run)
     tmp_q, tmp_a = f"{tmpdir}/{rid}.qtl.json", f"{tmpdir}/{rid}.abf.json"
     argv = qtl_command(qtl_arm, row, tmp_q, sdy)
     p = run(argv, capture_output=True, text=True)
+    record = QTL_ARMS[qtl_arm]["record_priors_and_errors"] == "true"
     doc = {"qtl_row_id": rid, "qtl_arm": qtl_arm, "fit_arm": fit_arm(qtl_arm),
            **{k: row[k] for k in ("region_safe", "trait", "source", "tissue", "qtd", "molecular_trait_id")},
            "ensembl_gene_id": row["gene_id"], "argv": argv, "priors": pri, "fallback_reason": None,
@@ -177,6 +181,8 @@ def run_row(qtl_arm, row, region_id, odir, tmpdir, pri, sdy, run=subprocess.run)
             return None
         line = next(ln for ln in p.stderr.splitlines() if "LD_JOIN_FATAL" in ln)
         doc.update(status=f"ld_join_fatal:{m.group(1)}", message=line.strip(), method="none", summary=[])
+        if record:
+            doc.update({k: pri[k] for k in REQUESTED_PRIORS}, **dict.fromkeys(EFFECTIVE_PRIORS))
     else:
         d = json.loads(Path(tmp_q).read_text())
         os.remove(tmp_q)
@@ -202,6 +208,13 @@ def run_row(qtl_arm, row, region_id, odir, tmpdir, pri, sdy, run=subprocess.run)
                 sys.stderr.write(f"[run_qtl_group_r4] FALLBACK SET MISMATCH {rid}: abf n_snps {fb['n_snps']} != "
                                  f"run_qtl_coloc.R n_snps_overlap {d['n_snps_overlap']}\n")
                 return None
+            if record:
+                if [fb[k] for k in REQUESTED_PRIORS] != [d[k] for k in REQUESTED_PRIORS]:
+                    sys.stderr.write(f"[run_qtl_group_r4] FALLBACK PRIORS MISMATCH {rid}: abf requested "
+                                     f"{[fb[k] for k in REQUESTED_PRIORS]} != run_qtl_coloc.R requested "
+                                     f"{[d[k] for k in REQUESTED_PRIORS]}\n")
+                    return None
+                doc.update({k: fb[k] for k in EFFECTIVE_PRIORS})
             doc.update(method="fallback_abf", fallback_reason=reason, fallback_argv=fargv, fallback=fb)
         else:
             doc["method"] = "none"
