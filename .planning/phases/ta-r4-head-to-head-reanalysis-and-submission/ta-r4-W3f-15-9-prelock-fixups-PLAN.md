@@ -7,9 +7,7 @@ wave: 15.9
 depends_on: ["ta-r4-W3f-15-8-insert-review-and-close"]
 gap_closure: true
 files_modified:
-  # Range A
-  - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159BATCH1-reply-2026-12-01.txt   # orchestrator-written; committed as received
-  - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159BATCH2-reply-2026-12-01.txt   # orchestrator-written; committed as received
+  # Range A (the Q-159BATCH1/2 reply files are already committed, 5c2bc705; only gated here)
   - .planning/DECISIONS.md
   # Range B (R9 producer, kriging producer; D-28 lift)
   - src/legacy/region_analysis/scripts/run_susie_rss.R
@@ -17,11 +15,16 @@ files_modified:
   - src/python/ta_r4/validate_r4_fits.py
   - tests/m3/test_source_freeze_pins.py            # R_CODE_REF re-pin only, own commit
   - tests/ta_r4/test_susie_ladder_none_and_kriging_keys.py   # NEW
-  # Range C (R1, R9 coloc side, R5 guard, header)
+  # Range C (R1, R9: trait-pair and QTL coloc)
   - src/snakemake/scripts/ta_r4/run_coloc_pair_r4.R
+  - tests/ta_r4/test_coloc_effective_priors_and_error_none.py # NEW
+  - src/snakemake/scripts/run_qtl_coloc.R          # shared with Track B: opt-in flag, default path unchanged (D-15)
+  - src/python/ta_r4/run_qtl_group_r4.py           # QTL_A3 / QTL_A2 pass the flag
+  - src/python/aggregate_qtl_coloc.py              # only if the Task 4b probe shows it rejects the recorded none output
+  - tests/ta_r4/test_qtl_priors_and_error_none.py  # NEW
+  # Range C2 (R5 guard, header)
   - src/python/ta_r4/job_guard.py
   - src/snakemake/scripts/ta_r4/cs_cross_purity.R  # header comment only
-  - tests/ta_r4/test_coloc_effective_priors_and_error_none.py # NEW
   - tests/ta_r4/test_job_guard_blas.py             # new corename tests appended (+ declared updates if any)
   # Range D (R4 readers, R6 inventory)
   - src/python/assign_tiers.py
@@ -30,12 +33,16 @@ files_modified:
   - src/python/ta_r4/expected_fits.py              # NEW producer of the inventory
   - config/ta_r4/expected_fits.tsv                 # NEW, frozen (config/ta_r4 is in LOCKED_PATHS)
   - tests/ta_r4/test_round_trip_readers.py         # NEW
+  # + every R reader that Task 1's inventory marks yes and whose measured parse is not exact (named in the Range D commit and SUMMARY)
   - tests/ta_r4/test_expected_fit_inventory.py     # NEW
   # Range E (kriging all-fit table, aggregation under the guard)
   - tests/ta_r4/test_kriging_all_fits_and_aggregation_guard.py  # NEW
+  - tests/ta_r4/test_run_aggregation.py            # declared: TABLES, fixture inventory, guard_runner, fixture fits gain outlier_keys / n_tested (:23, :159-199)
+  - tests/ta_r4/test_confirmatory_completeness.py  # declared: same fixture changes (:108-145)
   # Ranges B-E: declared spec updates only, each listed in $Q9/ledger_<range>.tsv with its reason (expected candidates:
-  # tests/ta_r4/test_run_aggregation.py, test_confirmatory_completeness.py (TABLES / fixture inventory),
-  # test_measure_fit_eligibility.py and test_qtl_group_runner.py (fit_command argv), test_no_silent_identity.py)
+  # test_measure_fit_eligibility.py, test_eaf_qc_candidates.py and test_qtl_group_runner.py (argv pins),
+  # test_no_silent_identity.py, test_json_cs_equals_fit_sets.py, test_purity_determinism.py,
+  # test_unique_allele_key_guard.py (fit_command argv / JSON key sets), tests/m3 QTL argv / JSON-key pins if any)
   # Ranges F-H (wording)
   - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159WORD-reply-<date>.txt     # orchestrator-written
   - .planning/amendments/osf-amendment-r4-DRAFT.md
@@ -57,12 +64,12 @@ requirements:
 
 must_haves:
   truths:
-    - "Q-159BATCH1 and Q-159BATCH2 pass gate_159.sh (sha256 pinned below, every reply line asserted whole, NCs exit 2) before any edit; their DECs and the D-28 lift DEC are committed with the reply files"
-    - "R1: every run_coloc_pair_r4.R output (A1_matched, A1_allvars, fallback_abf, coloc_susie, qtl_abf) records p1/p2/p12 requested AND p1_effective/p2_effective/p12_effective as coloc returned them (coloc.abf `$priors`; coloc.susie's returned priors), plus priors_adjusted; no prior value used by coloc changes"
+    - "Q-159BATCH1 and Q-159BATCH2 (committed as received at 5c2bc705) pass gate_159.sh (sha256 pinned below, every reply line asserted whole, NCs exit 2) before any edit; their DEC and the D-28 lift DEC are committed in Range A"
+    - "R1: every run_coloc_pair_r4.R output (A1_matched, A1_allvars, fallback_abf, coloc_susie, qtl_abf) and every r4 QTL coloc.susie output of run_qtl_coloc.R (QTL_A3 / QTL_A2, opt-in flag) records p1/p2/p12 requested AND p1_effective/p2_effective/p12_effective as coloc returned them (coloc.abf `$priors`; coloc.susie's `$priors` when it returns one, else NA), plus priors_adjusted; no prior value used by coloc changes. coloc 5.2.3 adjust_prior fires at n·p ≥ 1, i.e. from n = ceil(1/p) variants (10,000 at p = 1e-4)"
     - "R9 producer: with `--ladder-exhausted-none true` (passed by commands.fit_command for every non-legacy production arm) a fit whose retry ladder returns no fit writes an early-exit JSON/RDS with status `ladder_exhausted` and its ladder status, never an identity-LD fit; default false keeps Track B, repro arms and every other caller on the current identity-fallback path (D-15)"
-    - "R9 consumer: run_coloc_pair_r4.R treats `ladder_exhausted` as an early exit (method none, none_reason fit_early_exit:…), and a coloc.susie error yields method none with none_reason `coloc_susie_error` and the error text in `error_message`; coloc_coverage exact coverage and estimands accept both recorded outcomes; validate_r4_fits still runs every LD check on a ladder_exhausted fit and still rejects every identity-fallback shape"
-    - "Kriging producer: with `--kriging-outlier-keys true` (every non-legacy production arm) each fit JSON's d3_ld_quality carries outlier_keys (CHR:POS:REF:ALT of every variant with logLR > 2 and |z| > 2, the mask n_outliers already counts) and n_tested (the fit's variant count); length(outlier_keys) == n_outliers; no other field and no fit number changes (reproduction check old-vs-new on fixtures: JSON equal except the two added fields, RDS identical())"
-    - "Kriging report: run_aggregation writes table kriging_all_fits with one row per fit of config/ta_r4/expected_fits.tsv (every production arm incl. A2_identity, AFR661_A2 and the 5 HLA A3_ukb exploratory fits): status, n_tested, n_outliers, outlier keys, note for early exits; e5_diagnostics is unchanged"
+    - "R9 consumer: run_coloc_pair_r4.R treats `ladder_exhausted` as an early exit (method none, none_reason fit_early_exit:…), and a coloc.susie error yields method none with none_reason `coloc_susie_error` and the error text in `error_message` (the same in run_qtl_coloc.R for QTL_A3 / QTL_A2); coloc_coverage exact coverage, the QTL coverage check and estimands accept both recorded outcomes, and row_drops counts them by reason (n_none_fit_early_exit, n_none_coloc_susie_error); validate_r4_fits still runs every LD check on a ladder_exhausted fit and still rejects every identity-fallback shape"
+    - "Kriging producer: with `--kriging-outlier-keys true` (every non-legacy production arm) each fit JSON's d3_ld_quality carries outlier_keys (CHR:POS:REF:ALT in the summary statistics' REF:ALT orientation after the allele-aware join, of every variant with logLR > 2 and |z| > 2, the mask n_outliers already counts; always a JSON array) and n_tested (the fit's variant count); length(outlier_keys) == n_outliers; no other field and no fit number changes (reproduction check old-vs-new on fixtures: JSON equal except the two added fields, RDS identical())"
+    - "Kriging report: run_aggregation writes table kriging_all_fits with one row per fit of config/ta_r4/expected_fits.tsv (every production arm incl. A2_identity, AFR661_A2 and the 5 HLA A3_ukb exploratory fits): status, n_tested, n_outliers, outlier keys, note for early exits and kriging failures (NA counts, not an error); appended last in build_tables and TABLES; e5_diagnostics is unchanged"
     - "R4: every reader that applies a threshold to a posterior read from text (assign_tiers.py:323/:333/:350, run_aggregation.py:243 and :94, and every further reader the inventory finds) parses with float_precision='round_trip' (or an equivalent proven exact); a test fails on '0.69999999999999996' under the old parse and passes after"
     - "R5: job_guard refuses an OpenBLAS corename other than the `corename` row of manifests/env_lock_r_coloc_job.tsv (read, never typed); FINAL run_aggregation runs the guard (lock gate, config digest, CPU, kernel env, --blas-pinned) on the job env whose Rscript it then runs for cross-purity, and refuses (exit 3, nothing written) on a guard failure"
     - "R6: config/ta_r4/expected_fits.tsv (820 rows = measure_fit_eligibility.fit_keys 815 + 5 HLA_6p21 A3_ukb, as read, not typed) is written by ta_r4.expected_fits and committed; FINAL aggregation refuses (exit 3) on any missing or extra fit JSON, and on a missing RDS for a fit that is not an early exit; E4/E5/HLA/kriging tables are built over the inventory"
@@ -115,11 +122,12 @@ commit, and handing back. A range whose verify fails STOPs and hands back; the n
 
 | Range | Tasks | Files (code / tests / records) | Parallel-safe? |
 |---|---|---|---|
-| A | 1 | reply files, DECISIONS.md, $Q9 scratch (gate_159.sh, citations_15_9.tsv) | no (first) |
+| A | 1 | DECISIONS.md, $Q9 scratch (gate_159.sh, citations_15_9.tsv, inventories) | no (first) |
 | B | 2, 3 | run_susie_rss.R, commands.py, validate_r4_fits.py, test_source_freeze_pins.py, new test file | file-disjoint from C and D, but shares the git index and STATE.md: run sequentially |
-| C | 4, 5 | run_coloc_pair_r4.R, job_guard.py, cs_cross_purity.R, test_job_guard_blas.py, new test file | as B: sequential |
+| C | 4, 4b | run_coloc_pair_r4.R, run_qtl_coloc.R, run_qtl_group_r4.py, (aggregate_qtl_coloc.py), new test files; full tests/m3 | as B: sequential |
+| C2 | 5 | job_guard.py, cs_cross_purity.R, test_job_guard_blas.py | as B: sequential |
 | D | 6, 7 | assign_tiers.py, run_aggregation.py, estimands.py, expected_fits.py, config/ta_r4/expected_fits.tsv, new tests | sequential (E edits the same files) |
-| E | 8, 9 | run_aggregation.py, estimands.py, new test file; targeted suites under Slurm | sequential |
+| E | 8, 9 | run_aggregation.py, estimands.py, new test file, test_run_aggregation.py, test_confirmatory_completeness.py; QUICK, PINS and the FULL HEAVY suite under Slurm | sequential |
 | F | 10 | $Q9/word_15_9/*, question file (DRAFT untouched: dry run restored) | sequential |
 | G | 11 | STOP Q-159WORD (blocking human-action; the orchestrator, not an agent) | — |
 | H | 12 | reply gate, DRAFT, test W, declared test updates | sequential |
@@ -131,8 +139,8 @@ No range may start while a Slurm job of an earlier range is still running agains
 </execution_model>
 
 <question>
-Gated replies (committed in Range A; answered 2026-12-01; orchestrator-written; the executor never writes, edits or
-answers a reply file):
+Gated replies (answered 2026-12-01; orchestrator-written; already committed as received at 5c2bc705; gated in
+Range A; the executor never writes, edits or answers a reply file):
 - `W3f-carter-15-9-Q-159BATCH1-reply-2026-12-01.txt`, 9 lines, sha256
   `fbfacc3f648b501652abd010cbaec4049c58d89a3320cf6965ae6459369b523a`. Labels after
   `Carter reply Q<n> (verbatim, selected option): `: Q1 `Record and disclose (Recommended)`; Q2
@@ -172,6 +180,7 @@ Q-159WORD (asked at Range G; Task 11).
   before, restore, sha256 equal after. Python NCs must not trust bytecode: run them in a fresh `python -B` process, or
   `compile()` the perturbed source text at call time (a same-second, same-length edit can run stale .pyc).
 - Fix the producer, not only the consumer (R9 and kriging are producer changes in run_susie_rss.R).
+- Pass/fail of a suite run is read from its junit XML (tests > 0, failures + errors == 0), never by grepping pytest text.
 - Ledger: each range writes `$Q9/ledger_<range>.tsv` (`kind\tjunit_id\treason`; kind ∈ new / declared / rename).
   A declared spec update is allowed only for a pre-existing test whose expectation encodes the old behaviour this plan
   changes on purpose (new argv flags, new JSON fields, new TABLES entry, fixture inventory); its reason names the item.
@@ -209,6 +218,9 @@ Q-159WORD (asked at Range G; Task 11).
 | header | cs_cross_purity.R:13 | :13 list omits REFUSED_MULTI_KEY; :7-8 already name it (the description is partly stale) |
 | Q7 | eaf_qc_candidates.py:124-128 | c4_remove :124 uses COMPLEMENT_TOL (0.1, orientation_eaf) |
 
+**Records correction.** HANDOFF next_step_2026_12_01_decisions calls the 15.9 reply files untracked; they were
+committed at 5c2bc705. Range K corrects that string (old text kept under a `_PRE_15_9` key).
+
 **Design decisions (planner; executors follow them).**
 - New run_susie_rss.R options, both strict true/false (any other value stops), default `false`, passed `true` by
   commands.fit_command for every non-legacy arm next to `--exact-purity true`: `--ladder-exhausted-none`,
@@ -224,7 +236,25 @@ Q-159WORD (asked at Range G; Task 11).
 - Inventory: config/ta_r4/expected_fits.tsv, columns `arm trait ancestry region_safe exploratory`, sorted;
   = measure_fit_eligibility.fit_keys(repo) ∪ {(A3_ukb, t, EUR, HLA_6p21) for t in the traits of the EUR HLA_6p21
   pair-manifest rows} (exploratory true only for these). `expected_fits.check(repo)` re-derives and compares.
-- New aggregation table `kriging_all_fits` appended to run_aggregation.TABLES (last).
+- Serialization (run_susie_rss.R writes with `toJSON(auto_unbox = TRUE)`): `outlier_keys = I(sort(keys))` so 0 / 1 /
+  many outliers are always a JSON array (`[]`, `["k"]`, …); krig NULL or no conditional_dist → `outlier_keys = NULL`
+  written as JSON null (explicit `na`/`null` handling asserted) and `n_tested = NA`; aggregation shows those fits with
+  note `kriging_failed` and NA counts (not an error).
+- Effective priors: coloc_pair_core's coloc_susie path records `res$priors` only when the method stays coloc_susie and
+  `res$priors` is non-NULL, asserting it equals the requested priors (`PRIORS_EFFECTIVE` stop otherwise); every other
+  path (none rows, trim_by_posterior dropping all pairs, coloc.susie returning `data.table(nsnps = NA)` when a side has
+  no CS) records NA effective priors and NA priors_adjusted.
+- run_qtl_coloc.R (shared with Track B): new strict option `--record-priors-and-errors` (default false). QTL_A3 and
+  QTL_A2 pass true via run_qtl_group_r4.QTL_ARMS (a new key, like json_full_precision); QTL_legacy and Track B
+  qtl_coloc.smk do not. With true: requested priors = the defaults coloc.susie passes on (read at run time from
+  `formals(coloc::coloc.bf_bf)`, never typed), effective = `res$priors` when present else NA; a coloc.susie error is
+  caught and written as an output with method `none`, none_reason `coloc_susie_error`, `error_message` (shape as the
+  script's existing no-CS early outputs), exit 0. Default path byte-identical (D-15; full tests/m3 is the isolation check).
+- New aggregation table `kriging_all_fits` appended last to run_aggregation.TABLES and last in build_tables (after
+  qtl_rows). Its header line states that keys are in the summary statistics' REF:ALT orientation.
+- run_aggregation gains an injectable `guard_runner` parameter (default: the real guard subprocess), as purity_runner.
+- Byte comparisons of aggregation tables (T-D5, T-E4) compare bodies with `#` header lines stripped; the guard status
+  goes on its own `# guard=` line.
 - Regeneration: no production fit exists. Pilot fits are pre-lock pilots, not estimand inputs, and are NOT re-run
   (orchestrator 2026-11-27; re-running would change the disclosed pilot counts). The new fields appear first in the
   W5 production fits. The reproduction check (Task 3) runs on test fixtures only.
@@ -236,7 +266,7 @@ Q-159WORD (asked at Range G; Task 11).
 
 <task type="auto">
   <name>Task 1 (Range A): preconditions; gate_159.sh; DECs (15.9 scope + D-28 lift); citation table; inventories</name>
-  <files>.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159BATCH1-reply-2026-12-01.txt, .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159BATCH2-reply-2026-12-01.txt, .planning/DECISIONS.md, .planning/STATE.md</files>
+  <files>.planning/DECISIONS.md, .planning/STATE.md</files>
   <action>
     1. `mkdir -p $Q9`; `git rev-parse HEAD > $Q9/start_15_9.txt`. Assert: `squeue -u $USER` shows no ta-r4 job;
        `git status --porcelain -- src config tests` is empty; HANDOFF production_blockers holds all 10 keys and each
@@ -248,7 +278,11 @@ Q-159WORD (asked at Range G; Task 11).
     3. DECISIONS.md (copy first to `$Q9/DECISIONS.pre_15_9.md`; the old bytes stay a prefix: `cmp -n`):
        - `DEC-2026-12-01-ta-r4-w3f-15-9-prelock-fixups`: quotes both replies by `cat` (cmp-equal); maps each label to
          its item and this plan; lists the no-decision items R4, R6, header; states the files changed and that
-         LOCKED_PATHS binds only after the lock (no re-pin needed except R_CODE_REF).
+         LOCKED_PATHS binds only after the lock (no re-pin needed except R_CODE_REF). D-15 note: run_qtl_coloc.R
+         (Track B shared) changes only behind `--record-priors-and-errors` (default false; r4 QTL_A3 / QTL_A2 on), and
+         assign_tiers.py's round-trip parse also applies to Track B tier jobs (a parse-exactness change: a value can
+         differ from before only in its last bits, and only where the old parse was inexact); full tests/m3 runs in
+         Ranges C and E as the isolation check.
        - `DEC-2026-12-01-run-susie-rss-ladder-none-and-kriging-keys-unfreeze`: the fourth W3f §B.6 (D-28) lift,
          decided by Carter's Q-159BATCH1 Q3 and Q4 (quote both lines); scope = exactly the two opt-in options of
          <context>; default false keeps Track B / repro / simulation-default paths unchanged; re-pin R_CODE_REF → the
@@ -269,12 +303,13 @@ Q-159WORD (asked at Range G; Task 11).
          (`grep -rn "fit_command\|--exact-purity" src tests`); simulate_coloc_r4.R's use of run_susie_rss.R (does the
          E8 harness pass production flags?) recorded.
     6. Commit `docs(ta-r4-W3f): 15.9 decisions (Q-159BATCH1/2) recorded; D-28 lift for ladder-none + kriging keys` —
-       the two reply files, DECISIONS.md, STATE.md (15.9 progress line: "Range A done"). Append to `$Q9/progress_15_9.tsv`.
+       DECISIONS.md and STATE.md (15.9 progress line: "Range A done"). The reply files were committed at 5c2bc705 and
+       are not re-staged (`git status --porcelain` on them is empty). Append to `$Q9/progress_15_9.tsv`.
   </action>
   <verify>
-    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && bash data/r4/tmp/w3f/q159/gate_159.sh && grep -q "DEC-2026-12-01-run-susie-rss-ladder-none-and-kriging-keys-unfreeze" .planning/DECISIONS.md && test -s data/r4/tmp/w3f/q159/readers_15_9.tsv && test -s data/r4/tmp/w3f/q159/early_exit_sites.tsv && test -z "$(git status --porcelain -- .planning/DECISIONS.md .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159BATCH1-reply-2026-12-01.txt)"</automated>
+    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && bash data/r4/tmp/w3f/q159/gate_159.sh && grep -q "DEC-2026-12-01-run-susie-rss-ladder-none-and-kriging-keys-unfreeze" .planning/DECISIONS.md && test -s data/r4/tmp/w3f/q159/readers_15_9.tsv && test -s data/r4/tmp/w3f/q159/early_exit_sites.tsv && test -z "$(git status --porcelain -- .planning/DECISIONS.md .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159BATCH1-reply-2026-12-01.txt .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159BATCH2-reply-2026-12-01.txt)"</automated>
   </verify>
-  <done>Both replies gated and committed with the two DECs; citations re-measured; reader, early-exit and fit_command inventories written. No code edited.</done>
+  <done>Both replies gated (already committed at 5c2bc705); the two DECs committed; citations re-measured; reader, early-exit and fit_command inventories written. No code edited.</done>
 </task>
 
 <!-- ============================== RANGE B ============================== -->
@@ -290,9 +325,10 @@ Q-159WORD (asked at Range G; Task 11).
     - $Q9/fit_command_callers.tsv, $Q9/early_exit_sites.tsv
   </read_first>
   <behavior>
-    - T-B1 ladder: with susieR::susie_rss replaced (namespace override in an Rscript -e wrapper) by a function that stops, `--ladder-exhausted-none true` exits 0 with JSON status `ladder_exhausted`, a `ladder_status`, no `identity` substring in ld_matrix / ld_status / convergence_status, RDS status `ladder_exhausted`, no fit RDS content; with the flag absent the same run writes the identity-fallback fit (unchanged behaviour)
+    - T-B1 ladder: with susieR::susie_rss replaced (namespace override in an Rscript -e wrapper) by a function that stops when its R is NOT an identity matrix and otherwise calls the original, `--ladder-exhausted-none true` exits 0 with JSON status `ladder_exhausted`, a `ladder_status`, no `identity` substring in ld_matrix / ld_status / convergence_status, RDS status `ladder_exhausted`, no fit content; with the flag absent the same run reaches and completes the identity fallback (unchanged behaviour: convergence_status contains `identity_fallback`)
     - T-B2 validator: a ladder_exhausted fit passes validate_r4_fits real_ld only if its LD fields pass every existing LD check (fixture with a bad ld_status still fails); every existing identity-fallback shape still fails
     - T-B3 kriging keys: on a fixture with a planted outlier (one z sign-flipped in strong LD), outlier_keys == the keys at `which(logLR > 2 & |z| > 2)` recomputed independently in the test by susieR::kriging_rss on the same z / R, length == n_outliers ≥ 1, n_tested == n_variants; flag absent → no outlier_keys / n_tested fields
+    - T-B3b serialization (Python reads the JSON): 0 outliers → `[]`, 1 → a one-element list, many → a sorted list; kriging forced NULL (kriging_rss overridden to stop) → outlier_keys is JSON null, n_tested null
     - T-B4 argv: commands.fit_command passes both flags `true` for every non-legacy arm (A3_1kg, A2_identity, A3_ukb, A3_ukb_isect, A3_1kg_isect, AFR661_A3, AFR661_A2, AFR504_A3) and neither for repro arms
     - T-B5 strict parse: `--kriging-outlier-keys yes` / `--ladder-exhausted-none 1` stop with a message
   </behavior>
@@ -310,15 +346,17 @@ Q-159WORD (asked at Range G; Task 11).
        test_frozen_script_armed_e2e.py, test_cap_after_panel.py, test_unique_allele_key_guard.py (R tests in one sbatch,
        `-t 1:00:00 --mem=16G`). Failing pre-existing ids: allowed only as declared spec updates per the ledger rule
        (expected: argv pins gaining the two flags); edit each, record in `$Q9/ledger_B.tsv`. Anything else = STOP.
-    5. NCs (`$Q9/nc_2.txt`): (i) mask changed to `logLR > 3` in a perturbed copy of the script run via compile-free R
-       (copy to $Q9, run the copy) → T-B3 fails; (ii) fit_command without `--kriging-outlier-keys` (monkeypatched
-       function) → T-B4 fails; (iii) the ladder branch writing status `too_many_variants` (perturbed copy) → T-B1 fails.
+    5. NCs (`$Q9/nc_2.txt`; R perturbations run as a copied script in $Q9, Python ones in a fresh `python -B`):
+       (i) mask `logLR > 3` → T-B3 fails; (ii) `I()` removed → T-B3b fails on the 1-outlier case; (iii) fit_command
+       without `--kriging-outlier-keys` → T-B4 fails; (iv) ladder branch writing status `too_many_variants` → T-B1 fails;
+       (v) validator skipping LD checks for ladder_exhausted (perturbed source) → T-B2 fails; (vi) parse accepting any
+       non-empty value → T-B5 fails.
     6. Commit `feat(ta-r4-W3f): run_susie_rss.R records ladder exhaustion as an early exit and kriging outlier allele
        keys (opt-in; production arms on) (15.9 R9/kriging)` — explicit paths incl. declared test edits and STATE.md.
        PINS is RED now (R_CODE_REF): expected; Task 3 re-pins.
   </action>
   <verify>
-    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && RSCRIPT=/rs1/researchers/c/ckclinto/conda_envs/r_coloc/bin/Rscript /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -B -m pytest tests/ta_r4/test_susie_ladder_none_and_kriging_keys.py tests/ta_r4/test_no_silent_identity.py -q -p no:cacheprovider && grep -q -- "--kriging-outlier-keys" src/python/ta_r4/commands.py</automated>
+    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && RSCRIPT=/rs1/researchers/c/ckclinto/conda_envs/r_coloc/bin/Rscript /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -B -m pytest tests/ta_r4/test_susie_ladder_none_and_kriging_keys.py tests/ta_r4/test_no_silent_identity.py -q -p no:cacheprovider</automated>
   </verify>
   <done>Producer records ladder exhaustion as `ladder_exhausted` (no identity fit) and kriging outlier keys, opt-in, on for every production arm; validator updated; NCs fail.</done>
 </task>
@@ -332,12 +370,18 @@ Q-159WORD (asked at Range G; Task 11).
     2. `$Q9/repro_15_9.sh` (one sbatch, cascadelake, `-t 2:00:00 --mem=32G`, RS as Rscript): for every fixture input set
        that any test in tests/ta_r4 or tests/m3 runs through run_susie_rss.R (list them in `$Q9/repro_inputs.tsv`;
        include the exact-purity, cap-after-panel, unique-key and armed-e2e fixtures and the Task 2 planted-outlier
-       fixture), run old and new with the same argv, the new one with both flags true. `$Q9/repro_cmp.R` compares:
-       JSON parsed with jsonlite, d3_ld_quality$outlier_keys and $n_tested removed from the new → `identical()` to the old;
-       the raw JSON diff touches only those lines; `identical(readRDS(old_rds), readRDS(new_rds))` for every RDS.
-       Also run every case with the flags absent: JSON and RDS byte-identical (`cmp`) old vs new (D-15 default path).
-       Write `$Q9/repro_15_9.txt` (per case: json_equal_except_added, rds_identical, default_cmp). Any false = STOP.
-       NC: a perturbed new copy that adds 1e-12 to one PIP before saveRDS makes rds_identical false (record).
+       fixture, and a kriging-NULL fixture with kriging_rss overridden to stop), run old and new with the same argv,
+       the new one with both flags true. `$Q9/repro_cmp.R` compares parsed JSON only (jsonlite): the new JSON with
+       d3_ld_quality$outlier_keys and $n_tested removed is `identical()` to the old; `identical(readRDS(old),
+       readRDS(new))` for every RDS. Every case also runs with the flags absent: JSON and RDS byte-identical (`cmp`)
+       old vs new (D-15 default path).
+       Ladder-exhaustion case (the T-B1 override): flags absent → old and new byte-identical identity-fallback outputs;
+       flag on → new is the `ladder_exhausted` early exit while old is the identity fit (the intended difference,
+       recorded as such, not compared for equality).
+       Write `$Q9/repro_15_9.tsv` (one row per case: case, json_equal_except_added, rds_identical, default_cmp,
+       expected_difference; TRUE / FALSE / NA_EXPECTED). Rows == rows of `$Q9/repro_inputs.tsv` (+ the ladder case) and
+       > 0; every non-ladder field TRUE; else STOP.
+       NC: a perturbed new copy that adds 1e-12 to one PIP before saveRDS makes rds_identical FALSE (record).
     3. Assert no real-trait fit ran: manifests/prelock_pilot_fits.tsv unchanged (`git diff --quiet`), and the
        data/r4/results tree's names/sizes/mtimes equal a listing taken before step 2.
     4. Re-pin: tests/m3/test_source_freeze_pins.py `R_CODE_REF` → the Task 2 commit (short sha as written there now),
@@ -347,7 +391,7 @@ Q-159WORD (asked at Range G; Task 11).
        Record `B\t<shas>\t0` in progress_15_9.tsv.
   </action>
   <verify>
-    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -B -m pytest tests/m3/test_source_freeze_pins.py -q -p no:cacheprovider && ! grep -q "False\|FALSE" data/r4/tmp/w3f/q159/repro_15_9.txt && git diff --quiet $(cat data/r4/tmp/w3f/q159/start_15_9.txt) HEAD -- .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/prelock_pilot_fits.tsv</automated>
+    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -B -m pytest tests/m3/test_source_freeze_pins.py -q -p no:cacheprovider && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -c "import csv;Q='data/r4/tmp/w3f/q159/';r=list(csv.DictReader(open(Q+'repro_15_9.tsv'),delimiter='\t'));n=sum(1 for _ in csv.DictReader(open(Q+'repro_inputs.tsv'),delimiter='\t'));assert n>0 and len(r)==n+1,(n,len(r));assert all(v in ('TRUE','NA_EXPECTED') for x in r for k,v in x.items() if k!='case'),r" && git diff --quiet $(cat data/r4/tmp/w3f/q159/start_15_9.txt) HEAD -- .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/prelock_pilot_fits.tsv</automated>
   </verify>
   <done>Fit numbers identical old vs new on every fixture (only the two added fields differ; default path byte-identical); R_CODE_REF re-pinned in its own commit; no real-trait fit run.</done>
 </task>
@@ -362,9 +406,9 @@ Q-159WORD (asked at Range G; Task 11).
     - tests/ta_r4/test_coloc_pair_r4.py and test_coloc_none_states.py fixtures
   </read_first>
   <behavior>
-    - T-C1: an A1_matched run on a fixture with ≥ 1/p1 = 10,000 shared variants (synthetic betas / SEs) records p1_effective == 1/(nsnps+1) (as coloc.abf's `$priors` returns it), p1 == the requested 1e-4, priors_adjusted true; a small fixture records effective == requested and priors_adjusted false
-    - T-C2: coloc_susie rows record effective == requested (coloc.susie does not adjust) — asserted against the returned object, not typed
-    - T-C3: qtl_abf docs carry the same three fields
+    - T-C1: A1_matched on synthetic fixtures at the boundary found by calling `coloc:::adjust_prior(p1, n)` (n = ceil(1/p1) adjusts, n − 1 does not; 10,000 / 9,999 at 1e-4): at n the doc records p1_effective == coloc.abf's `$priors["p1"]` == 1/(n+1), p1 == 1e-4, priors_adjusted true; at n − 1 effective == requested, priors_adjusted false
+    - T-C2: coloc_susie rows record effective == coloc.susie's returned `$priors` (== requested); rows where trim_by_posterior drops every pair, and rows where a side has no CS (coloc.susie returns `nsnps = NA`, no `$priors`), record NA effective priors and NA priors_adjusted
+    - T-C3: qtl_abf docs carry the same fields with coloc.abf's `$priors`
     - T-C4: coloc.susie replaced by a stopping function (Rscript -e wrapper, as _TRACE) → exit 0, method none, none_reason coloc_susie_error, error_message non-empty, pp NA
     - T-C5: a ladder_exhausted fit RDS on either side → method none, none_reason `fit_early_exit:ladder_exhausted|<other>`
   </behavior>
@@ -375,10 +419,12 @@ Q-159WORD (asked at Range G; Task 11).
        EARLY_EXIT gains `ladder_exhausted`; the main and qtl_abf docs gain the effective fields (I(17) digits as now).
        Nothing else changes; the requested priors still come only from --priors.
     3. Run the new file + test_coloc_pair_r4.py, test_coloc_none_states.py, test_fallback_labelled.py,
-       test_none_rows_denominators.py, test_qtl_json_precision.py, test_a1_allvars_secondary.py (R tests in one sbatch,
+       test_none_rows_denominators.py, test_qtl_json_precision.py, test_a1_allvars_secondary.py, test_simulation_harness.py (R tests in one sbatch,
        `-t 1:00:00 --mem=16G`). Declared spec updates only per the ledger rule (expected: JSON key-set pins) → `$Q9/ledger_C.tsv`.
-    4. NCs (`$Q9/nc_4.txt`): perturbed copy recording the requested p1 as p1_effective → T-C1 fails; perturbed copy
-       without the tryCatch → T-C4 fails (non-zero exit).
+    4. NCs (`$Q9/nc_4.txt`, each a perturbed copy of the script run from $Q9): requested p1 recorded as p1_effective →
+       T-C1 fails; effective priors recorded on the no-CS path (requested copied in) → T-C2 fails; qtl_abf doc without
+       the effective fields → T-C3 fails; no tryCatch → T-C4 fails (non-zero exit); `ladder_exhausted` absent from
+       EARLY_EXIT → T-C5 fails (FIT_EARLY_EXIT stop).
     5. Commit `feat(ta-r4-W3f): coloc outputs record effective priors; coloc.susie errors and ladder-exhausted fits
        recorded as method none (15.9 R1/R9)` — explicit paths + STATE.md.
   </action>
@@ -389,24 +435,60 @@ Q-159WORD (asked at Range G; Task 11).
 </task>
 
 <task type="auto" tdd="true">
-  <name>Task 5 (Range C): job_guard refuses a wrong OpenBLAS corename (R5); cs_cross_purity.R header names REFUSED_MULTI_KEY</name>
-  <files>src/python/ta_r4/job_guard.py, tests/ta_r4/test_job_guard_blas.py, src/snakemake/scripts/ta_r4/cs_cross_purity.R</files>
+  <name>Task 4b (Range C): run_qtl_coloc.R records priors and coloc.susie errors for QTL_A3 / QTL_A2 (opt-in; Track B unchanged)</name>
+  <files>src/snakemake/scripts/run_qtl_coloc.R, src/python/ta_r4/run_qtl_group_r4.py, tests/ta_r4/test_qtl_priors_and_error_none.py, src/python/aggregate_qtl_coloc.py (only if step 1 shows it must change)</files>
+  <read_first>
+    - run_qtl_coloc.R :160-200 (options, write_result), :740-800 (no-CS early output, coloc.susie at :767, output list)
+    - run_qtl_group_r4.py :25-40 (QTL_ARMS), :95-115 (qtl_command flags); tests/ta_r4/fixtures/qtl_group_fixture.py
+    - run_aggregation._qtl_coverage / _qtl and aggregate_qtl_coloc.py (how a non-`success` status is read)
+  </read_first>
   <behavior>
-    - T-C6: check(..., blas_pinned=True) with a probe returning corename `Haswell` raises JobGuardError naming the expected corename read from manifests/env_lock_r_coloc_job.tsv; `SkylakeX` passes (existing tests unchanged)
-    - T-C7: the expected corename is read from the manifest (a tmp repo whose manifest says `Cooperlake` refuses `SkylakeX`); a manifest with 0 or 2 corename rows raises
+    - T-C6: with `--record-priors-and-errors true` a QTL fixture output records p1/p2/p12 requested (== `formals(coloc::coloc.bf_bf)` defaults, read in the test) and effective (== `res$priors`), priors_adjusted false; with no GWAS / QTL CS the existing early output carries NA effective priors
+    - T-C7: coloc::coloc.susie overridden to stop → exit 0, method `none`, none_reason `coloc_susie_error`, error_message non-empty; without the flag the same run exits non-zero (unchanged)
+    - T-C8: qtl_command passes the flag for QTL_A3 and QTL_A2 only (QTL_legacy argv unchanged; test_qtl_group_runner legacy argv pin stays green)
+    - T-C9: the QTL summary / tier aggregation and run_aggregation's QTL coverage accept a `coloc_susie_error` output as a recorded none row (counted, not missing)
   </behavior>
   <action>
-    1. Append T-C6/T-C7 to test_job_guard_blas.py (quick, injected probes) → RED `$Q9/red_5.txt`.
+    1. Probe (no edit): feed a `coloc_susie_error`-shaped output to aggregate_qtl_coloc.py and to run_aggregation's QTL
+       coverage on a fixture; record what each does in `$Q9/qtl_none_probe.txt`. Write tests → RED `$Q9/red_4b.txt`.
+    2. run_qtl_coloc.R per <context>; strict parse; default path untouched. run_qtl_group_r4.QTL_ARMS gains
+       `record_priors_and_errors` ("true" for QTL_A3 / QTL_A2, None for QTL_legacy); qtl_command appends it after
+       `--exact-purity`. If the probe showed a consumer rejecting or dropping the none output, fix that consumer so it
+       counts it (aggregate_qtl_coloc.py change behind the existing r4 `--with-method-columns` path only).
+    3. NCs (`$Q9/nc_4b.txt`): flag parsed but tryCatch absent → T-C7 fails; QTL_A2 missing the flag → T-C8 fails;
+       effective priors typed as constants (perturbed copy with p1 changed in formals via a wrapper) → T-C6 fails.
+    4. Isolation: full `tests/m3` + tests/ta_r4 QTL files (test_qtl_*.py, test_purity_determinism.py) in one sbatch
+       (`-t 3:00:00 --mem=64G`, junit `$Q9/m3_C.xml`): every pre-existing id identical to full_15_8g.xml (checked per
+       id by script), failures + errors == 0; declared updates only per the ledger rule.
+    5. Commit `feat(ta-r4-W3f): r4 QTL coloc records priors and coloc.susie errors as method none (opt-in; Track B
+       unchanged) (15.9 R1/R9)` + STATE.md. Record `C\t<shas>\t0`.
+  </action>
+  <verify>
+    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -B -m pytest tests/ta_r4/test_qtl_priors_and_error_none.py tests/ta_r4/test_qtl_group_runner.py -q -p no:cacheprovider && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -c "import xml.etree.ElementTree as E;r=E.parse('data/r4/tmp/w3f/q159/m3_C.xml').getroot();s=r if r.tag=='testsuite' else r.find('testsuite');assert int(s.get('tests'))>0 and int(s.get('failures'))+int(s.get('errors'))==0"</automated>
+  </verify>
+  <done>QTL_A3 / QTL_A2 coloc outputs record requested and effective priors and turn coloc.susie errors into recorded none rows; Track B and QTL_legacy unchanged (full tests/m3 identical per id).</done>
+</task>
+
+<task type="auto" tdd="true">
+  <name>Task 5 (Range C2): job_guard refuses a wrong OpenBLAS corename (R5); cs_cross_purity.R header names REFUSED_MULTI_KEY</name>
+  <files>src/python/ta_r4/job_guard.py, tests/ta_r4/test_job_guard_blas.py, src/snakemake/scripts/ta_r4/cs_cross_purity.R</files>
+  <behavior>
+    - T-G1: check(..., blas_pinned=True) with a probe returning corename `Haswell` raises JobGuardError naming the expected corename read from manifests/env_lock_r_coloc_job.tsv; `SkylakeX` passes (existing tests unchanged)
+    - T-G2: the expected corename is read from the manifest (a tmp repo whose manifest says `Cooperlake` refuses `SkylakeX`); a manifest with 0 or 2 corename rows raises
+  </behavior>
+  <action>
+    1. Append T-G1/T-G2 to test_job_guard_blas.py (quick, injected probes) → RED `$Q9/red_5.txt`.
     2. job_guard.py: `expected_corename(repo)` reads the single `corename` row of
        `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/env_lock_r_coloc_job.tsv`;
        blas_violations gains a corename check (the record keeps `corename`). GREEN. NC: compare against a wrong
-       constant in a fresh process (compile() of the perturbed source) → T-C6 fails.
+       constant in a fresh process (compile() of the perturbed source) → T-G1 fails; the manifest
+       reader returning a typed `SkylakeX` → T-G2 fails.
     3. cs_cross_purity.R:13: the error list reads `DUPLICATE_ROW, REFUSED_MULTI_KEY, BAD_OCCURRENCE, UNRESOLVED and AMBIGUOUS`
        (comment only; `git diff -U0` shows one line). test_cs_cross_purity*.py green.
     4. Run test_job_guard_blas.py (heavy ids in one sbatch on cascadelake: test_real_job_env_passes_and_named_env_is_refused
        must still pass on the real job env), test_job_guard.py, test_in_job_gate.py.
     5. Commit `feat(ta-r4-W3f): job guard refuses an OpenBLAS corename other than the env lock's; cross-purity header
-       (15.9 R5/header)` — explicit paths + STATE.md. Record `C\t<shas>\t0`.
+       (15.9 R5/header)` — explicit paths + STATE.md. Record `C2\t<shas>\t0`.
   </action>
   <verify>
     <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -B -m pytest tests/ta_r4/test_job_guard_blas.py tests/ta_r4/test_job_guard.py -q -p no:cacheprovider -m "not r4_heavy" && sed -n 13p src/snakemake/scripts/ta_r4/cs_cross_purity.R | grep -q REFUSED_MULTI_KEY</automated>
@@ -429,6 +511,7 @@ Q-159WORD (asked at Range G; Task 11).
     2. Add `float_precision="round_trip"` to each yes-reader (assign_tiers.py:323/:333/:350; run_aggregation.py:94 and
        :243; any other yes-reader found). For an R reader marked yes whose measured parse is not exact, use an exact
        parse (e.g. `colClasses="character"` then `as.numeric`, measured exact) — or, if none is exact, STOP and report.
+       Each such R file is added to this plan's files_modified record in the SUMMARY and named in the commit message.
     3. NC: each test against the reader with the option removed (fresh `python -B` process, perturbed source via
        compile()) fails (`$Q9/nc_6.txt`).
     4. Run test_qtl_sweep_gwas_pph4.py, test_qtl_legacy_rule_and_e7_rounding.py, test_run_aggregation.py,
@@ -447,8 +530,8 @@ Q-159WORD (asked at Range G; Task 11).
   <behavior>
     - T-D3: config/ta_r4/expected_fits.tsv == expected_fits.build(repo) byte for byte; rows == len(fit_keys) + n HLA EUR traits (read; 815 + 5 = 820 at planning); per-arm counts equal the W5a / W5c statements (145 × 5 EUR + 5 HLA, 30 × 3 AFR)
     - T-D4: FINAL aggregation on a fixture repo with one inventory fit JSON deleted exits 3 naming it, writes nothing; one extra JSON → exit 3; a non-early-exit fit without RDS → exit 3; DRAFT lists them and continues
-    - T-D5: e4_finemap_structure / e4_no_cs_rate / e5_diagnostics / hla_exploratory are built over the inventory (a fixture whose fits equal the inventory reproduces the pre-change tables byte for byte)
-    - T-D6: estimands.EARLY_EXIT includes `ladder_exhausted` and NONE_REASONS includes `coloc_susie_error`, each equal to the producer's set (parsed from run_susie_rss.R / run_coloc_pair_r4.R source, not typed)
+    - T-D5: e4_finemap_structure / e4_no_cs_rate / e5_diagnostics / hla_exploratory are built over the inventory (a fixture whose fits equal the inventory reproduces the pre-change table bodies byte for byte, `#` header lines stripped)
+    - T-D6: the statuses the producers actually emit — the `status` of the T-B1 ladder fixture JSON and the `none_reason` of the T-C4 coloc-error fixture output (each re-produced in this test via the same R wrappers, or read from the committed fixture outputs those tests write) — are members of estimands.EARLY_EXIT / NONE_REASONS, and row_drops counts them under n_none_fit_early_exit / n_none_coloc_susie_error
   </behavior>
   <action>
     1. Tests first → `$Q9/red_7.txt`.
@@ -459,9 +542,10 @@ Q-159WORD (asked at Range G; Task 11).
        the inventory order. Sync EARLY_EXIT / NONE_REASONS with every site in `$Q9/early_exit_sites.tsv` marked "add".
     4. Fixture repos used by test_run_aggregation.py / test_confirmatory_completeness.py get an inventory matching
        their fits (declared spec update to the fixture builder only, reason R6) → `$Q9/ledger_D.tsv`.
-    5. NCs: inventory file with one row dropped → T-D3 fails; the FINAL gap check disabled (perturbed source,
-       compile()) → T-D4 fails (`$Q9/nc_7.txt`).
-    6. Run QUICK for tests/ta_r4 under Slurm (`-t 1:30:00 --mem=32G`) → `$Q9/quick_D.txt`; failures only declared.
+    5. NCs (`$Q9/nc_7.txt`; perturbed sources via compile() in a fresh `python -B`): inventory with one row dropped →
+       T-D3 fails; FINAL gap check disabled → T-D4 fails; fit tables built over observed fits → T-D5 fails on a fixture
+       missing one fit; `coloc_susie_error` removed from NONE_REASONS → T-D6 fails.
+    6. Run QUICK for tests/ta_r4 under Slurm (`-t 1:30:00 --mem=32G`, junit `$Q9/quick_D.xml`); failures only declared.
     7. Commit `feat(ta-r4-W3f): frozen expected-fit inventory; final aggregation refuses a missing fit (15.9 R6)` +
        STATE.md. Record `D\t<shas>\t0`.
   </action>
@@ -479,15 +563,17 @@ Q-159WORD (asked at Range G; Task 11).
   <behavior>
     - T-E1: kriging_all_fits has exactly one row per inventory fit (arms incl. A2_identity, AFR661_A2 and HLA A3_ukb); columns arm, trait, ancestry, region_safe, exploratory, status, n_tested, n_outliers, outlier_keys (sorted, `;`-joined, empty for 0), note
     - T-E2: per row n_outliers == number of outlier_keys and n_outliers ≤ n_tested; a fit JSON whose outlier_keys length ≠ n_outliers → FINAL exit 3
-    - T-E3: early-exit / ladder_exhausted fits get note = status and NA counts; a fit without the outlier_keys field (produced without the flag) → FINAL exit 3, DRAFT note `no_outlier_keys`
-    - T-E4: e5_diagnostics bytes unchanged on the fixture (real_ld arms only, as approved)
+    - T-E3: early-exit / ladder_exhausted fits get note = status and NA counts; a fit with outlier_keys null (kriging failed) gets note `kriging_failed` and NA counts (no error); a fit without the outlier_keys field at all (produced without the flag) → FINAL exit 3, DRAFT note `no_outlier_keys`
+    - T-E4: e5_diagnostics body unchanged on the fixture (`#` lines stripped; real_ld arms only, as approved)
   </behavior>
   <action>
     1. Tests first → `$Q9/red_8.txt`. 2. estimands.fit_frame carries n_tested / outlier_keys; `kriging_all_fits(fits,
-    inventory)`; run_aggregation appends `kriging_all_fits` to TABLES (last) and builds it. 3. Declared update: TABLES
-    lists in test_run_aggregation.py / test_confirmatory_completeness.py gain the name (reason: kriging) →
-    `$Q9/ledger_E.tsv`. 4. NC: table built over observed fits instead of the inventory (perturbed source) → T-E1
-    fails (fixture missing one fit). 5. Commit `feat(ta-r4-W3f): kriging_rss outliers by allele key for every
+    inventory)`; run_aggregation appends `kriging_all_fits` last to TABLES and last in build_tables (after qtl_rows),
+    with the orientation header line. 3. Declared updates (reason: kriging): the TABLES tuple at
+    test_run_aggregation.py:23 and its uses (:159-199), test_confirmatory_completeness.py:108-145, and their fixture
+    fit JSONs gaining outlier_keys / n_tested → `$Q9/ledger_E.tsv`. 4. NCs (`$Q9/nc_8.txt`): table over observed fits →
+    T-E1 fails; the length check removed → T-E2 fails; kriging_failed treated as missing field → T-E3 fails.
+    5. Commit `feat(ta-r4-W3f): kriging_rss outliers by allele key for every
     production fit (15.9 kriging)` + STATE.md.
   </action>
   <verify>
@@ -500,22 +586,26 @@ Q-159WORD (asked at Range G; Task 11).
   <name>Task 9 (Range E): FINAL aggregation's cross-purity Rscript runs under the job guard (R5); targeted suites</name>
   <files>src/python/ta_r4/run_aggregation.py, tests/ta_r4/test_kriging_all_fits_and_aggregation_guard.py</files>
   <behavior>
-    - T-E5: FINAL run_aggregation calls the guard command (commands.gate_command("production", arm=<fit_arm>, config=merged_config_from_files, label=f"aggregation.cross_purity.{fit_arm}", blas_pinned=True)) once per CROSS_PURITY fit arm before the first Rscript of that arm, with CONDA_PREFIX = the job env, and runs `<job env>/bin/Rscript` (realpath equal to the guarded prefix's)
-    - T-E6: a guard exit ≠ 0 → run_aggregation exit 3, nothing written; DRAFT (fixtures) runs no guard and records `guard=not_run (DRAFT)` in the coverage header line
+    - T-E5: FINAL run_aggregation calls, through its injectable `guard_runner`, the guard command (commands.gate_command("production", arm=<fit_arm>, config=merged_config_from_files, label=f"aggregation.cross_purity.{fit_arm}", blas_pinned=True)) once per CROSS_PURITY fit arm before the first Rscript of that arm, with CONDA_PREFIX = the job env, and runs `<job env>/bin/Rscript` (realpath equal to the guarded prefix's)
+    - T-E6: a guard exit ≠ 0 → run_aggregation exit 3, nothing written; DRAFT (fixtures) runs no guard and writes `# guard=not_run (DRAFT)` as its own header line
   </behavior>
   <action>
     1. Tests first (injected runner / guard callables; no real Rscript) → `$Q9/red_9.txt`.
-    2. run_aggregation: FINAL resolves the job env via conda_job_env.job_env_dir(envs/r_coloc.yml, r4_conda_prefix()),
-       runs the guard subprocess per fit arm, then cross-purity with that env's Rscript; RSCRIPT="Rscript" remains only
-       for DRAFT. NC: guard call skipped (perturbed source) → T-E5 fails.
-    3. Targeted suites under Slurm (cascadelake, `-t 3:00:00 --mem=64G`, `$Q9/targeted_E.sh`): QUICK, PINS, and HEAVY
-       restricted to the files touched in Ranges B-E (`-m r4_heavy` on those files) → `$Q9/targeted_E.txt` + junit.
-       Every failure must be a ledger-declared id already edited; else STOP.
+    2. run_aggregation(…, guard_runner=_run_guard): FINAL resolves the job env via
+       conda_job_env.job_env_dir(envs/r_coloc.yml, r4_conda_prefix()), runs the guard per fit arm, then cross-purity
+       with that env's Rscript; RSCRIPT="Rscript" remains only for DRAFT. FINAL fixtures in test_run_aggregation.py /
+       test_confirmatory_completeness.py pass a recording fake guard_runner (declared, ledger_E). NCs (`$Q9/nc_9.txt`):
+       guard call skipped → T-E5 fails; guard failure ignored → T-E6 fails.
+    3. Suites under Slurm (cascadelake, `-t 4:00:00 --mem=128G`, `$Q9/targeted_E.sh`): QUICK, PINS, the FULL HEAVY suite
+       (`pytest tests/ta_r4 -m r4_heavy`) and full tests/m3, junit `$Q9/targeted_E_<suite>.xml`. Every failure must be
+       a ledger-declared id already edited; else STOP.
     4. Commit `feat(ta-r4-W3f): final aggregation runs cross-purity under the job guard (15.9 R5)` + STATE.md.
        Record `E\t<shas>\t0`. Concatenate ledger_B..E into `$Q9/ledger_15_9.tsv` (sorted, no duplicate id).
   </action>
   <verify>
-    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -B -m pytest tests/ta_r4/test_kriging_all_fits_and_aggregation_guard.py tests/m3/test_source_freeze_pins.py -q -p no:cacheprovider && grep -q "passed" data/r4/tmp/w3f/q159/targeted_E.txt && ! grep -q " failed" data/r4/tmp/w3f/q159/targeted_E.txt</automated>
+    <automated>cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -B -m pytest tests/ta_r4/test_kriging_all_fits_and_aggregation_guard.py tests/m3/test_source_freeze_pins.py -q -p no:cacheprovider && /rs1/researchers/c/ckclinto/conda_envs/smoke_dev/bin/python3.11 -c "import glob,xml.etree.ElementTree as E;fs=glob.glob('data/r4/tmp/w3f/q159/targeted_E_*.xml');assert len(fs)>=4,fs;import sys
+for f in fs:
+  r=E.parse(f).getroot();s=r if r.tag=='testsuite' else r.find('testsuite');assert int(s.get('tests'))>0 and int(s.get('failures'))+int(s.get('errors'))==0,f"</automated>
   </verify>
   <done>The approved (k) sentence is true of final aggregation; targeted suites green with only declared updates.</done>
 </task>
@@ -530,25 +620,34 @@ Q-159WORD (asked at Range G; Task 11).
        follows) or `<id>.old` (the exact unwrapped DRAFT string it replaces), and `word_15_9.sha256`. Numbers are read,
        never typed: priors from config/ta_r4/coloc_priors.yaml; 1,598,153 / 2,755 / 1,595,398 from
        manifests/sumstats_r4_orientation.tsv and eaf_qc_applied.tsv (assert total − absent == the printed denominator);
-       COMPLEMENT_TOL imported from ta_r4.orientation_eaf; 109 / 12 / 20 / min size from manifests/purity_flip_measurement.tsv.
+       COMPLEMENT_TOL imported from ta_r4.orientation_eaf; 109 / 12 / min size from manifests/purity_flip_measurement.tsv;
+       20 = the number of distinct fits (kind json) in manifests/prelock_pilot_fits.tsv with set `A3_1kg_newcat`
+       (counted, asserted == the fits purity_flip_measurement.tsv draws from).
        - R1 (new, in (f) after `p1 = p2 = 1×10⁻⁴ for every arm.`): coloc.abf (A1 rows, fallback_abf rows and the QTL
          fallback) replaces p1, p2 or p12 by 1/(n + 1) when n × p ≥ 1 for its variant count n (coloc 5.2.3), i.e. p1 and
-         p2 from n ≥ <1/p1 − 1 computed> variants; coloc.susie does not; so A1 and the SuSiE arms can use different
-         effective priors; every output records the requested and the effective priors.
+         p2 from n = <N> variants, N found by calling `coloc:::adjust_prior(p1, n)` in $RS at the boundary (adjusts at
+         N, not at N − 1; 10,000 at 1e-4 measured at planning); coloc.susie does not; so A1 and the SuSiE arms, and
+         the QTL fallback and the QTL coloc.susie, can use different effective priors; every output records the
+         requested and the effective priors.
        - R9 (new, in (k) after `such fits enter colocalization as method \`none\` rows (d).`): a production fit whose
-         retry ladder ends without a fit is recorded as an early exit (`ladder_exhausted`, never an identity-LD fit) and
-         enters colocalization as a method `none` row; a coloc.susie error is recorded as a method `none` row with its
-         reason; both count in exact coverage and are listed in E4 with that note.
+         retry ladder ends without a fit is recorded as an early exit (`ladder_exhausted`, never an identity-LD fit),
+         listed in E4 with that note, and enters colocalization as a method `none` row; a coloc.susie error (trait pair
+         or QTL) is recorded as a method `none` row with its reason; both count in exact coverage, and the method `none`
+         rows are counted by reason in the row-drop table (n_none_fit_early_exit, n_none_coloc_susie_error) — the text
+         names the tables exactly as run_aggregation writes them (check at HEAD).
+       - Kriging orientation (only if the approved passage 4 would otherwise be ambiguous): one clause stating that the
+         allele keys are in the summary statistics' REF:ALT orientation; otherwise none.
        - R8 (replace in passage 1): `30 of 1,595,398 rows` → the same count over "rows present in the variant catalog"
          (wording names the denominator; per-input denominators labelled the same way).
        - Q7 (replace in passage 1): `and those agree` → `and those agree within an allele-frequency difference of 0.1`.
        - Q16 (replace in (h)): `the 109 credible-set components of the 20 production-panel fits` → `the 109
          credible-set components with more than 100 members, in 12 of the 20 production-panel fits`.
        Forbidden words of test_amendment_text.py asserted absent; each passage is plain, no rationale.
-    2. Dry run: copy the DRAFT to `$Q9/nc_bak/DRAFT.pre_15_9.md`; insert all passages in place (anchors / old strings
-       asserted unique); run test_amendment_text.py, test_eaf_qc_disclosure.py, test_prelock_pilot_fits.py,
+    2. Dry run under a shell `trap` that restores `$Q9/nc_bak/DRAFT.pre_15_9.md` on EXIT/ERR: sha256 of the DRAFT before
+       (`$Q9/word_15_9/draft_sha_before.txt`); copy; insert all passages in place (anchors / old strings asserted
+       unique); run test_amendment_text.py, test_eaf_qc_disclosure.py, test_prelock_pilot_fits.py,
        test_sumstats_orient_draft.py, test_estimands.py → failing ids into `$Q9/word_15_9/expected_spec_updates.txt`
-       (each with the string it pins); restore; DRAFT sha256 equal to before (`git diff --quiet` on the DRAFT).
+       (each with the string it pins); restore; sha256 after == before and `git diff --quiet` on the DRAFT.
     3. Write `$Q9/word_15_9/question.txt` (one line per <question>) and `$Q9/word_15_9/show.md` (each passage with its
        target clause, old text where replaced, sha256; the expected spec updates; the options in order). Record
        `F\t-\t0`; commit nothing except STATE.md's progress line (`docs(ta-r4-W3f): 15.9 wording drafted; Q-159WORD pending`).
@@ -589,7 +688,7 @@ Q-159WORD (asked at Range G; Task 11).
   <name>Task 12 (Range H): gate Q-159WORD; DEC; insert byte for byte; test W; declared spec updates; DRAFT (m)/Pre-Paste</name>
   <files>.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159WORD-reply-<date>.txt, .planning/DECISIONS.md, .planning/amendments/osf-amendment-r4-DRAFT.md, tests/ta_r4/test_prelock_disclosure_15_9.py, tests/ta_r4/test_eaf_qc_disclosure.py, tests/ta_r4/test_prelock_pilot_fits.py, .planning/STATE.md</files>
   <behavior>
-    - Test W (`test_draft_15_9_disclosures_match_code_and_manifests`, quick): each of the five passages appears exactly once (wraps joined) at its anchor / in place of its old string; the old strings of R8 / Q7 / Q16 are absent; every number re-derived as Task 10 reads it; the tolerance equals orientation_eaf.COMPLEMENT_TOL; RED before insertion, GREEN after
+    - Test W (`test_draft_15_9_disclosures_match_code_and_manifests`, quick): each of the five passages appears exactly once (wraps joined) at its anchor / in place of its old string; the old strings of R8 / Q7 / Q16 are absent; every number re-derived as Task 10 reads it; the R1 threshold N is derived by calling `coloc:::adjust_prior(p1, N)` and `(p1, N − 1)` in $RS (adjusts at N, not at N − 1), never by re-deriving the formula; the tolerance equals orientation_eaf.COMPLEMENT_TOL; RED before insertion, GREEN after
   </behavior>
   <action>
     1. Gate: resume-message sha256 == `sha256sum` of the reply, else STOP; 2 lines; line 1 == `Question Q-159WORD (<date>): ` +
@@ -600,7 +699,7 @@ Q-159WORD (asked at Range G; Task 11).
        apply exactly those updates (only the pinned strings change) → `$Q9/ledger_H.tsv`. Test W, test_amendment_text.py,
        test_eaf_qc_disclosure.py, test_prelock_pilot_fits.py, test_sumstats_orient_draft.py green.
     3. NCs on the DRAFT in place (sha256 restore): Q7 tolerance `0.1` → `0.2` → test W fails; Q16 old string restored →
-       test W fails (`$Q9/nc_12.txt`).
+       test W fails; R1 threshold printed as N − 1 → test W fails (`$Q9/nc_12.txt`).
     4. DRAFT (m) gains the 15.9 code commits with short labels (ladder-none + kriging keys (D-28 lift); effective priors
        and coloc error rows; corename guard; round-trip readers; fit inventory; kriging all-fit table; aggregation under
        the guard); the Pre-Paste gains RESOLVED rows for the 10 items (commit + plan). One script, old strings unique;
@@ -672,7 +771,8 @@ Q-159WORD (asked at Range G; Task 11).
        each of the 10 keys → `RESOLVED <date> (15.9, commit <sha>, Carter <label or "no decision needed">)`, old text
        under `<key>_PRE_15_9`; review OPEN items added as `W3f159_*`; `suite_baselines_ta_r4_latest` = the FULL counts
        (old under `_PRE_15_9`); `ta_r4_w3f_15_9_progress` {status, commits per range, full, review, open_for_carter};
-       `w4a_checkpoint.read_first` gains the 15.9 review file; `resume_on_reconnect` rewritten (NEXT = W4a-T3 lock
+       `w4a_checkpoint.read_first` gains the 15.9 review file; `next_step_2026_12_01_decisions` is corrected (the reply
+       files were committed at 5c2bc705, not untracked; old text under `next_step_2026_12_01_decisions_PRE_15_9`); `resume_on_reconnect` rewritten (NEXT = W4a-T3 lock
        presentation, or the W3f159_* OPEN items first; NOT PUSHED; locked false; n_regions_min 7). Assert key count ==
        before + added and every pre-existing string value still present.
     2. W4a PLAN frontmatter `depends_on: ["ta-r4-W3f-15-9-prelock-fixups"]`; the one-line `git diff` goes in the LOG.
