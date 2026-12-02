@@ -23,7 +23,7 @@ MAN_REL = ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifes
 TABLES = ("branch_outcomes", "e1_paired_delta", "e2_agreement_sweep", "e3_reclassification", "e4_finemap_structure",
           "e4_no_cs_rate", "e4_cross_purity", "e5_diagnostics", "e6_panel_contrast", "e7_frozen_vs_fixed",
           "e8_simulation_rates", "afr_secondary", "a1_allvars_secondary", "negative_controls", "qtl_layer",
-          "min_abs_corr_sweep", "hla_exploratory", "table1_data", "row_drops", "qtl_rows")
+          "min_abs_corr_sweep", "hla_exploratory", "table1_data", "row_drops", "qtl_rows", "kriging_all_fits")
 QTL_ARMS = ("QTL_A3", "QTL_A2", "QTL_legacy")
 QTL_SUMMARY_HEAD = ("qtl_coloc_id\tqtl_source\ttissue\tgene_id\tregion\tancestry\tn_snps_overlap\tqtl_n\tqtl_sdy"
                     "\tn_cs_gwas\tn_cs_qtl\tstatus\tPP.H0.abf\tPP.H1.abf\tPP.H2.abf\tPP.H3.abf\tPP.H4.abf\thit1\thit2"
@@ -40,7 +40,8 @@ def _w(p, obj):
 
 def _fit(n_cs):
     return {"status": "ok", "credible_sets": {f"CS{i + 1}": [{"CHR": "1", "POS": i}] for i in range(n_cs)},
-            "d3b_ld_z_consistency_s": 0.2, "d3_ld_quality": {"n_outliers": 1, "max_logLR": 2.0},
+            "d3b_ld_z_consistency_s": 0.2, "d3_ld_quality": {"n_outliers": 1, "max_logLR": 2.0,
+                                                                "outlier_keys": ["1:5:A:G"], "n_tested": 40},
             "ld_allele_exact": 90, "ld_allele_flipped": 10, "L_saturated": False,
             "min_abs_corr_sweep": [{"min_abs_corr": 0.5, "n_CS": n_cs, "cs_sizes": [1] * n_cs}]}
 

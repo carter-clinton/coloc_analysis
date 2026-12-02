@@ -118,10 +118,14 @@ def fit_frame(records) -> pd.DataFrame:
                     "ld_allele_exact": _num(d.get("ld_allele_exact")),
                     "ld_allele_flipped": _num(d.get("ld_allele_flipped")),
                     "L_saturated": d.get("L_saturated"),
-                    "min_abs_corr_sweep": d.get("min_abs_corr_sweep") or []})
+                    "min_abs_corr_sweep": d.get("min_abs_corr_sweep") or [],
+                    "n_tested": _num(d3.get("n_tested")),
+                    "has_outlier_keys": "outlier_keys" in d3,
+                    "outlier_keys": d3.get("outlier_keys")})
     return pd.DataFrame(out, columns=["arm", "trait", "ancestry", "region_safe", "status", "n_cs", "cs_sizes",
                                       "lambda_hat", "kriging_n_outliers", "kriging_max_logLR", "ld_allele_exact",
-                                      "ld_allele_flipped", "L_saturated", "min_abs_corr_sweep"])
+                                      "ld_allele_flipped", "L_saturated", "min_abs_corr_sweep", "n_tested",
+                                      "has_outlier_keys", "outlier_keys"])
 
 
 def load_fits(repo, inventory=None):
@@ -427,6 +431,42 @@ def e5_diagnostics(fits) -> pd.DataFrame:
     """estimate_s_rss lambda-hat (continuous; no cut-off) and kriging_rss outlier counts per fit."""
     return fits[["arm", "trait", "ancestry", "region_safe", "status", "lambda_hat", "kriging_n_outliers",
                  "kriging_max_logLR"]].copy()
+
+
+KRIGING_COLS = ("arm", "trait", "ancestry", "region_safe", "exploratory", "status", "n_tested", "n_outliers",
+                "outlier_keys", "note")
+KRIGING_REFUSED = ("no_outlier_keys", "outlier_keys_count_mismatch")  # FINAL refuses these notes
+
+
+def kriging_all_fits(fits, inventory=None) -> pd.DataFrame:
+    """kriging_rss outliers of every fit: one row per row of `fits` (load_fits over the inventory, in its order).
+    outlier_keys sorted and ';'-joined ('' for none). note: the status of an early exit or a missing fit,
+    kriging_failed (outlier_keys null), no_outlier_keys (field absent: fit made without --kriging-outlier-keys) or
+    outlier_keys_count_mismatch (len(outlier_keys) != n_outliers or n_outliers > n_tested); NA counts on any note."""
+    keys = list(zip(fits.arm, fits.trait, fits.ancestry, fits.region_safe))
+    if inventory is None:
+        expl = [pd.NA] * len(keys)
+    else:
+        if keys != [tuple(r[:4]) for r in inventory]:
+            raise ValueError("kriging_all_fits: fits are not the inventory's fits in its order")
+        expl = [r[4] for r in inventory]
+    out = []
+    for f, e in zip(fits.itertuples(), expl):
+        r = {"arm": f.arm, "trait": f.trait, "ancestry": f.ancestry, "region_safe": f.region_safe, "exploratory": e,
+             "status": f.status, "n_tested": pd.NA, "n_outliers": pd.NA, "outlier_keys": pd.NA, "note": ""}
+        k, n, nt = f.outlier_keys, f.kriging_n_outliers, f.n_tested
+        if f.status in EARLY_EXIT or f.status == "missing":
+            r["note"] = f.status
+        elif not f.has_outlier_keys:
+            r["note"] = "no_outlier_keys"
+        elif k is None:
+            r["note"] = "kriging_failed"
+        elif not isinstance(k, list) or math.isnan(n) or math.isnan(nt) or len(k) != n or n > nt:
+            r["note"] = "outlier_keys_count_mismatch"
+        else:
+            r.update(n_tested=int(nt), n_outliers=int(n), outlier_keys=";".join(sorted(k)))
+        out.append(r)
+    return pd.DataFrame(out, columns=list(KRIGING_COLS)).astype({"n_tested": "Int64", "n_outliers": "Int64"})
 
 
 def min_abs_corr_sweep(fits) -> pd.DataFrame:

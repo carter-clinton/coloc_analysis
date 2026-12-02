@@ -7,7 +7,8 @@ is FINAL; exits 3 and writes nothing if FINAL and coloc_coverage finds a missing
 QTL arm's summary or tier table is missing or its rows (or the QTL_A3 JSON docs) do not reconcile with qtl_manifest.tsv
 by id, or if FINAL and a cross-purity fit's JSON records a catalog or panel other than the one it is resolved with,
 or if FINAL and a fit of config/ta_r4/expected_fits.tsv has no JSON, a fit JSON is outside it or a fit that is not an
-early exit has no RDS (DRAFT lists them and builds the fit tables over the inventory);
+early exit has no RDS (DRAFT lists them and builds the fit tables over the inventory), or if FINAL and a fit's kriging
+outlier_keys are absent or do not match its counts (estimands.KRIGING_REFUSED);
 exits 3 (FINAL and DRAFT) unless every simulation.yaml cell is present and matches its design by identity;
 --draft (fixtures only) writes every table labelled DRAFT. Every table carries a coverage header line.
 """
@@ -33,7 +34,9 @@ from ta_r4.id_reconcile import reconcile, stable_index
 TABLES = ("branch_outcomes", "e1_paired_delta", "e2_agreement_sweep", "e3_reclassification", "e4_finemap_structure",
           "e4_no_cs_rate", "e4_cross_purity", "e5_diagnostics", "e6_panel_contrast", "e7_frozen_vs_fixed",
           "e8_simulation_rates", "afr_secondary", "a1_allvars_secondary", "negative_controls", "qtl_layer",
-          "min_abs_corr_sweep", "hla_exploratory", "table1_data", "row_drops", "qtl_rows")
+          "min_abs_corr_sweep", "hla_exploratory", "table1_data", "row_drops", "qtl_rows", "kriging_all_fits")
+TABLE_NOTES = {"kriging_all_fits": "outlier_keys=CHR:POS:REF:ALT in the summary statistics' REF:ALT orientation (after "
+                                   "the allele-aware join)"}
 KNOWN_W3A = f"{paths.MAN}/known_answer_W3a.tsv"
 KNOWN_SH2B3 = f"{paths.MAN}/known_answer_sh2b3.tsv"
 FIT_CS_FILTERED = f"{paths.MAN}/fit_cs_json_vs_rds.tsv"
@@ -397,7 +400,7 @@ def _ids(man, rules, **override):
     return set(estimands.select_manifest(man, {**spec, **override}).row_id)
 
 
-def build_tables(repo, rules, man, rows, fits, purity_runner, *, final):
+def build_tables(repo, rules, man, rows, fits, purity_runner, *, final, kriging):
     conf = rules["confirmatory"]
     ref = conf["reference_arm"]
     a1v = conf["rows"].get("a1_varset")
@@ -479,6 +482,7 @@ def build_tables(repo, rules, man, rows, fits, purity_runner, *, final):
     rd[nc] = rd[nc].fillna(0).astype(int)
     t["row_drops"] = rd[["family", *[c for c in rd.columns if c != "family"]]]
     t["qtl_rows"] = _qtl_rows(repo)
+    t["kriging_all_fits"] = kriging
     return t
 
 
@@ -529,17 +533,28 @@ def run_aggregation(repo, out_dir, *, draft=False, purity_runner=_rscript_purity
             print(f"run_aggregation: FINAL refused, {len(gaps)} fit(s) do not reconcile with {expected_fits.REL};"
                   " nothing written", file=sys.stderr)
             return 3
+    kriging = estimands.kriging_all_fits(fits, inventory)
+    bad = kriging[kriging.note.isin(estimands.KRIGING_REFUSED)]
+    if len(bad):
+        print("\n".join(f"{r.note} {paths.fit_json(r.arm, r.trait, r.ancestry, r.region_safe)}"
+                        for r in bad.itertuples()), file=sys.stderr)
+        if not draft:
+            print(f"run_aggregation: FINAL refused, {len(bad)} fit(s) without matching kriging outlier_keys; nothing"
+                  " written", file=sys.stderr)
+            return 3
     try:
-        tables = build_tables(repo, rules, man, estimands.load_rows(repo, man), fits, purity_runner, final=not draft)
+        tables = build_tables(repo, rules, man, estimands.load_rows(repo, man), fits, purity_runner, final=not draft,
+                              kriging=kriging)
     except (estimands.SimulationIncomplete, CrossPurityInputMismatch) as e:
         print(f"run_aggregation: {e}; nothing written", file=sys.stderr)
         return 3
     if tuple(tables) != TABLES:
         raise RuntimeError(f"table set {sorted(tables)} != TABLES")
+    head = f"# status={status}\n# coverage={cov}\n"
     out_dir.mkdir(parents=True, exist_ok=True)
     for name in TABLES:
         with open(out_dir / f"{name}.tsv", "w") as fh:
-            fh.write(f"# status={status}\n# coverage={cov}\n")
+            fh.write(head + (f"# {TABLE_NOTES[name]}\n" if name in TABLE_NOTES else ""))
             tables[name].to_csv(fh, sep="\t", index=False, na_rep="NA")
     return 0
 
