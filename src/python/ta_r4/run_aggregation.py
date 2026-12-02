@@ -5,7 +5,9 @@ frozen side comes from the committed known-answer tables and the QTL_legacy tier
 statistic comes from estimands / branch_classifier. Exits 2 and writes nothing unless estimands.output_status
 is FINAL; exits 3 and writes nothing if FINAL and coloc_coverage finds a missing or extra output (EUR or AFR) or a
 QTL arm's summary or tier table is missing or its rows (or the QTL_A3 JSON docs) do not reconcile with qtl_manifest.tsv
-by id, or if FINAL and a cross-purity fit's JSON records a catalog or panel other than the one it is resolved with;
+by id, or if FINAL and a cross-purity fit's JSON records a catalog or panel other than the one it is resolved with,
+or if FINAL and a fit of config/ta_r4/expected_fits.tsv has no JSON, a fit JSON is outside it or a fit that is not an
+early exit has no RDS (DRAFT lists them and builds the fit tables over the inventory);
 exits 3 (FINAL and DRAFT) unless every simulation.yaml cell is present and matches its design by identity;
 --draft (fixtures only) writes every table labelled DRAFT. Every table carries a coverage header line.
 """
@@ -23,7 +25,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from ta_r4 import branch_classifier, coloc_coverage, estimands, paths
+from ta_r4 import branch_classifier, coloc_coverage, estimands, expected_fits, paths
 from ta_r4.arms import ARMS
 from ta_r4.commands import A1_FIT_ARMS, P12_KEYS
 from ta_r4.id_reconcile import reconcile, stable_index
@@ -63,7 +65,7 @@ AFR = (("AFR661_A2", "AFR661_A3", "matched", "both methods coloc_susie"),
 #: A1 on all variants, secondary and descriptive (D-21): EUR on the confirmatory row ids, AFR on the AFR ids
 A1_ALLVARS_EUR = (("A1_allvars", "A3_1kg", "allvars", "A3_1kg method coloc_susie"),)
 A1_ALLVARS_AFR = (("A1_allvars", "AFR661_A3", "allvars", "AFR661_A3 method coloc_susie"),)
-HLA = ("A3_ukb", "HLA_6p21")
+HLA = expected_fits.HLA
 HLA_NOTE = "exploratory A3_ukb fit; no coloc row: no admissible comparator panel (D-24)"
 PURITY_COLS = ["fit_arm", "panel_arm", "fit_status", "trait", "ancestry", "region_safe", "cs", "size",
                "n_cs_variants", "n_present", "min_abs_corr", "mean_abs_corr", "purity_fit", "note",
@@ -377,6 +379,19 @@ def _qtl_coverage(repo):
     return out
 
 
+def _fit_gaps(repo, fits, missing, extra):
+    """Fits that do not reconcile with the inventory: a missing or extra fit JSON, or a fit that is not an early exit
+    without its RDS."""
+    out = [f"MISSING fit {paths.fit_json(*k)}" for k in missing]
+    out += [f"EXTRA fit {paths.fit_json(*k)}" for k in extra]
+    gone = set(missing)
+    for f in fits.itertuples():
+        k = (f.arm, f.trait, f.ancestry, f.region_safe)
+        if k not in gone and f.status not in estimands.EARLY_EXIT and not (Path(repo) / paths.fit_rds(*k)).exists():
+            out.append(f"MISSING RDS {paths.fit_rds(*k)} (status {f.status})")
+    return out
+
+
 def _ids(man, rules, **override):
     spec = {k: v for k, v in rules["confirmatory"]["rows"].items() if k not in ("p12_key", "a1_varset")}
     return set(estimands.select_manifest(man, {**spec, **override}).row_id)
@@ -500,8 +515,22 @@ def run_aggregation(repo, out_dir, *, draft=False, purity_runner=_rscript_purity
                   " the manifest; nothing written", file=sys.stderr)
             return 3
     try:
-        tables = build_tables(repo, rules, man, estimands.load_rows(repo, man), estimands.load_fits(repo), purity_runner,
-                              final=not draft)
+        inventory = expected_fits.load(repo)
+    except FileNotFoundError:
+        inventory = None
+    if inventory is None:
+        fits, gaps = estimands.load_fits(repo), [f"MISSING {expected_fits.REL}"]
+    else:
+        fits, missing, extra = estimands.load_fits(repo, inventory)
+        gaps = _fit_gaps(repo, fits, missing, extra)
+    if gaps:
+        print("\n".join(gaps), file=sys.stderr)
+        if not draft:
+            print(f"run_aggregation: FINAL refused, {len(gaps)} fit(s) do not reconcile with {expected_fits.REL};"
+                  " nothing written", file=sys.stderr)
+            return 3
+    try:
+        tables = build_tables(repo, rules, man, estimands.load_rows(repo, man), fits, purity_runner, final=not draft)
     except (estimands.SimulationIncomplete, CrossPurityInputMismatch) as e:
         print(f"run_aggregation: {e}; nothing written", file=sys.stderr)
         return 3

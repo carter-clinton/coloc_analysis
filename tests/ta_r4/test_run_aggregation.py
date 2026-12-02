@@ -59,6 +59,7 @@ def build_tree(root, nc_bump=0.0):
         if not dst.exists():
             shutil.copy2(REPO_ROOT / f"config/ta_r4/{n}.yaml", dst)
     res = root / "data/r4/results"
+    inv = []
     for j, r in enumerate(rows):
         nc = r["row_class"] == "negative_control"
         for k in P12:
@@ -76,7 +77,11 @@ def build_tree(root, nc_bump=0.0):
         for arm in ("A3_1kg", "A2_identity"):
             for t in (r["trait_a"], r["trait_b"]):
                 _w(res / f"{arm}/fine_mapping/susie/{t}.EUR.{r['region_safe']}.json", _fit(2))
+                inv.append((arm, t, "EUR", r["region_safe"], "false"))
     _w(res / "A3_ukb/fine_mapping/susie/asthma.EUR.HLA_6p21.json", _fit(3))
+    inv.append(("A3_ukb", "asthma", "EUR", "HLA_6p21", "true"))
+    _w(root / "config/ta_r4/expected_fits.tsv", "".join("\t".join(x) + "\n" for x in [
+        ("arm", "trait", "ancestry", "region_safe", "exploratory"), *sorted(set(inv))]))  # the fixture's fits (R6)
     _w(res / f"repro_sh2b3_r2/coloc/{rows[0]['row_id']}.p12_primary.json",
        dict(doc(rows[0]["row_id"], "repro_sh2b3_r2", "p12_primary", 0.99), p12=1e-5))  # default priors
     sim = yaml.safe_load((REPO_ROOT / "config/ta_r4/simulation.yaml").read_text())
@@ -177,8 +182,10 @@ def final_repo(tmp_path):
 
     repo = make_fixture_repo(tmp_path)
     build_tree(repo)
+    for js in (repo / "data/r4/results").glob("*/fine_mapping/susie/*.json"):
+        js.with_name(js.name[: -len(".json")] + ".fit.rds").write_bytes(b"")  # FINAL needs each fit's RDS (R6)
     git(repo, "add", "config/ta_r4/pair_manifest.tsv", "config/ta_r4/qtl_manifest.tsv", f"{MAN_REL}/known_answer_W3a.tsv",
-        f"{MAN_REL}/known_answer_sh2b3.tsv", f"{MAN_REL}/fit_cs_json_vs_rds.tsv")
+        f"{MAN_REL}/known_answer_sh2b3.tsv", f"{MAN_REL}/fit_cs_json_vs_rds.tsv", "config/ta_r4/expected_fits.tsv")
     git(repo, "commit", "-q", "-m", "fixture manifest")
     write_fixture_lock(repo)
     _write_sim(repo)  # the lock commit rewrote simulation.yaml (locked: true): its config_sha256 changed

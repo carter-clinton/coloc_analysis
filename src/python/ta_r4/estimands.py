@@ -25,8 +25,8 @@ PRIORS_REL = "config/ta_r4/coloc_priors.yaml"
 PP_COLS = ("pp_h0", "pp_h1", "pp_h2", "pp_h3", "pp_h4")
 DOC_COLS = ("row_id", "arm", "mode", "method", "p12_key", *PP_COLS, "pp_h4_max", "n_cs_a", "n_cs_b",
             "fallback_reason", "none_reason", "n_snps")
-EARLY_EXIT = ("no_variants", "too_many_variants")  # validate_r4_fits.EARLY_EXIT
-NONE_REASONS = ("coloc_susie_empty", "coloc_susie_no_finite_h4", "fit_early_exit")  # run_coloc_pair_r4.R
+EARLY_EXIT = ("no_variants", "too_many_variants", "ladder_exhausted")  # validate_r4_fits.EARLY_EXIT + LADDER_EXHAUSTED
+NONE_REASONS = ("coloc_susie_empty", "coloc_susie_no_finite_h4", "fit_early_exit", "coloc_susie_error")  # run_coloc_pair_r4.R
 PARTIAL_KEYS = ("ci_pos_mcnemar_ns", "ci_pos_mcnemar_opposite", "ci_neg_mcnemar_ns", "ci_neg_mcnemar_opposite")
 
 
@@ -124,17 +124,26 @@ def fit_frame(records) -> pd.DataFrame:
                                       "ld_allele_flipped", "L_saturated", "min_abs_corr_sweep"])
 
 
-def load_fits(repo) -> pd.DataFrame:
-    """Fit JSONs under paths.result_dirs('fits'): {trait}.{ancestry}.{region_safe}.json."""
-    recs = []
+def load_fits(repo, inventory=None):
+    """Fit JSONs under paths.result_dirs('fits'): {trait}.{ancestry}.{region_safe}.json, one row per JSON found.
+    With inventory (rows arm, trait, ancestry, region_safe[, ...]; expected_fits.load): (fits, missing, extra), fits
+    one row per inventory fit in inventory order (status "missing" where no JSON exists), missing / extra the (arm,
+    trait, ancestry, region_safe) keys without a JSON / with a JSON outside the inventory."""
+    found = {}
     for d in paths.result_dirs("fits"):
         arm = d.split("/")[-3]
         for p in sorted((Path(repo) / d).glob("*.json")):
             if p.name.endswith(".ld_receipt.json"):
                 continue
             trait, anc, reg = p.name[: -len(".json")].split(".", 2)
-            recs.append((arm, trait, anc, reg, json.loads(p.read_text())))
-    return fit_frame(recs)
+            found[(arm, trait, anc, reg)] = p
+    if inventory is None:
+        return fit_frame([(*k, json.loads(p.read_text())) for k, p in found.items()])
+    keys = [tuple(r[:4]) for r in inventory]
+    missing = [k for k in keys if k not in found]
+    extra = sorted(set(found) - set(keys))
+    recs = [(*k, json.loads(found[k].read_text()) if k in found else {"status": "missing"}) for k in keys]
+    return fit_frame(recs), missing, extra
 
 
 # ------------------------------------------------------------------ selection

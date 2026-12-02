@@ -340,7 +340,8 @@ def test_run_aggregation_passes_the_fit_sumstats_and_panel(tmp_path, monkeypatch
     monkeypatch.setattr(RA.estimands, "load_rules", lambda repo: {})
     monkeypatch.setattr(RA.estimands, "load_manifest", lambda repo: None)
     monkeypatch.setattr(RA.estimands, "load_rows", lambda repo, man: None)
-    monkeypatch.setattr(RA.estimands, "load_fits", lambda repo: None)
+    monkeypatch.setattr(RA.estimands, "load_fits", lambda repo, inventory: (RA.estimands.fit_frame([]), [], []))
+    monkeypatch.setattr(RA.expected_fits, "load", lambda repo: [])
     monkeypatch.setattr(RA, "_coverage", lambda repo, man: ("", {}))
     monkeypatch.setattr(RA, "_qtl_coverage", lambda repo: [])
 
