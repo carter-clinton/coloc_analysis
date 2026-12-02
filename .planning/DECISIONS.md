@@ -4286,3 +4286,92 @@ Proceed with C4
 Question Q-158DISC (2026-11-28): wording of the DRAFT allele-frequency and kriging text (15.8f4), after your Q-158QC answer "C4". Each passage is filled by script from the committed manifests listed at the end; values marked "cited, not measured" come from the literature or a release description, and every other number is measured here. (1) New sentences in (c), after the sentence ending "so no catalog or panel changed.": «Allele-frequency check: of the 216,330 asthma EUR rows that share an oriented allele key with a type 2 diabetes EUR row, 69 have complementary effect-allele frequencies (the two sum to within 0.1 of 1 and differ by more than 0.2); at the 60 of them with at least three frequency sources (the other EUR inputs and 1000 Genomes Phase 3 EUR, 503 samples), the asthma value is the outlier at 19 and the type 2 diabetes value at 11 (18 and 11 where 1000 Genomes agrees with the others), and each of the 19 asthma values equals the GBMI release file. Before fitting, one rule is applied to the 8 summary-statistics inputs: a row is removed where, with at least three frequency sources at the same allele key (the other inputs of the same ancestry and 1000 Genomes), its EAF is complementary to every other source and those agree, 1000 Genomes among them. In the 31 region windows it removes 30 of 1,595,398 rows (asthma EUR 18 of 376,093, asthma AFR 0 of 260,362, BMI EUR 0 of 24,881, hypertension EUR 0 of 103,923, stroke EUR 0 of 107,674, stroke AFR 1 of 91,998, type 2 diabetes EUR 11 of 376,940, type 2 diabetes AFR 0 of 253,527; A/T and C/G SNVs are not filtered by this rule; 0 of them outside the variant catalog), changing 35 (fit, variant) pairs in 31 of 815 production fits; no fit's eligibility under the 16,000-variant cap or its LD-overlap bounds changes; variant catalogs and LD panels are unchanged. The production fits, colocalizations and QTL_A3 / QTL_A2 read the filtered inputs; QTL_legacy and the earlier-pipeline (legacy) route read the unfiltered files, so E7 and every comparison of earlier-pipeline with current results include these removals as an additional source of difference. Frequency agreement does not show which allele BETA refers to; the check is a frequency check. The pre-lock pilot fits (Purpose) were run before this check and are not re-run.» (2) In (c), replaces «Inputs (sha256 recorded before production; production jobs read the oriented copies of these summary statistics listed below, and every production fit, colocalization and QTL job verifies the sha256 of those copies, the variant catalogs and the harmonized QTL files it reads; a mismatch or an unlisted input fails the job):» with «Inputs (sha256 recorded before production; production jobs read the oriented, frequency-filtered copies of these summary statistics listed below, and every production fit, colocalization and QTL job verifies the sha256 of those copies, the variant catalogs and the harmonized QTL files it reads; a mismatch or an unlisted input fails the job):», and «Production jobs read, and verify by sha256 in every production job, copies of these files written in the variant catalog's allele orientation (below): asthma EUR `2634c5b4128a1c872bf5daea7bc905c9012c964f9acb3980032f9dd85b4ccbce`; asthma AFR `ef8896f6ef295cafcac8e1abf13508b2291c248b99e5c6ed10800ee74748ac78`; BMI EUR `ed3a72763964870d0dbfaaa989e7b72fd002301ff31102e085ee38c702f6fee8`; hypertension EUR `49a337bc77fa23bb21c581155bd18d16aa7e7b3044c801887b1d2047955e80d1`; stroke EUR `4b8d42ce93f356872adaa2260c259c5aba00581b7a33fd36013a4291f4fa035e`; stroke AFR `27b6e32ebc70e520d495fe4593db745f8cf3418394342d0b533b77f9f585617e`; type 2 diabetes EUR `039d1c010cbc49d19e7d7d999df367843dda9c0f0e0de0ecd59154ca71fb7880`; type 2 diabetes AFR `33568f858525e3d8373079928d80474b71302de3c59f0f4ac1b38a58f37e697d`.» with «Production jobs read, and verify by sha256 in every production job, copies of these files written in the variant catalog's allele orientation (below) and then filtered by the allele-frequency rule (below): asthma EUR `dbd48b516537c9c962def17d3e7b637a950510f8c10a309d9a0086ab1dc23fc8`; asthma AFR `ef8896f6ef295cafcac8e1abf13508b2291c248b99e5c6ed10800ee74748ac78`; BMI EUR `ed3a72763964870d0dbfaaa989e7b72fd002301ff31102e085ee38c702f6fee8`; hypertension EUR `49a337bc77fa23bb21c581155bd18d16aa7e7b3044c801887b1d2047955e80d1`; stroke EUR `4b8d42ce93f356872adaa2260c259c5aba00581b7a33fd36013a4291f4fa035e`; stroke AFR `a19be6c499a3b12b9b06bec922c99c1b453385368993be4aa130d9e0a759e72f`; type 2 diabetes EUR `2dd457a0d1cc34c6fd6f082f9b99f515ea35b65b9e463e4500a4c42177de5b7d`; type 2 diabetes AFR `33568f858525e3d8373079928d80474b71302de3c59f0f4ac1b38a58f37e697d`; the oriented copies before the filter: asthma EUR `2634c5b4128a1c872bf5daea7bc905c9012c964f9acb3980032f9dd85b4ccbce`; asthma AFR `ef8896f6ef295cafcac8e1abf13508b2291c248b99e5c6ed10800ee74748ac78`; BMI EUR `ed3a72763964870d0dbfaaa989e7b72fd002301ff31102e085ee38c702f6fee8`; hypertension EUR `49a337bc77fa23bb21c581155bd18d16aa7e7b3044c801887b1d2047955e80d1`; stroke EUR `4b8d42ce93f356872adaa2260c259c5aba00581b7a33fd36013a4291f4fa035e`; stroke AFR `27b6e32ebc70e520d495fe4593db745f8cf3418394342d0b533b77f9f585617e`; type 2 diabetes EUR `039d1c010cbc49d19e7d7d999df367843dda9c0f0e0de0ecd59154ca71fb7880`; type 2 diabetes AFR `33568f858525e3d8373079928d80474b71302de3c59f0f4ac1b38a58f37e697d`.». (3) In the measured-counts row, replaces «above 16,000: A2_identity 0 of 145; A3_1kg 0 of 145; A3_1kg_isect 0 of 145; A3_ukb 4 of 145; A3_ukb_isect 0 of 145; AFR504_A3 3 of 30; AFR661_A2 3 of 30; AFR661_A3 3 of 30; total 13; pre-LD rows equal the orientation manifest in 83/83 measured fits.» with «above 16,000: A2_identity 0 of 145; A3_1kg 0 of 145; A3_1kg_isect 0 of 145; A3_ukb 4 of 145; A3_ukb_isect 0 of 145; AFR504_A3 3 of 30; AFR661_A2 3 of 30; AFR661_A3 3 of 30; total 13; pre-LD rows equal the orientation manifest less the rows the allele-frequency rule removes in 83/83 measured fits.». (4) In (e), after the E5 sentence, adds «After the lock, the per-fit `kriging_rss` result is also reported for every production fit (variants with logLR > 2 and |z| > 2, by allele key, with their count over the fit's variants) as a diagnostic of allele and LD mismatch in the summary statistics; it is never used to remove variants or to change a fit.» (reporting it for every production fit by allele key needs code before the lock, not made here: run_susie_rss.R, a frozen script, records only the outlier count and maximum logLR, and the E5 table covers the real-LD arms only). Rule parameter: config/ta_r4/eaf_qc_rule.yaml sha256 77ed3a49193929b1390d0d96dad3847e201d7d6de7f612087591c98f00a13495. Insert as written? Manifests: sumstats_r4_orientation_eaf_asthma_eur_complement.tsv cea895fc9b445bf511107a3068325aa78ad7b478c0458153281ceed579ef3ffc; sumstats_r4_orientation_eaf_asthma_eur_complement_crosstab.tsv 531cfe77ccad8a05fd57e435f427f462776fe8293c20f1e992418e9148ddf433; eaf_qc_candidates_removed.tsv 54d167366ab7eab8b5f72917c6944b80b18fdb32c1d97b90e53d5862b1a3e15f; eaf_qc_candidates_crosstab.tsv 8ce8dd51a19da8da5f65c366a9e3d701387944a5c4b1c28be0e466d0af1a58b4; eaf_qc_candidates_fit_keys.tsv 6e7bc8ce6ae6bdfaf15e65ddd757b3d8c6306fcce97b2a7b010b9e756c35ce08; eaf_qc_applied.tsv 5dfd269faea00132066f08a7131ddc9a793edb96abfe5724cef9c7db604cc770; w3f_fit_eligibility_eafqc.tsv 140aedd3ffc85e6476213587ae2cf0fcd4b182c37c36f4aba3e78e3494db1d02; w3f_fit_eligibility.tsv 1058dd643d97d2ddae71011f30ecafcc73d3c920f369d535e77ad673dde2554f; eaf_qc_ld_bounds.tsv 8013735889cd1d3bf7b40f968f2d5ec06f7fb2821186853e316fee8382e32a64; sumstats_r4_sha256.tsv b62afc891e750561cfbe36a13322c02576582b98d49bf95c4137e4cd587f119d; sumstats_r4_orientation.tsv 1859babb79432b4e3bb33f77b29f78fde2a2b10b6a331b918d852d6d128986c9
 Carter reply (verbatim, selected option): Approve as written
 ```
+
+## 2026-12-01 — DEC-2026-12-01-ta-r4-w3f-15-9-prelock-fixups: the 10 open pre-lock items are closed in 15.9 as Carter decided them (Carter, Q-159BATCH1, Q-159BATCH2)
+
+- **Decider:** Carter, 2026-12-01. Replies written by the orchestrator and committed as received at 5c2bc705:
+  Q-159BATCH1, `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159BATCH1-reply-2026-12-01.txt` (9 lines, sha256 `fbfacc3f648b501652abd010cbaec4049c58d89a3320cf6965ae6459369b523a`); labels Q1
+  `Record and disclose (Recommended)`, Q2 `Extend the guard (Recommended)`, Q3 `Record 'none', disclose (Recommended)`,
+  Q4 `Implement as approved (Recommended)`. Q-159BATCH2, `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159BATCH2-reply-2026-12-01.txt` (7 lines, sha256
+  `a98a8c5babe0889936507b09262a8f3053db0e7da6f8266142b8090337488326`); labels Q1 `Relabel denominator (Recommended)`, Q2 `State the 0.1 tolerance (Recommended)`,
+  Q3 `Correct the scope (Recommended)`. Each label asserted as its whole `Carter reply Q<n> (verbatim, selected option): …`
+  line, `tail -n 1` == the last Q line. Gated by data/r4/tmp/w3f/q159/gate_159.sh; record data/r4/tmp/w3f/q159/gate_15_9.txt
+  (real gate rc 0; NCs one byte changed in the staged copy, Q1 label `Other`, sha256 pin replaced: each rc 2, on both
+  files; real gate rc 0 after).
+- **Mapping (plan ta-r4-W3f-15-9-prelock-fixups):**
+  - Q-159BATCH1 Q1 → W3f158g_R1_effective_priors: run_coloc_pair_r4.R and the r4 QTL path of run_qtl_coloc.R record
+    the requested and the effective priors (Tasks 4, 4b); disclosed in the DRAFT (Ranges F-H).
+  - Q-159BATCH1 Q2 → W3f158g_R5_guard_scope: job_guard refuses an OpenBLAS corename other than the env lock's; FINAL
+    aggregation's cross-purity Rscript runs under the guard (Tasks 5, 9).
+  - Q-159BATCH1 Q3 → W3f158g_R9_failure_policy: an exhausted retry ladder writes an early exit `ladder_exhausted`, not an
+    identity-LD fit; a coloc.susie error is recorded as method none, `coloc_susie_error` (Tasks 2, 4, 4b, 7); disclosed
+    in the DRAFT.
+  - Q-159BATCH1 Q4 → W3f158f4_kriging_all_fits_reporting: fit JSONs carry the kriging outlier keys and n_tested; table
+    kriging_all_fits covers every production fit (Tasks 2, 8).
+  - Q-159BATCH2 Q1 → W3f158g_R8_denominator_label; Q2 → W3f158g_Q7_agree_tolerance; Q3 → W3f158g_Q16_purity_109_scope:
+    DRAFT wording only, drafted in Range F and shown to Carter once at Q-159WORD before any insertion.
+- **No decision needed (planned fixes):** W3f158g_R4_numeric_readers (round-trip parse at the threshold readers, Task 6),
+  W3f158g_R6_fit_inventory (config/ta_r4/expected_fits.tsv; FINAL aggregation refuses a missing or extra fit, Task 7),
+  W3f158g_cs_cross_purity_header (comment only, Task 5).
+- **Files changed:** run_susie_rss.R (D-28 lift, own DEC below), commands.py, validate_r4_fits.py,
+  run_coloc_pair_r4.R, run_qtl_coloc.R, run_qtl_group_r4.py, aggregate_qtl_coloc.py (only if Task 4b's probe needs it),
+  job_guard.py, cs_cross_purity.R (header), assign_tiers.py, run_aggregation.py, estimands.py, new expected_fits.py and
+  config/ta_r4/expected_fits.tsv, tests, the DRAFT, records. Every one of these code and config files is in
+  r4_lock_gate.LOCKED_PATHS (measured 2026-12-01, 30 entries), which binds only after the lock (git diff from the lock
+  commit); no pin exists for them except run_susie_rss.R's, and none is created. The only re-pin is R_CODE_REF
+  (tests/m3/test_source_freeze_pins.py).
+- **D-15 (Track B):** run_qtl_coloc.R is shared with Track B and changes only behind `--record-priors-and-errors`
+  (default false; r4 QTL_A3 / QTL_A2 pass true; QTL_legacy and Track B qtl_coloc.smk do not). assign_tiers.py's
+  round-trip parse also applies to Track B tier jobs: a parse-exactness change, so a value can differ from before only
+  in its last bits and only where the old parse was inexact. Full tests/m3 runs in Ranges C and E as the isolation
+  check.
+- **Not authorized:** decision_rules.yaml (stays `locked: false`; n_regions_min 7), a production fit or pilot re-run,
+  OSF posting, a push, the W4a-T3 lock; DRAFT text other than what Carter approves at Q-159WORD.
+
+```text
+Questions Q-159BATCH1 (2026-12-01), the 15.9 pre-lock decisions asked in one batch (HANDOFF w4a_checkpoint.production_blockers):
+Q1 (R1 priors): coloc.abf (arm A1) silently lowers p1/p2 to 1/(nsnps+1) when nsnps·p ≥ 1; coloc.susie (the SuSiE arms) does not, and run_coloc_pair_r4.R records the requested, not the used, priors. What should 15.9 do?
+Carter reply Q1 (verbatim, selected option): Record and disclose (Recommended)
+Q2 (R5 guard): the approved (k) text says every production job refuses another CPU/BLAS, but the final aggregation's cross-purity step runs outside the guard, and the guard records the OpenBLAS core type without refusing a wrong one.
+Carter reply Q2 (verbatim, selected option): Extend the guard (Recommended)
+Q3 (R9 policy): what happens when a real-data fit exhausts its retry ladder, or coloc.susie errors, after the lock?
+Carter reply Q3 (verbatim, selected option): Record 'none', disclose (Recommended)
+Q4 (kriging): the approved passage promises a per-fit, by-allele-key report for every production fit, but run_susie_rss.R records only counts and aggregation reports only the real-LD arms.
+Carter reply Q4 (verbatim, selected option): Implement as approved (Recommended)
+```
+
+```text
+Questions Q-159BATCH2 (2026-12-01), wording corrections to already-approved DRAFT text (15.8g review findings):
+Q1 (R8): the approved DRAFT passage says '30 of 1,595,398 rows'; that denominator counts only rows present in the catalog (1,598,153 total minus 2,755 off-catalog). Correct the wording?
+Carter reply Q1 (verbatim, selected option): Relabel denominator (Recommended)
+Q2 (Q7): the approved passage says the other sources 'agree' without saying how close. The code uses a pairwise EAF difference of at most 0.1. State the tolerance?
+Carter reply Q2 (verbatim, selected option): State the 0.1 tolerance (Recommended)
+Q3 (Q16): the approved pilot-fit paragraph says 'the 109 credible-set components of the 20 production-panel fits'; the 109 are the components with more than 100 members, in 12 of the 20 fits. Correct it?
+Carter reply Q3 (verbatim, selected option): Correct the scope (Recommended)
+```
+
+## 2026-12-01 — DEC-2026-12-01-run-susie-rss-ladder-none-and-kriging-keys-unfreeze: D-28 lifted a fourth time for two opt-in options in run_susie_rss.R (Carter, Q-159BATCH1 Q3, Q4)
+
+- **Decider:** Carter, 2026-12-01, Q-159BATCH1 (file and sha256 in DEC-2026-12-01-ta-r4-w3f-15-9-prelock-fixups;
+  gated by gate_159.sh):
+
+```text
+Q3 (R9 policy): what happens when a real-data fit exhausts its retry ladder, or coloc.susie errors, after the lock?
+Carter reply Q3 (verbatim, selected option): Record 'none', disclose (Recommended)
+Q4 (kriging): the approved passage promises a per-fit, by-allele-key report for every production fit, but run_susie_rss.R records only counts and aggregation reports only the real-LD arms.
+Carter reply Q4 (verbatim, selected option): Implement as approved (Recommended)
+```
+
+- **Scope (plan 15.9, Range B).** The fourth W3f §B.6 (D-28) lift, after N1, 15.5a and 15.7f
+  (DEC-2026-11-20-run-susie-rss-exact-purity-unfreeze). Exactly two new options, each strict true/false (any other
+  value stops), default `false`:
+  - `--ladder-exhausted-none`: with `true`, a fit whose retry ladder returns no fit writes an early-exit JSON / RDS
+    with status `ladder_exhausted` and its ladder status, never an identity-LD fit.
+  - `--kriging-outlier-keys`: with `true`, d3_ld_quality also carries `outlier_keys` (sorted CHR:POS:REF:ALT of the
+    variants n_outliers counts, in the summary statistics' REF:ALT orientation after the allele-aware join; always a
+    JSON array) and `n_tested`; no other field and no fit number changes.
+  commands.fit_command passes `true` for both for every non-legacy production arm, next to `--exact-purity true`.
+  With the default `false` the Track B finemap.smk rule, the repro arms, the E8 simulation's in-process use of the
+  script's functions and every other caller keep today's path unchanged. D-28 is otherwise in force.
+- **Re-pin:** `R_CODE_REF` → the Range B landing commit, in its own commit.
+- **Not authorized:** decision_rules.yaml (stays `locked: false`), a production fit, OSF posting, a push.

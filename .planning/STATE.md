@@ -31,6 +31,7 @@ progress:
 - Carter 2026-12-01: R1 record + disclose effective priors; R5 extend guard; R9 record 'none' + disclose; kriging implement as approved; R8 relabel denominator; Q7 state 0.1 tolerance; Q16 correct scope (wording shown once for approval before insertion).
 - No-decision items: R4 round-trip readers, R6 frozen fit inventory, cs_cross_purity header.
 - Resume: HANDOFF.json next_step_2026_12_01_decisions. decision_rules.yaml locked: false; n_regions_min 7.
+- 15.9 progress (plan 43a8e57d; per range in data/r4/tmp/w3f/q159/progress_15_9.tsv): Range A done (gate_159.sh rc 0, NCs rc 2; DEC-2026-12-01-ta-r4-w3f-15-9-prelock-fixups + D-28 lift DEC; citations and reader / early-exit / fit_command inventories in data/r4/tmp/w3f/q159). Next: Range B.
 
 ## 2026-12-01 — **TRACK A ta-r4: 15.8 CLOSED (491159f9). NEXT = plan W3f 15.9 fix-up wave for the 10 open pre-lock items, Carter's decisions batched first; then one FULL; then W4a-T3 lock presentation. NOT PUSHED (21 commits, HEAD after 44e38862).** (SUPERSEDED by the 2026-12-01 night block above)
 
