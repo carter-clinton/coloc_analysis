@@ -91,7 +91,7 @@ def _rscript_purity(repo, fit_rds, panel_rds, allow_absent, *, fit_sumstats, fit
                         "--region-id", region_id, "--regions-csv", str(regions_csv), "--fit-panel", str(fit_panel),
                         *(["--allow-absent"] if allow_absent else [])],
                        check=True, capture_output=True, text=True)
-        return pd.read_csv(out, sep="\t", keep_default_na=False, na_values=["NA"])
+        return pd.read_csv(out, sep="\t", keep_default_na=False, na_values=["NA"], float_precision="round_trip")
 
 
 def _real(repo, p):
@@ -240,7 +240,7 @@ def _sim(repo, *, final):
             bad.append(f"{name}: no config_sha256 in the header")
         elif head["config_sha256"] != cfg_sha:
             bad.append(f"{name}: header config_sha256 {head['config_sha256']} != sha256({SIM_CFG}) {cfg_sha}")
-        df = pd.read_csv(p, sep="\t", comment="#")
+        df = pd.read_csv(p, sep="\t", comment="#", float_precision="round_trip")
         if status == "ok":
             n_arm = df.arm.value_counts().to_dict() if len(df) else {}
             if n_arm != {a: reps for a in SIM_ARMS}:

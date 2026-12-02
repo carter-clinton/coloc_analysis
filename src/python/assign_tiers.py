@@ -320,7 +320,7 @@ def main():
     with open(args.pph4_config) as f:
         pph4_config = yaml.safe_load(f)
 
-    qtl_results = pd.read_csv(args.input, sep="\t")
+    qtl_results = pd.read_csv(args.input, sep="\t", float_precision="round_trip")
 
     # Load GWAS coloc if provided. Tolerate both missing file and empty file
     # (zero-byte / header-only TSV produced by summarize_coloc_results when the
@@ -330,7 +330,7 @@ def main():
     if args.gwas_coloc and os.path.exists(args.gwas_coloc):
         try:
             if os.path.getsize(args.gwas_coloc) > 0:
-                gwas_coloc = pd.read_csv(args.gwas_coloc, sep="\t")
+                gwas_coloc = pd.read_csv(args.gwas_coloc, sep="\t", float_precision="round_trip")
             else:
                 logger.warning(
                     "GWAS coloc file is empty (0 bytes) — proceeding with no "
@@ -347,7 +347,7 @@ def main():
     if args.neg_ctrl_results and os.path.exists(args.neg_ctrl_results):
         try:
             if os.path.getsize(args.neg_ctrl_results) > 0:
-                neg_ctrl_df = pd.read_csv(args.neg_ctrl_results, sep="\t")
+                neg_ctrl_df = pd.read_csv(args.neg_ctrl_results, sep="\t", float_precision="round_trip")
         except pd.errors.EmptyDataError:
             logger.warning(
                 "Negative-control results file has no parseable columns — "

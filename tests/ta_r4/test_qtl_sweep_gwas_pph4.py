@@ -39,6 +39,9 @@ def cfg():
 def old(tmp_path_factory):
     src = subprocess.run(["git", "show", f"{PRE_157G_REF}:src/python/assign_tiers.py"], cwd=REPO_ROOT, check=True,
                          capture_output=True, text=True).stdout
+    for a in ('args.input, sep="\\t")', 'args.gwas_coloc, sep="\\t")', 'args.neg_ctrl_results, sep="\\t")'):
+        assert src.count(a) == 1, a  # the 15.9 R4 round-trip parse is not what this file compares
+        src = src.replace(a, a[:-1] + ', float_precision="round_trip")')
     p = tmp_path_factory.mktemp("pre157g") / "assign_tiers_pre157g.py"
     p.write_text(src)
     spec = importlib.util.spec_from_file_location("assign_tiers_pre157g", p)
