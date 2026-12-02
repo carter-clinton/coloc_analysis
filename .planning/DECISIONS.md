@@ -4375,3 +4375,25 @@ Carter reply Q4 (verbatim, selected option): Implement as approved (Recommended)
   script's functions and every other caller keep today's path unchanged. D-28 is otherwise in force.
 - **Re-pin:** `R_CODE_REF` → the Range B landing commit, in its own commit.
 - **Not authorized:** decision_rules.yaml (stays `locked: false`), a production fit, OSF posting, a push.
+
+## 2026-12-02 — DEC-2026-12-02-ta-r4-draft-15-9-wording: DRAFT (c)/(f)/(h)/(k) 15.9 disclosures inserted in the wording Carter approved (Q-159WORD)
+
+- **Decider:** Carter, 2026-12-02, after the orchestrator showed him data/r4/tmp/w3f/q159/word_15_9/show.md once. Q-159WORD,
+  `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159WORD-reply-2026-12-02.txt` (2 lines, sha256 `c051899c657c7652055e2e89c50f427fe1ee246106576bfb6ff07c37ed469afd`, stated in the Range H resume message), written by the orchestrator;
+  line 2 `Carter reply (verbatim, selected option): Approve as written`. Line 1 == `Question Q-159WORD (2026-12-02): ` +
+  data/r4/tmp/w3f/q159/word_15_9/question.txt (sha256 `49087044f297306817f66ccfb4527c5555c60fa9a26552cbe9525b65cb9088e4`). Gated by gate_159.sh (Q-159WORD,
+  2-line mode); record data/r4/tmp/w3f/q159/gate_15_9_H.txt (NCs: one byte changed in the staged copy, label
+  `Hold — do not insert`, sha256 pin replaced, question text replaced: each rc 2; real gate rc 0 before and after).
+- **Passages (data/r4/tmp/w3f/q159/word_15_9, sha256 pinned in word_15_9.sha256):** (1) R1, new in (f) after the
+  R1.anchor sentence, R1.txt `e1f5c69315de300b2d0bc152ca6032e4831d679bc065b46fc6c3ad53ea97c9ba`; (2) R9, new in (k) after the R9.anchor sentence, R9.txt
+  `e7eeb0df9973ee3e8b4ddd6d2f453cbf3a546ede0eafa46a18172b5aee15a4e1`; (3) R8, in (c), R8.old → R8.txt `2388b1611bf77d2f4de161fca747b136157c9b55c2d11fe1802ff2b95cd49ff2`; (4) Q7, in (c), Q7.old → Q7.txt
+  `2fb973f7931bd2921a2f625598602daa69402e6d70dd8be5b6158bd9c021872c`; (5) Q16, in (h), Q16.old → Q16.txt `c06745cc37c201940668c757fad48b2f77a33c09a9cb40cd2ccfce0067e22a2a`. Inserted byte for byte in Range H (Task 12) after this record; no executor rewording.
+- **Declared spec updates (the dry-run set, word_15_9/expected_spec_updates.txt):** test_eaf_qc_disclosure.py CORRECTION
+  template (Q7 tolerance clause, R8 denominator label); test_prelock_pilot_fits.py approved-paragraph test applies the
+  approved Q16 replacement to the F15 record inside the test (the approved F15 record file is not edited).
+- **Not authorized:** any other wording; any src, frozen-script, fit or pilot change; OSF, push or lock.
+
+```text
+Question Q-159WORD (2026-12-02): wording of the five 15.9 DRAFT changes (your Q-159BATCH1/2 answers), filled by script from the code and committed manifests; nothing is inserted before your answer. (1) New, in (f) after "p1 = p2 = 1×10⁻⁴ for every arm.": «`coloc.abf` (A1 rows, `fallback_abf` rows and the QTL fallback) replaces p1, p2 or p12 by 1/(n + 1) when n × p ≥ 1, n being the number of variants in that trait's data (p1, p2) or shared by both (p12) (coloc 5.2.3); at p1 = p2 = 1×10⁻⁴ this applies from n = 10,000 variants. `coloc.susie` does not adjust the priors, so A1 and fallback rows can use different effective priors from `coloc.susie` rows, in the trait-pair and the QTL layer alike. Every trait-pair output and every QTL_A3 / QTL_A2 output records the requested priors and the priors coloc used (NA where coloc returned none, as for method `none` rows).» (2) New, in (k) after "such fits enter colocalization as method `none` rows (d).": «A production fit whose retry ladder ends without a fit is recorded as an early exit with status `ladder_exhausted` (it is not refitted with R = I), is listed in E4 with that status and enters colocalization as a method `none` row; a trait-pair `coloc.susie` error is recorded as a method `none` row with reason `coloc_susie_error` and the error message. Both count as outputs for exact coverage. Trait-pair `none` rows are counted by reason in `row_drops` (n_none_fit_early_exit, n_none_coloc_susie_error); a QTL_A3 or QTL_A2 `coloc.susie` error appears in `qtl_rows` with none_status `coloc_susie_error`.» (3) In (c), replaces «30 of 1,595,398 rows (» with «30 of the 1,595,398 rows present in the variant catalog (per input, of its rows present in the catalog: » (4) In (c), replaces «and those agree» with «and those agree within an allele-frequency difference of 0.1» (5) In (h), replaces «the 109 credible-set components of the 20 production-panel fits» with «the 109 credible-set components with more than 100 members, in 12 of the 20 production-panel fits,» The approved kriging sentence in (e) is true of the code as it stands (table `kriging_all_fits`, one row per fit of the 820-fit inventory), so no clause is added to it. Two existing DRAFT tests that pin the old strings of (3)-(5) get matching updates.
+Carter reply (verbatim, selected option): Approve as written
+```
