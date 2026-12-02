@@ -7,7 +7,8 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 LOCK_RECORD_NAME = "R4-LOCK.json"
-COPY_FILES = ("Snakefile.ta_r4", "config/pipeline.yaml")
+COPY_FILES = ("Snakefile.ta_r4", "config/pipeline.yaml",
+              ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/env_lock_r_coloc_job.tsv")
 COPY_DIRS = ("config/ta_r4", "src/python", "envs")
 GIT_ID = ["-c", "user.name=R4 Fixture", "-c", "user.email=r4-fixture@example.invalid", "-c", "commit.gpgsign=false"]
 
