@@ -947,5 +947,6 @@
       "K: HANDOFF 10 blockers -> RESOLVED with shas (old text under _PRE_15_9), W4a depends_on, PLAN-INDEX, LOG, STATE, SUMMARY"
     ],
     "minor_noted": "job_guard missing env-lock manifest raises uncaught FileNotFoundError (still non-zero) - clarity only, unfixed"
-  }
+  },
+  "next_step_2026_12_03": "Carter answered the 4 open 15.9 review findings (Q-159REV, W3f-carter-15-9-Q-159REV-reply-2026-12-03.txt): F2 FINAL refuses a missing panel + verifies pinned sha256 of panels/sumstats/catalogs; F3 env_lock_r_coloc_job.tsv into LOCKED_PATHS + guard checks libopenblas sha256 and package list; F4 kriging error text kept in fit JSON, failures counted in the kriging table, FINAL proceeds; F5 R9 extended: no-shared-variant A1, coloc.abf error, failed QTL fallback -> method none with reason, in denominators, disclosed. NEXT: plan a 15.9 follow-on range (code + tests + any DRAFT wording change shown to Carter once), then Range J single FULL (cascadelake >=128G), Range K close, then W4a-T3 lock presentation. Use general-purpose agents per step range."
 }

@@ -1,0 +1,9 @@
+Questions Q-159REV (2026-12-03), the four 15.9 review findings left OPEN for Carter (ta-r4-W3f-15-9-AMENDMENT-REVIEW-as-received.md):
+Q1 (F2): the FINAL cross-purity step carries on (with a note) when a comparison panel is missing, and nothing re-checks the checksums of panels, sumstats or catalogs at FINAL. What should FINAL do?
+Carter reply Q1 (verbatim, selected option): Refuse + verify hashes (Recommended)
+Q2 (F3): the job guard reads its expected OpenBLAS core type from manifests/env_lock_r_coloc_job.tsv, which is not a locked path, and checks version/paths/core type but not the library digest or full package list.
+Carter reply Q2 (verbatim, selected option): Freeze + check digest (Recommended)
+Q3 (F4): a kriging_rss failure in a fit is noted as 'kriging_failed' and its error text discarded; the approved passage promises kriging is reported for every production fit.
+Carter reply Q3 (verbatim, selected option): Keep error, count it (Recommended)
+Q4 (F5): no-shared-variant A1 pairs, a coloc.abf error and a failed QTL fallback are hard failures with no stated disposition (your R9 policy covered only ladder exhaustion and coloc.susie errors).
+Carter reply Q4 (verbatim, selected option): Extend R9: record 'none' (Recommended)
