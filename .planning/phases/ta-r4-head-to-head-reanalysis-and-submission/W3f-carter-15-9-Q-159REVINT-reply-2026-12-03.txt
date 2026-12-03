@@ -1,0 +1,7 @@
+Questions Q-159REVINT (2026-12-03), three readings of the Q-159REV answers that the 15.9b planner found the code does not support literally (asked before Range M; ta-r4-W3f-15-9b-review-followon-PLAN.md):
+Q1 (F2): five A3_ukb x HLA_6p21 fits have no A3_1kg comparison panel by design (D-24); a literal refusal would block FINAL whenever one has a credible set. How should FINAL treat those five fits?
+Carter reply Q1 (verbatim, selected option): Named exemption (Recommended)
+Q2 (F5): Q-DEN A keeps 'none' rows out of every rate denominator. Should the new 'none' rows count in the drop-table and exact-coverage counts only, the same as the existing R9 rows?
+Carter reply Q2 (verbatim, selected option): Like R9 rows (Recommended)
+Q3 (F5): which failed-QTL-fallback outcomes become method 'none' with a reason?
+Carter reply Q3 (verbatim, selected option): Data outcomes only (Recommended)
