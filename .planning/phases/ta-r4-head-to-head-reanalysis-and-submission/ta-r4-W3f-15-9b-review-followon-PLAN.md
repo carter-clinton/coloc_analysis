@@ -15,15 +15,17 @@ files_modified:
   - tests/ta_r4/test_job_guard_env_lock.py                  # NEW
   - tests/ta_r4/test_job_guard_blas.py                      # declared: fake-prefix fixtures + heavy real-env test (blas_violations signature)
   - tests/ta_r4/test_job_guard.py                           # declared: _check fake prefix (dummy library, conda-meta without md5)
+  - tests/ta_r4/test_in_job_gate.py                         # conditional: declared only if the run shows it
   # Range M2 (F2 only)
   - src/python/ta_r4/run_aggregation.py
   - tests/ta_r4/test_final_cross_purity_inputs.py           # NEW
   - tests/ta_r4/fixtures/final_inputs.py                    # NEW fixture helper (panels / sumstats / catalogs + checksum manifests)
-  - tests/ta_r4/test_run_aggregation.py                     # declared: final_repo calls the helper before write_fixture_lock; _run defaults fake runners for FINAL
-  - tests/ta_r4/test_confirmatory_completeness.py           # declared if the helper alone does not make it green
-  - tests/ta_r4/test_qtl_coverage_at_aggregation.py         # declared if as above
-  - tests/ta_r4/test_expected_fit_inventory.py              # declared if as above
-  - tests/ta_r4/test_kriging_all_fits_and_aggregation_guard.py   # declared: guarded_repo panels for all 8 CROSS_PURITY pairs
+  - tests/ta_r4/test_run_aggregation.py                     # declared: final_repo calls the helper before write_fixture_lock; _run defaults fake runners in every mode
+  - tests/ta_r4/test_confirmatory_completeness.py           # conditional: declared only if the helper + _run defaults do not make it green
+  - tests/ta_r4/test_qtl_coverage_at_aggregation.py         # conditional, as above
+  - tests/ta_r4/test_expected_fit_inventory.py              # conditional, as above
+  - tests/ta_r4/fixtures/make_fixture_repo.py               # conditional: only if bin/r4_fire.sh goes into COPY_FILES instead of the helper
+  - tests/ta_r4/test_kriging_all_fits_and_aggregation_guard.py   # declared: guarded_repo drops its own panel / JSON rewriting (the helper covers all 8 CROSS_PURITY pairs)
   # Range N (F4)
   - src/legacy/region_analysis/scripts/run_susie_rss.R
   - src/python/ta_r4/estimands.py
@@ -38,8 +40,11 @@ files_modified:
   - tests/ta_r4/test_abf_failure_none_consumers.py          # NEW (consumers, denominators, coverage)
   - tests/ta_r4/test_qtl_group_runner.py                    # declared: QTL_A3/A2 abf argv
   - tests/ta_r4/test_none_rows_denominators.py              # declared: row_drops column set
-  # declared candidates if the run shows them: test_coloc_none_states.py, test_coloc_effective_priors_and_error_none.py,
-  # test_qtl_priors_every_path.py, test_simulation_harness.py; src/python/aggregate_qtl_coloc.py only if the probe shows a drop
+  - tests/ta_r4/test_coloc_none_states.py                   # conditional: declared only if the run shows it
+  - tests/ta_r4/test_coloc_effective_priors_and_error_none.py   # conditional, as above
+  - tests/ta_r4/test_qtl_priors_every_path.py               # conditional, as above
+  - tests/ta_r4/test_simulation_harness.py                  # conditional, as above
+  - src/python/aggregate_qtl_coloc.py                       # conditional: only if the Task 7 probe shows a drop
   # Range O: scratch only (DRAFT and r4_lock_gate.py restored by sha256 after the dry run)
   # Range P
   - .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159REVWORD-reply-<date>.txt   # orchestrator-written; staged, never edited
@@ -267,18 +272,33 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
   per manifest group on the deduplicated repo-relative paths of the scoring jobs (panels against their arm's panel
   manifest, sumstats against SUMSTATS, catalogs against CATALOGS) → `InputIntegrityError` exit 3, nothing written. DRAFT
   runs neither. Fit RDS / JSON are not hashed (no frozen manifest; Q1 names panels, sumstats, catalogs).
-  Test fixtures: `tests/ta_r4/fixtures/final_inputs.py` `write_final_inputs(repo, fits)` writes a panel for every
-  (fit arm, panel arm, region) CROSS_PURITY needs (except HLA comparators), the fit sumstats and catalogs, and their
-  checksum manifests (locked paths) — called inside `final_repo` (and `guarded_repo`) BEFORE `write_fixture_lock` so the
-  manifests are in the locked commit; `_run` in test_run_aggregation defaults, for FINAL, to a fake `guard_runner`
-  (returns 0) and a fake `purity_runner` (empty table) unless a test passes its own.
+  `verify_inputs.verify` is called only for a non-empty group (it raises on no files / no manifests), so an empty
+  plan verifies nothing.
+  Test fixtures: `tests/ta_r4/fixtures/final_inputs.py` `write_final_inputs(repo)`, called inside `final_repo` after
+  the RDS files are written and BEFORE `write_fixture_lock`, does, for every fit JSON of the fixture tree:
+  (a) `d.update(variant_catalog_path=str(repo / paths.catalog_path(ARMS[fit_arm]["route"], region)),
+  ld_file_declared=str(repo / paths.panel_path(fit_arm, region)))` (as guarded_repo does today), so
+  `_fit_input_problems` finds no mismatch; writes non-empty, distinct bytes for the fit panel, the CROSS_PURITY
+  comparison panel (HLA comparator excepted), the fit sumstats (`paths.sumstats_path`) and the region catalog; writes
+  the checksum manifests at their locked paths (`paths.panel_manifest_path(arm, "EUR")`, `verify_inputs.SUMSTATS`,
+  `verify_inputs.CATALOGS`, in the columns verify_inputs reads); (b) copies `bin/r4_fire.sh` from REPO_ROOT (`_Guard`
+  → `job_env` reads its `R4_CONDA_PREFIX=` line; it is not in make_fixture_repo.COPY_FILES); (c) `git add` the
+  manifests and `bin/r4_fire.sh` and commits, so every locked path is tracked before the lock commit (else the lock
+  gate makes output_status DRAFT and FINAL tests get rc 2). `_run` in test_run_aggregation defaults, in every mode
+  (FINAL and DRAFT), to a fake `guard_runner` (`(cmd, *, cwd, env) -> 0`) and a fake `purity_runner` (`(repo, rds, panel, allow_absent,
+  *, rscript, **kw) ->` empty table, as `_recorders` in test_kriging_all_fits_and_aggregation_guard) unless the test
+  passes its own: with (a) every fixture fit is scored, and a DRAFT run on final_repo would otherwise reach the real
+  `_rscript_purity` on empty RDS files. `guarded_repo` (declared): drops its own panel / JSON rewriting (the helper
+  covers it; its empty-byte panels would fail the re-hash).
 - F3 (Q-159REV Q2). `job_guard.env_lock(repo)` reads ENV_LOCK_TSV into {corename, libopenblas (name, version, sha256),
   packages}; missing / unreadable / not exactly one libopenblas_sha256 row / zero package rows / a duplicate package
   name → `JobGuardError("ENV_LOCK_UNREADABLE: …")`; the corename count check keeps its current message text.
   `expected_corename` delegates. `blas_violations(facts, pin, lock)` adds: lock libopenblas name ==
   `libopenblasp-r{pin}.so` and version == pin; sha256 of the pinned library == lock row; conda-meta (name, version, build,
   md5) set == lock package set (missing / extra / changed names, first 10 each). `PACKAGE_FIELDS = ("name", "version",
-  "build", "md5")`. Record: blas `sha256`, `n_packages`. LOCKED_PATHS change only in Range P.
+  "build", "md5")`. Record: blas `sha256`, `n_packages`. `env_lock(repo)` is read only inside `check`'s
+  `if blas_pinned:` branch (an unflagged guard reads no lock and no BLAS:
+  test_unflagged_guard_records_not_checked_and_reads_no_blas). LOCKED_PATHS change only in Range P.
 - F4 (Q-159REV Q3). run_susie_rss.R D-28 lift (DEC without ordinal). Under `--kriging-outlier-keys true` only:
   `error = function(e) { krig_err <<- conditionMessage(e); NULL }`; `d3$kriging_error` always written: null on success,
   the message on a kriging_rss error, `"kriging_rss returned no conditional_dist"` when krig lacks usable
@@ -383,11 +403,14 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
        `blas_violations` with the lock (signature change). No original expectation is weakened (each still asserts its
        original violation message); test_tg2's `corename rows` match unchanged.
     4. NCs (`$QB/nc_2.txt`, compile() in a fresh `python -B`): sha256 comparison removed → T-F3a fails; md5 dropped from
-       the tuple → T-F3b[md5] fails; ENV_LOCK_UNREADABLE wrapping removed → T-F3c fails (traceback, not the message).
+       the tuple → T-F3b[md5] fails; ENV_LOCK_UNREADABLE wrapping removed → T-F3c fails (traceback, not the message);
+       env_lock read moved above `if blas_pinned:` → test_unflagged_guard_records_not_checked_and_reads_no_blas fails.
     5. Run test_job_guard_env_lock.py, test_job_guard_blas.py, test_job_guard.py, test_in_job_gate.py (quick ids), and
        the heavy ids (T-F3e, test_real_job_env_passes_and_named_env_is_refused, test_env_lock_manifest_matches_the_job_env,
        test_in_job_gate heavy ids) in one sbatch `--constraint=cascadelake -t 1:00:00 --mem=16G`, junit
-       `$QB/m_guard_heavy.xml`. `$QB/check_M.py` over both XMLs (ledgers … M) PASS.
+       `$QB/m_guard_heavy.xml`; QUICK (`pytest tests/ta_r4 -m 'not r4_heavy'`) in a second sbatch (`-t 1:30:00
+       --mem=32G`), junit `$QB/m_QUICK.xml`. `$QB/check_M.py` over both XMLs (ledgers … M) PASS; NC: a copy of
+       m_QUICK.xml with one passed id marked failed → non-zero.
     6. Commit `feat(ta-r4-W3f): job guard checks the env lock's libopenblas sha256 and package list; named refusal on a
        missing lock (15.9b F3)` — explicit paths + STATE.md. Append `M\t<sha>\t0`.
   </action>
@@ -401,7 +424,7 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
 
 <task type="auto" tdd="true">
   <name>Task 3 (Range M2): FINAL refuses any non-HLA missing comparison panel and re-hashes panels, sumstats and catalogs first; FINAL fixtures get real inputs and manifests (F2)</name>
-  <files>src/python/ta_r4/run_aggregation.py, tests/ta_r4/test_final_cross_purity_inputs.py, tests/ta_r4/fixtures/final_inputs.py, tests/ta_r4/test_run_aggregation.py, tests/ta_r4/test_kriging_all_fits_and_aggregation_guard.py (+ test_confirmatory_completeness.py, test_qtl_coverage_at_aggregation.py, test_expected_fit_inventory.py only if the helper alone does not make them green)</files>
+  <files>src/python/ta_r4/run_aggregation.py, tests/ta_r4/test_final_cross_purity_inputs.py, tests/ta_r4/fixtures/final_inputs.py, tests/ta_r4/test_run_aggregation.py, tests/ta_r4/test_kriging_all_fits_and_aggregation_guard.py (+ conditional: test_confirmatory_completeness.py, test_qtl_coverage_at_aggregation.py, test_expected_fit_inventory.py, fixtures/make_fixture_repo.py)</files>
   <read_first>run_aggregation.py `_cross_purity`, `_Guard`, `run_aggregation`; verify_inputs.py; test_run_aggregation `build_tree`, `final_repo`, `_run`; test_kriging_all_fits_and_aggregation_guard `guarded_repo`; make_fixture_repo `write_fixture_lock`; test_reporting_widened `_cross_purity` call; $QB/fixture_sites_15_9b.tsv</read_first>
   <behavior>
     - T-F2a: FINAL fixture with one non-HLA comparison panel deleted → exit 3, stderr names fit and panel, output dir empty — for a fit with n_cs ≥ 1 and for one with n_cs == 0; DRAFT → exit 0, note panel_missing
@@ -409,20 +432,24 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
     - T-F2c (parametrized panel / fit panel / sumstats / catalog): one byte changed after its manifest row → FINAL exit 3 naming the path with expected and observed sha256, nothing written, recording purity and guard runners never called; a file absent from its manifest → exit 3 `not in manifest`
     - T-F2d: clean FINAL fixture: the set verified (wrapping verifier) == the set of panel / fit_panel / sumstats / catalog paths handed to the purity runner; DRAFT verifies nothing
     - T-F2e: `_cross_purity(tmp, fits, runner)` (default final) still returns note panel_missing for a missing panel (direct callers unchanged)
+    - T-F2f: empty plan (no fits, as in test_cs_cross_purity_resolution's stubbed run): verify_inputs.verify is never called and the run reaches build_tables (that test's exit 3 naming "bmi.EUR.BMI_5q13_3" unchanged)
   </behavior>
   <action>
-    1. `tests/ta_r4/fixtures/final_inputs.py` per <context> (write_final_inputs; panels for every CROSS_PURITY pair except
-       HLA comparators; sumstats; catalogs; checksum manifests at the locked manifest paths). Declared fixture updates
-       (ledger_M2 / redeclared_M2, reason F2): `final_repo` and `guarded_repo` call it before `write_fixture_lock`
-       (manifests committed in the lock commit); `_run` defaults FINAL runs to a fake guard_runner (rc 0) and fake
-       purity_runner (empty table) unless passed. Expectations of the affected tests unchanged.
-    2. Tests first → `$QB/red_3.txt` (with the fixture helper in place, the new ids fail for the stated reason; the
-       pre-existing FINAL fixture ids still pass on the unchanged code).
+    1. `tests/ta_r4/fixtures/final_inputs.py` per <context>: (a) JSON paths + panels / sumstats / catalogs + manifests,
+       (b) bin/r4_fire.sh, (c) git add + commit before `write_fixture_lock`. Declared fixture updates (ledger_M2 /
+       redeclared_M2, reason F2): `final_repo` calls it; `guarded_repo` drops its own panel / JSON rewriting; `_run`
+       defaults every mode to fake guard / purity runners unless passed. Expectations unchanged except counts that
+       follow from every fixture fit now being scored (e.g. T-E5's recorded events), each listed old → new in ledger_M2.
+    2. On the UNCHANGED run_aggregation.py, with the helper and `_run` defaults in place, run every pre-existing id
+       that uses final_repo, guarded_repo or `_run` → `$QB/m2_pre.xml`: all pass (the old code reads the JSON paths
+       (a), resolves the job env from (b), sees the locked paths tracked (c), and scores through the fake runners). A
+       failure = fix the helper, never the test. Then the new tests → `$QB/red_3.txt` (new ids fail for the stated reason).
     3. run_aggregation.py per <context> F2 design (`_cross_purity_plan`; `_cross_purity` executes it; FINAL panel refusal
-       from the plan before `_Guard`, `CrossPurityPanelMissing`; `_verify_final_inputs` via verify_inputs.verify; both
-       exit 3). Docstring exit list gains one clause each.
+       from the plan before `_Guard`, `CrossPurityPanelMissing`; `_verify_final_inputs` via verify_inputs.verify, only for non-empty
+       groups; both exit 3). Docstring exit list gains one clause each.
     4. NCs (`$QB/nc_3.txt`): refusal disabled → T-F2a fails; exemption keyed on region only → T-F2b fails; verification
-       skipped → T-F2c fails; verifier fed a hand-built list → T-F2d fails; refusal moved into `_cross_purity` → T-F2e fails.
+       skipped → T-F2c fails; verifier fed a hand-built list → T-F2d fails; refusal moved into `_cross_purity` → T-F2e fails;
+       verify called on an empty group → T-F2f fails.
     5. QUICK + PINS under Slurm (`-t 1:30:00 --mem=32G`, junit `$QB/m2_QUICK.xml`, `$QB/m2_PINS.xml`); test_reporting_widened,
        test_cs_cross_purity_resolution, test_sumstats_orient_consumers green unchanged. `$QB/check_M2.py` (ledgers … M M2)
        PASS; NC: a copy of m2_QUICK.xml with one passed id marked failed → non-zero.
@@ -687,8 +714,8 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
   <files>(none written by an executor; the orchestrator writes W3f-carter-15-9-Q-159REVQ-reply-<date>.txt only if asked)</files>
   <what-built>The banked narrow review and `$QB/open_rows_15_9b.tsv`.</what-built>
   <action>
-    Rule: if `$QB/open_rows_15_9b.tsv` has only its header, the orchestrator appends `Q11b\tskipped:no_open_rows\t0` to
-    `$Q9/progress_15_9.tsv` (in Range J's first commit-free step) and Range J proceeds; nothing is asked. Otherwise the
+    Rule: if `$QB/open_rows_15_9b.tsv` has only its header, the ORCHESTRATOR (not an executor) appends `Q11b\tskipped:no_open_rows\t0`
+    to `$Q9/progress_15_9.tsv` before it launches Range J, and Range J proceeds; nothing is asked. Otherwise the
     ORCHESTRATOR (never an agent, never auto mode) shows Carter the OPEN rows and asks line 1 = `Question Q-159REVQ
     (<date>): ` + `$QB/revq_question.txt`, options in order, none Recommended: 1. Hold — do not proceed to the FULL
     2. Accept as disclosed (no change) 3. Fix (give the instruction) 4. Other. An automatic first-option pick is Hold.
@@ -707,8 +734,8 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
   <files>(scratch only: $Q9/close.sh, $Q9/full_15_9.xml, $Q9/check_15_9.py, $Q9/reconcile_15_9.txt, $QB/diff_scope_15_9b.txt)</files>
   <action>
     Run the parent's Task 14 with these amendments:
-    1. Precondition: progress rows L M M2 N N2 O P Q with rc 0; Task 11b either `skipped:no_open_rows` (open_rows header
-       only) or a Q-159REVQ reply that gate_159b.sh passes with line 2 `Carter reply (verbatim, selected option): Accept
+    1. Precondition: progress rows L M M2 N N2 O P Q with rc 0; Task 11b either `skipped:no_open_rows` (row written by the
+       orchestrator; open_rows header only) or a Q-159REVQ reply that gate_159b.sh passes with line 2 `Carter reply (verbatim, selected option): Accept
        as disclosed (no change)` (slot filled with the resume-message sha256; NCs exit 2). Else STOP.
     2. Diff scope: `git diff --name-only $(cat $QB/start_15_9b.txt) HEAD` ⊆ (this plan's files_modified with `<date>`
        matched as a glob) ∪ (test files named in ledger_{M,M2,N,N2,P,Q} and redeclared_*). Write the comparison to
