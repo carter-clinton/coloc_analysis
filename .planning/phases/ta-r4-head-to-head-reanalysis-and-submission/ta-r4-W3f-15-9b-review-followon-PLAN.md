@@ -281,7 +281,9 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
   `_fit_input_problems` finds no mismatch; writes non-empty, distinct bytes for the fit panel, the CROSS_PURITY
   comparison panel (HLA comparator excepted), the fit sumstats (`paths.sumstats_path`) and the region catalog; writes
   the checksum manifests at their locked paths (`paths.panel_manifest_path(arm, "EUR")`, `verify_inputs.SUMSTATS`,
-  `verify_inputs.CATALOGS`, in the columns verify_inputs reads); (b) copies `bin/r4_fire.sh` from REPO_ROOT (`_Guard`
+  `verify_inputs.CATALOGS`, in the columns verify_inputs reads; the sumstats manifest has one row per DISTINCT
+  `paths.sumstats_path(trait, "EUR", fit_arm)` — with EAFQC_ARM_REFERENCE None the EUR arms share a path — so
+  verify_inputs never sees conflicting rows); (b) copies `bin/r4_fire.sh` from REPO_ROOT (`_Guard`
   → `job_env` reads its `R4_CONDA_PREFIX=` line; it is not in make_fixture_repo.COPY_FILES); (c) `git add` the
   manifests and `bin/r4_fire.sh` and commits, so every locked path is tracked before the lock commit (else the lock
   gate makes output_status DRAFT and FINAL tests get rc 2). `_run` in test_run_aggregation defaults, in every mode
@@ -289,7 +291,8 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
   *, rscript, **kw) ->` empty table, as `_recorders` in test_kriging_all_fits_and_aggregation_guard) unless the test
   passes its own: with (a) every fixture fit is scored, and a DRAFT run on final_repo would otherwise reach the real
   `_rscript_purity` on empty RDS files. `guarded_repo` (declared): drops its own panel / JSON rewriting (the helper
-  covers it; its empty-byte panels would fail the re-hash).
+  covers it; its empty-byte panels would fail the re-hash); its COPY_FILES monkeypatch for bin/r4_fire.sh may be kept
+  or dropped (the helper's copy is byte-identical).
 - F3 (Q-159REV Q2). `job_guard.env_lock(repo)` reads ENV_LOCK_TSV into {corename, libopenblas (name, version, sha256),
   packages}; missing / unreadable / not exactly one libopenblas_sha256 row / zero package rows / a duplicate package
   name → `JobGuardError("ENV_LOCK_UNREADABLE: …")`; the corename count check keeps its current message text.
@@ -438,12 +441,20 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
     1. `tests/ta_r4/fixtures/final_inputs.py` per <context>: (a) JSON paths + panels / sumstats / catalogs + manifests,
        (b) bin/r4_fire.sh, (c) git add + commit before `write_fixture_lock`. Declared fixture updates (ledger_M2 /
        redeclared_M2, reason F2): `final_repo` calls it; `guarded_repo` drops its own panel / JSON rewriting; `_run`
-       defaults every mode to fake guard / purity runners unless passed. Expectations unchanged except counts that
-       follow from every fixture fit now being scored (e.g. T-E5's recorded events), each listed old → new in ledger_M2.
-    2. On the UNCHANGED run_aggregation.py, with the helper and `_run` defaults in place, run every pre-existing id
-       that uses final_repo, guarded_repo or `_run` → `$QB/m2_pre.xml`: all pass (the old code reads the JSON paths
-       (a), resolves the job env from (b), sees the locked paths tracked (c), and scores through the fake runners). A
-       failure = fix the helper, never the test. Then the new tests → `$QB/red_3.txt` (new ids fail for the stated reason).
+       defaults every mode to fake guard / purity runners unless passed. The ONE declared expectation change, applied
+       before step 2: test_kriging_all_fits_and_aggregation_guard.py::test_te5_final_guards_each_fit_arm_before_its_first_rscript
+       (it pins GUARDED / CUR0 only; with the helper every fixture fit is scored on the old code). New expectations,
+       all derived from the fixture, none hard-coded: scored arms = the CROSS_PURITY fit arms (in CROSS_PURITY order)
+       that have a non-HLA-comparator fit; len(rs) = their fits over CUR0–CUR2 + NC_ABO minus early exits and the
+       HLA-exempt fits; `want` keyed on those arms; head[2] == "# guard=passed " + ",".join(those arms); the
+       guard-before-first-Rscript assertion kept. te5 is a parent-ledger `new` id → listed in redeclared_M2 (reason F2),
+       not in ledger_M2. (On today's build_tree, fits exist for A2_identity and A3_1kg on all four regions, plus one
+       A3_ukb HLA_6p21 fit that is exempt, so the derived header is `A2_identity,A3_1kg` and len(rs) is 2 × 15 = 30.
+       If the executor finds more arms with fits, the derivation follows the fixture.)
+    2. On the UNCHANGED run_aggregation.py, with the helper, the `_run` defaults and the te5 update in place, run every
+       pre-existing id that uses final_repo, guarded_repo or `_run` → `$QB/m2_pre.xml`: all pass (the old code reads
+       the JSON paths (a), resolves the job env from (b), sees the locked paths tracked (c), and scores through the fake
+       runners). For every id other than te5, a failure = fix the helper, never the test. Then the new tests → `$QB/red_3.txt` (new ids fail for the stated reason).
     3. run_aggregation.py per <context> F2 design (`_cross_purity_plan`; `_cross_purity` executes it; FINAL panel refusal
        from the plan before `_Guard`, `CrossPurityPanelMissing`; `_verify_final_inputs` via verify_inputs.verify, only for non-empty
        groups; both exit 3). Docstring exit list gains one clause each.
