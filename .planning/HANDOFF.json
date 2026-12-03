@@ -1,7 +1,7 @@
 {
   "status_PRIOR_2026_11_26": "W3f 15.7j COMPLETE 2026-11-25 (99ab219d review + records commit); 15.8 planned (W3f157_* items); W4a depends_on left for 15.8f; decision_rules.yaml locked: false; nothing pushed (last push 892c4443).",
   "version": "1.0",
-  "timestamp": "2026-12-02T11:10:00-05:00",
+  "timestamp": "2026-12-03T09:35:00-05:00",
   "phase": "ta-r4",
   "phase_name": "ta-r4-head-to-head-reanalysis-and-submission",
   "phase_dir": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission",
@@ -590,9 +590,9 @@
   ],
   "resume_entry_point_PRIOR_2026_11_09": "Resume session b1f97279 (inside tmux on login01): `claude --resume b1f97279-8c68-4ff1-82f1-7f863029cf07`, then: you were interrupted mid-15.5 at the asthma.EUR build check; continue. Fallback (fresh session): /gsd-execute-phase ta-r4-head-to-head-reanalysis-and-submission -> 15.5, reusing the WIP in ta_r4_w3f_15_5_in_progress after verifying it.",
   "timestamp_reason_2026_11_17": "session c8312220 close: 15.5a planned/checked/committed; executor mid-Task 1",
-  "headline": "TRACK A ta-r4 W3f 15.9 IN PROGRESS: Ranges A-F done + Q-159WORD answered 'Approve as written' (reply f00d4ee2); Range H (insert the 5 approved passages, test W, 2 declared spec updates) RUNNING in a background agent at close; then I (Codex brief-blind review), J (single FULL cascadelake), K (close).",
+  "headline": "ta-r4 W3f 15.9b (review follow-on for F2-F5): plan drafted, plan-check round 1 = BLOCK; revision was in progress in a planner subagent at session close (dies with the session). Carter Q-159REV (1089f5f5) + Q-159REVINT (9ca4465d) answered. No code changed since 9e7849b1; nothing running.",
   "headline_PRIOR_2026_11_25": "ta-r4 W3f 15.7h2: exact credible-set purity on the scored matrix (Carter Q-PURITY A), k2d identity panels skip mapping + 56G (Q-MEMK2D), asthma DROPPED from the region-contribution proxy (Carter 2026-11-22: legacy catalog carries superseded GRCh38 asthma positions -> corrected-asthma repro fits mix builds). Production variants_r4 verified GRCh37 in 31/31 regions (Slurm 2039532, manifests/w3f_157h2_build_check.tsv). 12 asthma pilot fits (24 files) ran = pre-lock pilot fits for 15.7i. Next 15.7i -> 15.7j, chain stops before W4a-T3.",
-  "status": "15.9 Range H in progress (uncommitted DRAFT + test edits in tree are Range H's work, not stray). Pushed to origin through f591ea86 on Carter's word; f00d4ee2 onward NOT pushed.",
+  "status": "15.9b planning: plan DRAFT committed pre-revision; revise per PLAN-CHECK-1 then re-check, then execute L..Q, then parent J (FULL) and K (close).",
   "status_PRIOR_2026_11_25": "W3f 15.7h2 IN CLOSE: Task 1-2 committed (688a6220 DEC 1d, 4f3d692a tests, dd5eb803 manifest + build check + proxy without asthma); FULL Slurm 2039942 (close_15_7h2) RUNNING since ~18:20, ~2 h; executor subagent of session c8312220 will reconcile per id vs full_15_7h.xml (target 2,691 = 2,638P/53S/0F) and write LOG/STATE/PLAN-INDEX/SUMMARY. 12 commits ahead of origin (last push 892c4443). Slurm survives a disconnect; the executor does NOT.",
   "ta_r4_w3f_15_5a": {
     "plan": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-catalog-dupkey-producer-and-guard-PLAN.md",
@@ -613,10 +613,11 @@
     ]
   },
   "resume_on_reconnect": [
-    "Check whether the Range H background agent is still alive: git log --oneline -5 (look for a Range H insertion commit after f00d4ee2), squeue -u $USER, tail data/r4/tmp/w3f/q159/progress_15_9.tsv (an 'H' row = done).",
-    "If no H row and the session died: the tree may hold partial Range H edits (osf-amendment-r4-DRAFT.md, tests/ta_r4/test_eaf_qc_disclosure.py, test_prelock_pilot_fits.py, maybe test_prelock_disclosure_15_9.py). Inspect diffs vs $Q9/word_15_9 passages; either have a fresh general-purpose agent finish Task 12 from the current tree or `git restore` those exact paths (never .config.json) and re-run Range H from scratch. Do NOT re-ask Carter: Q-159WORD is answered.",
-    "Then run Ranges I, J, K one general-purpose agent each (see the plan; brief each with carry-forward notes in ta_r4_w3f_15_9_progress).",
-    "Push only on Carter's word; never OSF/lock/production fire; decision_rules.yaml locked: false, n_regions_min 7."
+    "Run ListAgents + git log --oneline -5 + squeue -u $USER; confirm no other live session (pgrep -u ckclinto -af claude).",
+    "Check whether the plan file changed after its DRAFT commit (git diff --stat on ta-r4-W3f-15-9b-review-followon-PLAN.md). If revised and complete vs the 15 items in PLAN-CHECK-1, keep; if partial, git restore it and re-revise.",
+    "Revise the plan with a gsd-planner agent: brief = PLAN-CHECK-1.md items 1-15 + Q-159REVINT answers (pin both reply sha256 in gate_159b.sh). Then re-run gsd-plan-checker; iterate to PASS/FLAG-only.",
+    "Execute ranges L, M, M2, N, N2, O with one general-purpose agent each; at the O STOP ask Carter Q-159REVWORD via AskUserQuestion (Hold first), write the reply file, then P, Q (STOP if OPEN), then parent Range J (FULL) and K.",
+    "Do NOT re-ask Q-159REV or Q-159REVINT. Push only on Carter word; never OSF/lock/production fire; config/ta_r4 locked: false; n_regions_min 7."
   ],
   "resume_on_reconnect_PRIOR_2026_11_25": [
     "Reattach: login02 `tmux attach -t coloc`; if dead `claude --resume c8312220-f76b-46f3-96cc-4d31344a5b63`. Trust `git log --oneline -12` + this file over your context (a resumed session once loaded a stale transcript branch).",
@@ -625,7 +626,7 @@
     "Then 15.7i (pilot-fit disclosure recount incl. 12 fits; STOP for Carter v3 only if the numbers differ from v2), then 15.7j. Stop before W4a-T3 lock (Carter).",
     "Push only when Carter asks (he has approved pushing verified plan sets; last push 892c4443)."
   ],
-  "resume_entry_point": "HANDOFF.json ta_r4_w3f_15_9_progress + resume_on_reconnect; STATE.md top block; plan ta-r4-W3f-15-9-prelock-fixups-PLAN.md Task 12 onward.",
+  "resume_entry_point": ".planning/HANDOFF.json ta_r4_w3f_15_9b + resume_on_reconnect; STATE.md 2026-12-03 RESUME HERE block",
   "headline_PRIOR_2026_11_17": "ta-r4 W3f: 15.5 stopped at Rule-4 (r4 catalogs duplicate CHR:POS:REF:ALT under 2 SNP_IDs; 248,257 extra rows / 877,756). Carter chose option 1 (fix both ends) 2026-11-17. Plan 15.5a written, plan-checker FLAG fixed, committed 79ff8dc2. Executor RUNNING as a subagent of session c8312220 (NOT tmux) — at Task 1 RED (18 failing tests in data/r4/tmp/w3f/dupkey/red_t1.txt, 23:46); DEC committed c6c450fc. No Slurm jobs queued at close. Local 2 ahead of origin (not pushed — push forbidden inside 15.5a).",
   "status_PRIOR_2026_11_17": "15.5a IN PROGRESS (Task 1 of 3). 15.5 remainder + 15.6 wait on it.",
   "resume_on_reconnect_PRIOR_2026_11_17": [
@@ -948,5 +949,24 @@
     ],
     "minor_noted": "job_guard missing env-lock manifest raises uncaught FileNotFoundError (still non-zero) - clarity only, unfixed"
   },
-  "next_step_2026_12_03": "Carter answered the 4 open 15.9 review findings (Q-159REV, W3f-carter-15-9-Q-159REV-reply-2026-12-03.txt): F2 FINAL refuses a missing panel + verifies pinned sha256 of panels/sumstats/catalogs; F3 env_lock_r_coloc_job.tsv into LOCKED_PATHS + guard checks libopenblas sha256 and package list; F4 kriging error text kept in fit JSON, failures counted in the kriging table, FINAL proceeds; F5 R9 extended: no-shared-variant A1, coloc.abf error, failed QTL fallback -> method none with reason, in denominators, disclosed. NEXT: plan a 15.9 follow-on range (code + tests + any DRAFT wording change shown to Carter once), then Range J single FULL (cascadelake >=128G), Range K close, then W4a-T3 lock presentation. Use general-purpose agents per step range."
+  "next_step_2026_12_03": "Carter answered the 4 open 15.9 review findings (Q-159REV, W3f-carter-15-9-Q-159REV-reply-2026-12-03.txt): F2 FINAL refuses a missing panel + verifies pinned sha256 of panels/sumstats/catalogs; F3 env_lock_r_coloc_job.tsv into LOCKED_PATHS + guard checks libopenblas sha256 and package list; F4 kriging error text kept in fit JSON, failures counted in the kriging table, FINAL proceeds; F5 R9 extended: no-shared-variant A1, coloc.abf error, failed QTL fallback -> method none with reason, in denominators, disclosed. NEXT: plan a 15.9 follow-on range (code + tests + any DRAFT wording change shown to Carter once), then Range J single FULL (cascadelake >=128G), Range K close, then W4a-T3 lock presentation. Use general-purpose agents per step range.",
+  "headline_PRIOR_2026_12_03": "TRACK A ta-r4 W3f 15.9 IN PROGRESS: Ranges A-F done + Q-159WORD answered 'Approve as written' (reply f00d4ee2); Range H (insert the 5 approved passages, test W, 2 declared spec updates) RUNNING in a background agent at close; then I (Codex brief-blind review), J (single FULL cascadelake), K (close).",
+  "status_PRIOR_2026_12_03": "15.9 Range H in progress (uncommitted DRAFT + test edits in tree are Range H's work, not stray). Pushed to origin through f591ea86 on Carter's word; f00d4ee2 onward NOT pushed.",
+  "resume_on_reconnect_PRIOR_2026_12_03": [
+    "Check whether the Range H background agent is still alive: git log --oneline -5 (look for a Range H insertion commit after f00d4ee2), squeue -u $USER, tail data/r4/tmp/w3f/q159/progress_15_9.tsv (an 'H' row = done).",
+    "If no H row and the session died: the tree may hold partial Range H edits (osf-amendment-r4-DRAFT.md, tests/ta_r4/test_eaf_qc_disclosure.py, test_prelock_pilot_fits.py, maybe test_prelock_disclosure_15_9.py). Inspect diffs vs $Q9/word_15_9 passages; either have a fresh general-purpose agent finish Task 12 from the current tree or `git restore` those exact paths (never .config.json) and re-run Range H from scratch. Do NOT re-ask Carter: Q-159WORD is answered.",
+    "Then run Ranges I, J, K one general-purpose agent each (see the plan; brief each with carry-forward notes in ta_r4_w3f_15_9_progress).",
+    "Push only on Carter's word; never OSF/lock/production fire; decision_rules.yaml locked: false, n_regions_min 7."
+  ],
+  "resume_entry_point_PRIOR_2026_12_03": "HANDOFF.json ta_r4_w3f_15_9_progress + resume_on_reconnect; STATE.md top block; plan ta-r4-W3f-15-9-prelock-fixups-PLAN.md Task 12 onward.",
+  "ta_r4_w3f_15_9b": {
+    "plan": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9b-review-followon-PLAN.md (795 lines, pre-revision DRAFT, plan-check BLOCK)",
+    "plan_check_1": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9b-PLAN-CHECK-1.md (15 required revisions: 2 BLOCK, 8 FLAG, 5 nit)",
+    "replies": {
+      "Q-159REV": "W3f-carter-15-9-Q-159REV-reply-2026-12-03.txt sha256 bc28170e4b1a715314c0be86dfefb6c4beadc5e19c940ed02389c69d92054ec9 (1089f5f5): F2 Refuse+verify hashes; F3 Freeze+check digest; F4 Keep error, count it; F5 Extend R9 record none",
+      "Q-159REVINT": "W3f-carter-15-9-Q-159REVINT-reply-2026-12-03.txt sha256 55b6adc553b3a6743190f3074c71e1fe6a082f5663921ecbc47674213b6480b5 (9ca4465d): F2 HLA 5 fits named exemption (no_comparator_panel); F5 none rows like R9 (drop tables + exact coverage, no rate denominator); F5 QTL none only for data outcomes (coloc.abf error)"
+    },
+    "ranges": "L gate+DEC+inventories+commit plan; M F3 (guard digest+package list; env lock enters LOCKED_PATHS only in P); M2 F2 (own range per check item 1); N F4 (+repro, R_CODE_REF re-pin); N2 F5; O wording package + blocking STOP Q-159REVWORD (Hold first; orchestrator asks Carter); P insert + LOCKED_PATHS same commit + test W2; Q narrow Codex review + conditional blocking STOP; then parent J (single FULL cascadelake 160G 9h) and K (close)",
+    "executor_model": "one general-purpose agent per range"
+  }
 }

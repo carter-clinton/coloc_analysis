@@ -26,7 +26,11 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-02 (late morning) — **TRACK A ta-r4: W3f 15.9 Ranges A–F done; Carter Q-159WORD = "Approve as written" (f00d4ee2); Range H (insert 5 passages) RUNNING in a background agent at session close. NEXT = finish H, then I (Codex review), J (single FULL), K (close). Pushed through f591ea86; f00d4ee2+ NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-03 (morning) — **TRACK A ta-r4: W3f 15.9b (review follow-on, F2–F5) PLANNING. Carter Q-159REV (1089f5f5) and Q-159REVINT (9ca4465d) answered; plan DRAFT committed pre-revision; plan-check round 1 = BLOCK (15 items, ta-r4-W3f-15-9b-PLAN-CHECK-1.md); revision was running in a planner subagent at close (lost if the session dropped). Nothing running; no code changed since 9e7849b1; not pushed past f591ea86.** (★ RESUME HERE — LATEST ★)
+
+- Next: revise plan per PLAN-CHECK-1 (+ Q-159REVINT), re-check to PASS, execute L, M, M2, N, N2, O (STOP Q-159REVWORD), P, Q, then parent J (single FULL) and K. Detail: HANDOFF.json `ta_r4_w3f_15_9b`, `resume_on_reconnect`.
+
+## 2026-12-02 (late morning) — **TRACK A ta-r4: W3f 15.9 Ranges A–F done; Carter Q-159WORD = "Approve as written" (f00d4ee2); Range H (insert 5 passages) RUNNING in a background agent at session close. NEXT = finish H, then I (Codex review), J (single FULL), K (close). Pushed through f591ea86; f00d4ee2+ NOT pushed.** (SUPERSEDED by 2026-12-03 above)
 
 - Plan ta-r4-W3f-15-9-prelock-fixups-PLAN.md (43a8e57d). Progress: data/r4/tmp/w3f/q159/progress_15_9.tsv (A…F rows; an H row = Range H done).
 - Code done: R9 ladder_exhausted + kriging keys (run_susie_rss.R, R_CODE_REF 54fc98c), R1 effective priors + coloc_susie_error none (trait-pair; QTL_A3/A2 opt-in), R5 guard corename refusal + final cross-purity under guard, R4 round-trip readers, R6 820-fit inventory, kriging_all_fits table, cs_cross_purity header.
@@ -3051,7 +3055,8 @@ The following narrative reflects the project state immediately before the 2026-0
 Phase: 02 (3-way-qtl-colocalization) — RECOVERY Stage 2 narrow validation COMPLETE, awaiting user LSF fire
 Plan: RECOVERY — `.planning/phases/02-3-way-qtl-colocalization/RECOVERY_PLAN.md` (4 stages; Stages 1, 1d, 3-first-pass, 2-narrow DONE)
 Status: recovery_stage_2_awaiting_fire -> Carter fires production re-fit -> Stage 4 (CP#1-final decision)
-Last activity: 2026-12-02 (latest) - SESSION CLOSE: 15.9 A–F done, Q-159WORD approved (f00d4ee2), Range H running; next H→I→J→K.
+Last activity: 2026-12-03 (latest) - SESSION CLOSE: 15.9b planned; plan-check BLOCK, revision pending; Q-159REV + Q-159REVINT recorded.
+Last activity (PRIOR): 2026-12-02 - SESSION CLOSE: 15.9 A–F done, Q-159WORD approved (f00d4ee2), Range H running; next H→I→J→K.
 Last activity (PRIOR): 2026-12-01 night - 15.9 decisions all recorded (5c2bc705); next = plan 15.9.
 Last activity (PRIOR): 2026-12-01 (latest) - SESSION CLOSE: 15.8 closed; next = plan 15.9 (10 open pre-lock items, decisions batched); 21 commits not pushed.
 Last activity (PRIOR): 2026-11-29 04:35 (latest) - SESSION CLOSE: 15.8f4 complete (120e17d3); Carter Q-158DISC Approve; 15.8g running; not pushed.
