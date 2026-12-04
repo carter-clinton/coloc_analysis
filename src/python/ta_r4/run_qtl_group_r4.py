@@ -1,8 +1,9 @@
 """Run every config/ta_r4/qtl_manifest.tsv row of one (qtl_arm, region, source, qtd) group (W3e; D-02, D-06, D-22).
 
 Per row: run_qtl_coloc.R (the arm's flags); when either side has 0 credible sets, the labelled fallback_abf from
-run_coloc_pair_r4.R --mode qtl_abf on the same bridged variant set. Row JSONs are {out_dir}/{qtl_row_id}.json; the
-group ends with a coverage check against the manifest (exit 1 on any missing or extra row).
+run_coloc_pair_r4.R --mode qtl_abf on the same bridged variant set. Row JSONs are {out_dir}/{qtl_row_id}.json (a
+row's earlier JSON is removed before the row is run); the group exits 1 when any row failed, and on a coverage check
+against the manifest (any missing or extra row).
 """
 from __future__ import annotations
 
@@ -166,8 +167,10 @@ def _best_pp(summary):
 
 
 def run_row(qtl_arm, row, region_id, odir, tmpdir, pri, sdy, run=subprocess.run):
-    """Write {odir}/{qtl_row_id}.json. Returns the method, or None when the row failed (no JSON is written)."""
+    """Write {odir}/{qtl_row_id}.json. Returns the method, or None when the row failed (no JSON is left: an earlier
+    run's JSON of this row is removed before the row is run)."""
     rid = row["qtl_row_id"]
+    Path(odir, f"{rid}.json").unlink(missing_ok=True)
     tmp_q, tmp_a = f"{tmpdir}/{rid}.qtl.json", f"{tmpdir}/{rid}.abf.json"
     argv = qtl_command(qtl_arm, row, tmp_q, sdy)
     p = run(argv, capture_output=True, text=True)
@@ -389,12 +392,16 @@ def main(argv=None):
         sys.stderr.write(f"[run_qtl_group_r4] InputIntegrityError: {e}\n")
         return 1
     print(f"[run_qtl_group_r4] {a.qtl_arm} {a.region} {a.source} {a.qtd} methods={counts}")
+    failed = counts.get(None, 0)
+    if failed:
+        sys.stderr.write(f"[run_qtl_group_r4] ROW FAILED n={failed}\n")
     if missing or extra:
         sys.stderr.write(f"[run_qtl_group_r4] COVERAGE FAILED missing={len(missing)} extra={len(extra)}\n")
         for i in missing:
             sys.stderr.write(f"  missing {i}\n")
         for i in extra:
             sys.stderr.write(f"  extra {i}\n")
+    if failed or missing or extra:
         return 1
     if a.done:
         Path(a.done).write_text(json.dumps({"methods": counts, "n_rows": sum(counts.values())}) + "\n")
