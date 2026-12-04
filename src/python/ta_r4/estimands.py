@@ -121,11 +121,13 @@ def fit_frame(records) -> pd.DataFrame:
                     "min_abs_corr_sweep": d.get("min_abs_corr_sweep") or [],
                     "n_tested": _num(d3.get("n_tested")),
                     "has_outlier_keys": "outlier_keys" in d3,
-                    "outlier_keys": d3.get("outlier_keys")})
+                    "outlier_keys": d3.get("outlier_keys"),
+                    "has_kriging_error": "kriging_error" in d3,
+                    "kriging_error": d3.get("kriging_error")})
     return pd.DataFrame(out, columns=["arm", "trait", "ancestry", "region_safe", "status", "n_cs", "cs_sizes",
                                       "lambda_hat", "kriging_n_outliers", "kriging_max_logLR", "ld_allele_exact",
                                       "ld_allele_flipped", "L_saturated", "min_abs_corr_sweep", "n_tested",
-                                      "has_outlier_keys", "outlier_keys"])
+                                      "has_outlier_keys", "outlier_keys", "has_kriging_error", "kriging_error"])
 
 
 def load_fits(repo, inventory=None):
@@ -434,15 +436,17 @@ def e5_diagnostics(fits) -> pd.DataFrame:
 
 
 KRIGING_COLS = ("arm", "trait", "ancestry", "region_safe", "exploratory", "status", "n_tested", "n_outliers",
-                "outlier_keys", "note")
-KRIGING_REFUSED = ("no_outlier_keys", "outlier_keys_count_mismatch")  # FINAL refuses these notes
+                "outlier_keys", "kriging_error", "note")
+KRIGING_REFUSED = ("no_outlier_keys", "outlier_keys_count_mismatch", "no_kriging_error")  # FINAL refuses these notes
 
 
 def kriging_all_fits(fits, inventory=None) -> pd.DataFrame:
     """kriging_rss outliers of every fit: one row per row of `fits` (load_fits over the inventory, in its order).
     outlier_keys sorted and ';'-joined ('' for none). note: the status of an early exit or a missing fit,
-    kriging_failed (outlier_keys null), no_outlier_keys (field absent: fit made without --kriging-outlier-keys) or
-    outlier_keys_count_mismatch (len(outlier_keys) != n_outliers or n_outliers > n_tested); NA counts on any note."""
+    kriging_failed (outlier_keys null; kriging_error the producer's message), no_kriging_error (outlier_keys null and
+    no kriging_error field: fit made before the field existed), no_outlier_keys (field absent: fit made without
+    --kriging-outlier-keys) or outlier_keys_count_mismatch (len(outlier_keys) != n_outliers or n_outliers > n_tested);
+    NA counts on any note; kriging_error '' except on kriging_failed."""
     keys = list(zip(fits.arm, fits.trait, fits.ancestry, fits.region_safe))
     if inventory is None:
         expl = [pd.NA] * len(keys)
@@ -453,20 +457,28 @@ def kriging_all_fits(fits, inventory=None) -> pd.DataFrame:
     out = []
     for f, e in zip(fits.itertuples(), expl):
         r = {"arm": f.arm, "trait": f.trait, "ancestry": f.ancestry, "region_safe": f.region_safe, "exploratory": e,
-             "status": f.status, "n_tested": pd.NA, "n_outliers": pd.NA, "outlier_keys": pd.NA, "note": ""}
+             "status": f.status, "n_tested": pd.NA, "n_outliers": pd.NA, "outlier_keys": pd.NA, "kriging_error": "",
+             "note": ""}
         k, n, nt = f.outlier_keys, f.kriging_n_outliers, f.n_tested
         if f.status in EARLY_EXIT or f.status == "missing":
             r["note"] = f.status
         elif not f.has_outlier_keys:
             r["note"] = "no_outlier_keys"
+        elif k is None and not f.has_kriging_error:
+            r["note"] = "no_kriging_error"
         elif k is None:
-            r["note"] = "kriging_failed"
+            r.update(note="kriging_failed", kriging_error=f.kriging_error or "")
         elif not isinstance(k, list) or math.isnan(n) or math.isnan(nt) or len(k) != n or n > nt:
             r["note"] = "outlier_keys_count_mismatch"
         else:
             r.update(n_tested=int(nt), n_outliers=int(n), outlier_keys=";".join(sorted(k)))
         out.append(r)
     return pd.DataFrame(out, columns=list(KRIGING_COLS)).astype({"n_tested": "Int64", "n_outliers": "Int64"})
+
+
+def kriging_failed_count(kriging) -> str:
+    """The kriging_all_fits header count: `n_kriging_failed=<k> of <n> fits` (k = rows with note kriging_failed)."""
+    return f"n_kriging_failed={int((kriging.note == 'kriging_failed').sum())} of {len(kriging)} fits"
 
 
 def min_abs_corr_sweep(fits) -> pd.DataFrame:

@@ -1429,9 +1429,10 @@ d2 <- list(
 )
 
 # D3 -- LD quality via kriging_rss (never serialize ggplot -- Pitfall 8)
+krig_err <- NULL
 krig <- tryCatch(
   susieR::kriging_rss(z = subset$z, R = R, n = mean_n),
-  error = function(e) NULL
+  error = function(e) { krig_err <<- conditionMessage(e); NULL }
 )
 d3 <- if (!is.null(krig)) {
   # susieR::kriging_rss returns $conditional_dist (not $conc) in susieR >= 0.12
@@ -1457,9 +1458,11 @@ if (kriging_outlier_keys) {
                toupper(trimws(as.character(subset$REF))), toupper(trimws(as.character(subset$ALT))), sep = ":")
     d3$outlier_keys <- I(sort(k[which(conc_k$logLR > 2 & abs(conc_k$z) > 2)], method = "radix"))
     d3$n_tested <- nrow(subset)
+    d3$kriging_error <- NA_character_
   } else {
     d3$outlier_keys <- NA
     d3$n_tested <- NA_integer_
+    d3$kriging_error <- krig_err %||% "kriging_rss returned no conditional_dist"
   }
 }
 

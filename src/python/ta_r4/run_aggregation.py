@@ -8,7 +8,8 @@ QTL arm's summary or tier table is missing or its rows (or the QTL_A3 JSON docs)
 by id, or if FINAL and a cross-purity fit's JSON records a catalog or panel other than the one it is resolved with,
 or if FINAL and a fit of config/ta_r4/expected_fits.tsv has no JSON, a fit JSON is outside it or a fit that is not an
 early exit has no RDS (DRAFT lists them and builds the fit tables over the inventory), or if FINAL and a fit's kriging
-outlier_keys are absent or do not match its counts (estimands.KRIGING_REFUSED), or if FINAL and a fit's cross-purity
+outlier_keys are absent or do not match its counts, or are null without the producer's kriging_error field
+(estimands.KRIGING_REFUSED; kriging_failed is shown and counted, not refused), or if FINAL and a fit's cross-purity
 comparison panel is missing (the D-24 A3_ukb HLA_6p21 fits excepted: note no_comparator_panel), or if FINAL and an LD
 panel, summary-statistics file or variant catalog cross-purity will read is not in its checksum manifest or does not
 hash to it (ta_r4.verify_inputs; checked before any guard call or Rscript), or if FINAL and the job guard refuses
@@ -677,6 +678,8 @@ def run_aggregation(repo, out_dir, *, draft=False, purity_runner=_rscript_purity
     for name in TABLES:
         with open(out_dir / f"{name}.tsv", "w") as fh:
             fh.write(head + (f"# {TABLE_NOTES[name]}\n" if name in TABLE_NOTES else ""))
+            if name == "kriging_all_fits":
+                fh.write(f"# {estimands.kriging_failed_count(tables[name])}\n")
             tables[name].to_csv(fh, sep="\t", index=False, na_rep="NA")
     return 0
 

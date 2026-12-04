@@ -20,7 +20,7 @@ from ta_r4 import estimands, expected_fits, paths
 
 PRE_159E_REF = "ce9edfd05143745319133c60aec4809f09bf4108"  # HEAD before Range E
 KCOLS = ["arm", "trait", "ancestry", "region_safe", "exploratory", "status", "n_tested", "n_outliers", "outlier_keys",
-         "note"]
+         "kriging_error", "note"]
 RES = "data/r4/results"
 FIT = f"{RES}/A3_1kg/fine_mapping/susie/asthma.EUR.CUR0.json"
 
@@ -135,10 +135,11 @@ def test_te3_early_exits_get_their_status_and_na_counts():
 
 
 def test_te3_kriging_failed_is_a_note_not_an_error(tmp_path):
-    t = _table([{"status": "ok", "d3_ld_quality": {"n_outliers": None, "outlier_keys": None, "n_tested": None}}])
+    t = _table([{"status": "ok", "d3_ld_quality": {"n_outliers": None, "outlier_keys": None, "n_tested": None,
+                                                   "kriging_error": "kriging_rss failed"}}])
     assert t.note.tolist() == ["kriging_failed"] and t.n_tested.isna().all() and t.n_outliers.isna().all()
     repo = final_repo(tmp_path)
-    _set_d3(repo, FIT, n_outliers=None, outlier_keys=None, n_tested=None)
+    _set_d3(repo, FIT, n_outliers=None, outlier_keys=None, n_tested=None, kriging_error="kriging_rss failed")
     out = tmp_path / "out"
     assert _run(repo, out) == 0
     row = _read(out / "kriging_all_fits.tsv").set_index(["arm", "trait", "region_safe"]).loc[
