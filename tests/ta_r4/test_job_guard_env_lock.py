@@ -192,3 +192,34 @@ def test_tf3e_real_job_env_passes_the_real_lock_and_one_changed_md5_refuses_it(t
     with pytest.raises(job_guard.JobGuardError, match=r"conda-meta packages differ from the env lock.*r-base"):
         job_guard.check(REPO_ROOT, ARM, _digest(), environ=env, cpuinfo=CASCADELAKE, record_dir=tmp_path / "rec2",
                         label=LABEL, blas_pinned=True)
+
+
+# ---- T-F3f: the env lock is frozen at the lock commit (Range P, Q-159REVWORD) ----------------------------------------
+
+def test_tf3f_env_lock_is_a_locked_path_and_a_post_lock_edit_is_drift(tmp_path):
+    from .fixtures.make_fixture_repo import git, write_fixture_lock
+
+    assert job_guard.ENV_LOCK_TSV in r4_lock_gate.LOCKED_PATHS
+    repo = tmp_path / "repo"
+    (repo / "config/ta_r4").mkdir(parents=True)
+    for n in r4_lock_gate.LOCKABLE:
+        (repo / f"config/ta_r4/{n}.yaml").write_text("locked: false\n")
+    lock = repo / job_guard.ENV_LOCK_TSV
+    lock.parent.mkdir(parents=True)
+    shutil.copy2(REPO_ROOT / job_guard.ENV_LOCK_TSV, lock)
+    git(repo, "init", "-q")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "init")
+    write_fixture_lock(repo)
+    r4_lock_gate._clear_cache()
+    try:
+        assert r4_lock_gate.check_lock_gate(repo, "production") is None
+        _rewrite(lock, lambda ls: [ln.replace("SkylakeX", "Haswell") if ln.startswith("corename\t") else ln
+                                   for ln in ls])
+        git(repo, "commit", "-qam", "env lock edited after the lock")
+        r4_lock_gate._clear_cache()
+        with pytest.raises(r4_lock_gate.LockGateError) as ei:
+            r4_lock_gate.check_lock_gate(repo, "production")
+        assert "(g)" in str(ei.value) and "drifted" in str(ei.value) and job_guard.ENV_LOCK_TSV in str(ei.value)
+    finally:
+        r4_lock_gate._clear_cache()

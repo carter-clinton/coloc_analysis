@@ -26,8 +26,15 @@ R9_RE = re.compile(
     r"A production fit whose retry ladder ends without a fit is recorded as an early exit with status `(\w+)` \(it "
     r"is not refitted with R = I\), is listed in E4 with that status and enters colocalization as a method `none` "
     r"row; a trait-pair `coloc\.susie` error is recorded as a method `none` row with reason `(\w+)` and the error "
-    r"message\. Both count as outputs for exact coverage\. Trait-pair `none` rows are counted by reason in `(\w+)` "
-    r"\((\w+), (\w+)\); a QTL_A3 or QTL_A2 `coloc\.susie` error appears in `(\w+)` with (\w+) `(\w+)`\.")
+    r"message\. A trait pair whose two traits share no variant in an A1 analysis \(matched or all variants\) or in "
+    r"`fallback_abf` is recorded as a method `none` row with reason `(\w+)`, and a trait-pair `coloc\.abf` error as a "
+    r"method `none` row with reason `(\w+)` and the error message\. All of these count as outputs for exact coverage\. "
+    r"Trait-pair `none` rows are counted by reason in `(\w+)` \((\w+), (\w+), (\w+), (\w+)\) and, like the other "
+    r"`none` rows, enter no estimate computed from posteriors \(those of a fine-mapped arm remain pair rows of that "
+    r"arm's no-credible-set rates in \(e\)\); a QTL_A3 or QTL_A2 `coloc\.susie` error appears in `(\w+)` with (\w+) "
+    r"`(\w+)`, and an error of the `coloc\.abf` call of their fallback with none_status `(\w+)`\. Any other error of "
+    r"a trait-pair colocalization or of a QTL_A3 or QTL_A2 fallback, including a fallback whose two inputs share no "
+    r"variant, makes the job fail\.")
 
 
 def _rows(p):
@@ -81,17 +88,19 @@ def test_draft_15_9_disclosures_match_code_and_manifests(tmp_path):
     for tok in re.findall(r"`([^`]+)`", m.group(0)):
         assert (tok in ra.TABLES or tok in estimands.EARLY_EXIT or tok in estimands.NONE_REASONS
                 or tok in NON_TABLE_TOKENS), f"R9 cites `{tok}`, which is no table, status or reason of the code"
-    status, reason, t_drops, c1, c2, t_qtl, c_qtl, qtl_status = m.groups()
+    status, reason, r_nokey, r_abf, t_drops, c1, c2, c3, c4, t_qtl, c_qtl, qtl_status, qtl_abf = m.groups()
     assert status in estimands.EARLY_EXIT and reason in estimands.NONE_REASONS and qtl_status == reason
+    assert {r_nokey, r_abf} <= set(estimands.NONE_REASONS) and qtl_abf == r_abf  # Q-159REVWORD F5
     assert t_drops in ra.TABLES and t_qtl in ra.TABLES
     assert (c1, c2) == ("n_none_fit_early_exit", f"n_none_{reason}") and "fit_early_exit" in estimands.NONE_REASONS
+    assert (c3, c4) == (f"n_none_{r_nokey}", f"n_none_{r_abf}")
     assert aqc.method_columns({"method": "none", "status": qtl_status}, "x.json")[c_qtl] == qtl_status
     assert c_qtl in aqc.METHOD_COLS
     out = tmp_path / "out"
     build_tree(tmp_path / "repo")
     assert _run(tmp_path / "repo", out, draft=True) == 0
     rd = pd.read_csv(out / f"{t_drops}.tsv", sep="\t", comment="#")
-    assert {c1, c2} <= set(rd.columns) and len(rd) > 0
+    assert {c1, c2, c3, c4} <= set(rd.columns) and len(rd) > 0
     assert c_qtl in pd.read_csv(out / f"{t_qtl}.tsv", sep="\t", comment="#").columns
     assert d.count(m.group(0)) == 1
 
