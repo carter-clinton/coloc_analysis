@@ -278,8 +278,12 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
   the RDS files are written and BEFORE `write_fixture_lock`, does, for every fit JSON of the fixture tree:
   (a) `d.update(variant_catalog_path=str(repo / paths.catalog_path(ARMS[fit_arm]["route"], region)),
   ld_file_declared=str(repo / paths.panel_path(fit_arm, region)))` (as guarded_repo does today), so
-  `_fit_input_problems` finds no mismatch; writes non-empty, distinct bytes for the fit panel, the CROSS_PURITY
-  comparison panel (HLA comparator excepted), the fit sumstats (`paths.sumstats_path`) and the region catalog; writes
+  `_fit_input_problems` finds no mismatch; writes non-empty bytes for the fit panel, the CROSS_PURITY
+  comparison panel (HLA comparator excepted), the fit sumstats (`paths.sumstats_path`) and the region catalog — ONE
+  RULE for all three manifests: each DISTINCT path is written once, with bytes derived from the path itself (the r4
+  EUR arms share one catalog per region `data/r4/ld/variants_r4/<region>.tsv`; A2_identity's comparison panel is
+  A3_1kg's own panel), and each manifest has one row per distinct path, so `verify_inputs.recorded` never sees
+  conflicting sha256 records or a re-hash mismatch; writes
   the checksum manifests at their locked paths (`paths.panel_manifest_path(arm, "EUR")`, `verify_inputs.SUMSTATS`,
   `verify_inputs.CATALOGS`, in the columns verify_inputs reads; the sumstats manifest has one row per DISTINCT
   `paths.sumstats_path(trait, "EUR", fit_arm)` — with EAFQC_ARM_REFERENCE None the EUR arms share a path — so
@@ -391,6 +395,7 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
   <files>src/python/ta_r4/job_guard.py, tests/ta_r4/test_job_guard_env_lock.py, tests/ta_r4/test_job_guard_blas.py (declared), tests/ta_r4/test_job_guard.py (declared)</files>
   <read_first>job_guard.py (`expected_corename`, `blas_facts`, `blas_violations`, `check`, `main`); test_job_guard.py `_check`, `blas_prefix`; test_job_guard_blas.py `_run`, `_manifest_repo`, `test_tg2…`, heavy ids; $QB/fixture_sites_15_9b.tsv, $QB/env_lock_measure_15_9b.txt</read_first>
   <behavior>
+    - Lock routing (all T-F3 ids): `job_guard.main` fixes repo = Path(__file__).parents[3] and `_check` / the blas `_run` pass REPO_ROOT, so tests supply the tmp-repo lock by monkeypatching `job_guard.ENV_LOCK_TSV` (or the `env_lock` reader) to the tmp path; T-F3c also clears every `OPENBLAS_*` variable (monkeypatch.delenv) because `main` passes os.environ to `kernel_env_violations`
     - T-F3a: fake CONDA_PREFIX whose pinned library bytes differ from the tmp-repo lock's libopenblas_sha256 → JobGuardError naming expected and observed sha256; equal → passes
     - T-F3b (parametrized): one package record missing / extra / other version / other build / other md5 → JobGuardError naming that package; identical set passes; a channel-only difference passes
     - T-F3c: lock missing / no libopenblas_sha256 row / duplicate package name → JobGuardError starting `ENV_LOCK_UNREADABLE`; two corename rows → the existing `2 corename rows` message. Via `main([...check...])` with r4_lock_gate.check_lock_gate, the CPU check and merged_config_from_files / config_digest stubbed to pass, a missing lock returns 1 and stderr contains `JobGuardError: ENV_LOCK_UNREADABLE` (no traceback)
@@ -487,7 +492,10 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
   <action>
     1. Tests first → `$QB/red_4.txt`. 2. Implement per <context> F4. Declared (ledger_N / redeclared_N, reason F4):
        KRIGING_COLS / header pins in test_kriging_all_fits_and_aggregation_guard.py; d3 key-set pin in
-       test_susie_ladder_none_and_kriging_keys.py.
+       test_susie_ladder_none_and_kriging_keys.py. Also redeclared_N (reason F4, parent-ledger `new` id from ledger_E):
+       `test_kriging_all_fits_and_aggregation_guard.py::test_te3_kriging_failed_is_a_note_not_an_error` — its fixtures
+       (`_set_d3(...)` for the kriging_failed fit) add `kriging_error="<msg>"`; its original note `kriging_failed`
+       expectation and the FINAL `_run(repo, out) == 0` assertion stay unchanged.
     3. NCs (`$QB/nc_4.txt`; R perturbed copy in $QB, Python fresh process): handler returning NULL without capture →
        T-F4a fails; no_kriging_error not refused → T-F4c fails; count over all non-'' notes → T-F4b fails.
     4. Run the new file + the two declared files, test_no_silent_identity.py, test_cap_after_panel.py,
@@ -597,7 +605,7 @@ message; Range J proceeds only on `Accept as disclosed (no change)`; anything el
   <action>
     1. `$QB/word_15_9b.py` writes `<id>.txt` with `<id>.anchor` or `<id>.old`, and `word_15_9b.sha256`. Names read from
        code (verify_inputs / paths / job_guard.ENV_LOCK_TSV and PACKAGE_FIELDS / estimands / run_aggregation /
-       NONE_REASONS / len(LOCKED_PATHS) after the addition / expected_fits HLA count). Plain, no rationale; test_amendment_text
+       NONE_REASONS / len(LOCKED_PATHS) + 1 (computed from the unedited list; step 2's dry run asserts len(LOCKED_PATHS) equals it after the in-place edit) / expected_fits HLA count). Plain, no rationale; test_amendment_text
        forbidden words absent:
        - F2 (after the (e) anchor): final aggregation writes no table if any fit's comparison panel is missing (the five
          exploratory UK Biobank HLA fits, which have no admissible comparison panel, are listed with note
