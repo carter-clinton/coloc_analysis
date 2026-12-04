@@ -11,7 +11,10 @@
 #                      region sumstats rows of the fit's names, QTL quant with --sdy.
 # Fit names map to sumstats rows through the fit's LD panel (map_fit_names, W3f N2); any unmapped name is an error.
 # Early-exit fits (incl. ladder_exhausted), empty / no-finite-H4 coloc.susie summaries and a coloc.susie error
-# (coloc_susie_error, error_message) are written as method "none" with none_reason (N8, 15.9 R9).
+# (coloc_susie_error, error_message) are written as method "none" with none_reason (N8, 15.9 R9), and so are a pair
+# with no shared variant (no_shared_variants) and a coloc.abf error (coloc_abf_error, error_message) (15.9b F5).
+# In --mode qtl_abf only a coloc.abf error is a none output, and only under --abf-error-none true (default false:
+# the error stops); a bridged set with no shared variant always stops.
 # Priors come only from --priors (p1, p2, the --p12-key value, overlap_min, trim_by_posterior) and are
 # written into every output. Package defaults are never used. p1/p2/p12_effective are the priors coloc used
 # (coloc.abf's $priors; coloc.susie's $priors when it returns one; else NA), priors_adjusted any effective != requested.
@@ -34,9 +37,18 @@ dataset <- function(rows, keys, ti) {
   if (ti$type == "quant") d$sdY <- ti$sdY
   d
 }
+# No shared key or a coloc.abf error: a none result (none_reason, error_message, cond = the condition) instead.
 run_abf <- function(ra, rb, keys, ti_a, ti_b, pri, labels) {
-  if (!length(keys)) fail("NO_SHARED_VARIANTS", "no variants shared by %s and %s", labels[1], labels[2])
-  res <- coloc.abf(dataset(ra, keys, ti_a), dataset(rb, keys, ti_b), p1 = pri$p1, p2 = pri$p2, p12 = pri$p12)
+  none <- function(reason, cond) list(none_reason = reason, error_message = if (reason == "coloc_abf_error")
+                                        conditionMessage(cond) else NA_character_, cond = cond, summary = list(),
+                                      pp = rep(NA_real_, 5), n_snps = length(keys), keys = NULL, priors = NULL)
+  if (!length(keys)) {
+    return(none("no_shared_variants", tryCatch(fail("NO_SHARED_VARIANTS", "no variants shared by %s and %s",
+                                                    labels[1], labels[2]), error = function(e) e)))
+  }
+  res <- tryCatch(coloc.abf(dataset(ra, keys, ti_a), dataset(rb, keys, ti_b), p1 = pri$p1, p2 = pri$p2,
+                            p12 = pri$p12), error = function(e) e)
+  if (inherits(res, "error")) return(none("coloc_abf_error", res))
   s <- as.list(res$summary)
   list(summary = list(s), pp = unname(unlist(s[sprintf("PP.H%d.abf", 0:4)])), n_snps = as.integer(s$nsnps), keys = keys,
        priors = res$priors)
@@ -68,6 +80,11 @@ coloc_pair_core <- function(fa, fb, ti_a, ti_b, pri, mode, labels = c("trait_a",
     r <- a1_matched(fa, fb, ti_a, ti_b, pri, labels)
     method <- if (mode == "A1_matched") "A1_abf_matched" else "fallback_abf"
     if (method == "fallback_abf") out$fallback_reason <- paste(zero, collapse = "&")
+    if (!is.null(r$none_reason)) {
+      method <- "none"
+      out$none_reason <- r$none_reason
+      out$error_message <- r$error_message
+    }
   } else {
     method <- "coloc_susie"
     keys <- sort(setdiff(intersect(colnames(fa$fit$lbf_variable), colnames(fb$fit$lbf_variable)), "null"),
@@ -365,6 +382,10 @@ qtl_abf_main <- function(opt) {
   for (k in c("ld-allele-join", "qtl-orient")) {
     if (!opt[[k]] %in% c("true", "false")) fail("ARGS", "--%s must be exactly 'true' or 'false', got '%s'", k, opt[[k]])
   }
+  abf_none <- opt$`abf-error-none` %||% "false"
+  if (!abf_none %in% c("true", "false")) {
+    fail("ARGS", "--abf-error-none must be exactly 'true' or 'false', got '%s'", abf_none)
+  }
   join <- opt$`ld-allele-join` == "true"; orient <- opt$`qtl-orient` == "true"
   if (orient && !join) fail("ARGS", "--qtl-orient true requires --ld-allele-join true")
   scripts <- dirname(script_dir())
@@ -394,9 +415,12 @@ qtl_abf_main <- function(opt) {
   idx <- nm$idx
   r <- run_abf(ss[idx], data.table(BETA = b$qtl$beta, SE = b$qtl$se), b$snps, ti_g, ti_q, P,
                c(opt$`trait-a`, "qtl"))
+  if (!is.null(r$none_reason) && (r$none_reason != "coloc_abf_error" || abf_none != "true")) stop(r$cond)
   pp <- r$pp
-  doc <- c(list(row_id = opt$`row-id`, arm = opt$arm, mode = "qtl_abf", method = "fallback_abf",
-                fallback_reason = opt$`fallback-reason`, trait = opt$`trait-a`, ancestry = opt$ancestry,
+  method <- if (is.null(r$none_reason)) "fallback_abf" else "none"
+  doc <- c(list(row_id = opt$`row-id`, arm = opt$arm, mode = "qtl_abf", method = method),
+           if (method == "none") list(none_reason = r$none_reason, error_message = r$error_message),
+           list(fallback_reason = opt$`fallback-reason`, trait = opt$`trait-a`, ancestry = opt$ancestry,
                 region_id = opt$`region-id`, type_gwas = ti_g$type, sdY_gwas = ti_g$sdY, N_gwas = ti_g$N,
                 qtl_sdy = sdy, qtl_n = nq, ld_allele_join = opt$`ld-allele-join`, qtl_orient = opt$`qtl-orient`,
                 match_key = b$match_key, ld_key_space = b$ld_key_space, name_map = nm$counts,
@@ -413,7 +437,7 @@ qtl_abf_main <- function(opt) {
   tmp <- paste0(opt$output, ".tmp")
   write_json(doc, tmp, auto_unbox = TRUE, digits = I(17), na = "null", null = "null", pretty = TRUE)
   invisible(file.rename(tmp, opt$output))
-  cat(sprintf("[run_coloc_pair_r4] %s %s qtl_abf method=fallback_abf n_snps=%d pp_h4=%s\n", opt$`row-id`, opt$arm,
+  cat(sprintf("[run_coloc_pair_r4] %s %s qtl_abf method=%s n_snps=%d pp_h4=%s\n", opt$`row-id`, opt$arm, method,
               r$n_snps, format(pp[5], digits = 6)))
 }
 
@@ -426,7 +450,7 @@ main <- function() {
     make_option("--row-id"), make_option("--arm"), make_option("--output"),
     make_option("--gwas-fit"), make_option("--qtl-sumstats"), make_option("--ld-matrix"), make_option("--variant-list"),
     make_option("--ld-allele-join"), make_option("--qtl-orient"), make_option("--sdy"), make_option("--sample-size"),
-    make_option("--fallback-reason"), make_option("--ld-panel")
+    make_option("--fallback-reason"), make_option("--ld-panel"), make_option("--abf-error-none")
   )))
   if (is.null(opt$mode) || !opt$mode %in% MODES) fail("MODE", "--mode must be one of %s", toString(MODES))
   if (opt$mode == "qtl_abf") return(invisible(qtl_abf_main(opt)))
@@ -521,7 +545,6 @@ main <- function() {
         ra[[length(ra) + 1]] <- xa[ak == k]; rb[[length(rb) + 1]] <- xb[ak == k]; keys <- c(keys, paste0(p, ":", k))
       }
     }
-    if (!length(keys)) fail("NO_SHARED_VARIANTS", "no matched variants for %s / %s", opt$`trait-a`, opt$`trait-b`)
     res <- run_abf(rbindlist(ra), rbindlist(rb), keys, ti_a, ti_b, P, labels)
     c(res, list(counts = list(n_matched_allele = n_allele, n_matched_pos_only = n_pos, n_allele_mismatch = n_mismatch,
                               n_dropped_duplicate = n_dup, n_dropped_unusable = pa$unusable + pb$unusable)))
@@ -538,6 +561,11 @@ main <- function() {
     r <- a1_allvars()
     method <- "A1_abf_allvars"
     out[names(r$counts)] <- r$counts
+    if (!is.null(r$none_reason)) {
+      method <- "none"
+      out$none_reason <- r$none_reason
+      out$error_message <- r$error_message
+    }
     pp <- r$pp; out$pp_h4_max <- pp[5]
     out[names(effective_priors(NULL, P))] <- effective_priors(r$priors, P)
   } else {
