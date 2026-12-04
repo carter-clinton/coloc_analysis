@@ -1,7 +1,7 @@
 {
  "status_PRIOR_2026_11_26": "W3f 15.7j COMPLETE 2026-11-25 (99ab219d review + records commit); 15.8 planned (W3f157_* items); W4a depends_on left for 15.8f; decision_rules.yaml locked: false; nothing pushed (last push 892c4443).",
  "version": "1.0",
- "timestamp": "2026-12-04T09:06:00-05:00",
+ "timestamp": "2026-12-04T09:16:00-05:00",
  "phase": "ta-r4",
  "phase_name": "ta-r4-head-to-head-reanalysis-and-submission",
  "phase_dir": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission",
@@ -616,7 +616,7 @@
   "If tmux 'coloc' is alive: `tmux attach -t coloc` and say 'continue'. The chain resumes on its own.",
   "If the session died: run `cd /gpfs_common/share01/clintonlab/ckclinto/coloc_analysis && claude --resume c8312220-f76b-46f3-96cc-4d31344a5b63` inside `tmux new -s coloc`.",
   "Then check: `git log --oneline -5`; `git status --porcelain -- src tests .planning/amendments`; `squeue -u $USER`; `tail -2 data/r4/tmp/w3f/q159/progress_15_9.tsv`.",
-  "If the last progress row is P: go to Range Q (Task 11). Task 11b asks Carter via AskUserQuestion if any row is OPEN. Then J (FULL), then K. K must commit W3f-carter-15-9b-followups-decided-2026-12-04.txt and add the DEC correction note.",
+  "Last progress row is P (b76cf291): start Range Q (Task 11). Task 11b asks Carter via AskUserQuestion if any row is OPEN. Then J (FULL), then K. K must add the DEC correction note (E4 none rows) and note 9e7849b1 missing from (m).",
   "If P is NOT committed and its agent is gone: do NOT commit the half-done tree. Inspect `git diff`, then git restore the P edits and re-run Range P from Task 10 step 2 (the reply is already gated and committed in c07c7dcb).",
   "Do not push without Carter's word. No OSF, no lock, no production fire. config/ta_r4 locked: false; n_regions_min 7.",
   "After K: plan 15.9c (QTL none statuses), per the follow-ups file."
@@ -987,11 +987,13 @@
    "N": "fdb5e863,eb0e58c9",
    "N2": "d7e0b35f,e4445802",
    "O": "092cfd76 (4 wording rounds; rounds 1-3 audit REWORD, round 4 audit APPROVE; archives data/r4/tmp/w3f/q159/fo/word_15_9b_round{1..4}/)",
-   "Q-159REVWORD": "Carter in person: Approve as written; reply W3f-carter-15-9-Q-159REVWORD-reply-2026-12-04.txt sha256 0204482e2376540c38429abfedde1ead019554fbb6f1da07d1566b1387de2805; committed c07c7dcb"
+   "Q-159REVWORD": "Carter in person: Approve as written; reply W3f-carter-15-9-Q-159REVWORD-reply-2026-12-04.txt sha256 0204482e2376540c38429abfedde1ead019554fbb6f1da07d1566b1387de2805; committed c07c7dcb",
+   "P": "c07c7dcb (reply + DEC), b76cf291 (DRAFT insert + LOCKED_PATHS 31 + W2/T-F3f + R9_RE spec update + (m)/Pre-Paste); QUICK 1076/0 failed, PINS 39/0, wording+in_job_gate 130/0; check_P PASS"
   },
-  "in_flight_at_09_06": "Range P agent: DRAFT insert + LOCKED_PATHS + W2/T-F3f edits UNCOMMITTED in tree; QUICK Slurm 2307874 running",
+  "in_flight_at_09_06": "none (Range P finished 09:14; tree clean; no jobs)",
   "pushed": "origin/m3-W2-aou-deltas at eb0e58c9 (Carter word 2026-12-04 01:21); everything after is local",
   "carter_followups_decided": "W3f-carter-15-9b-followups-decided-2026-12-04.txt (untracked; sha256 957f747ff08ceb16546bb14f964dd624418941392c533e9a8a44b0956bb7aec6): (1) E4 none rows confirmed, DEC correction note in K; (2) plan 15.9c after K for QTL qtl_susie_failed/qtl_dataset_invalid/too_few_snps; (3) no_kriging_error SUMMARY note only. Range K must commit this file.",
-  "classifier_note": "auto mode refused Claude writing a 'Carter reply (verbatim)' file under delegation; ask Carter via AskUserQuestion at every gated STOP"
+  "classifier_note": "auto mode refused Claude writing a 'Carter reply (verbatim)' file under delegation; ask Carter via AskUserQuestion at every gated STOP",
+  "open_for_Q_or_K": "9e7849b1 (15.9 I2 QTL priors code fix) is in Pre-Paste F1 but not in the DRAFT (m) commit list; add it in Range K's records edit or flag it in Range Q"
  }
 }
