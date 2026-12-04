@@ -3,6 +3,8 @@ records them; bin/r4_fire.sh and Snakefile.ta_r4 refuse run-configuration overri
 from __future__ import annotations
 
 import copy
+import csv
+import hashlib
 import json
 import shutil
 import subprocess
@@ -89,12 +91,17 @@ def gate_passes(monkeypatch):
 def blas_prefix(root, pin, *, meta_versions=None, libblas_to=None, liblapack_to=None, rscript=True):
     """A fake conda prefix that passes every --blas-pinned check for `pin` unless one argument changes it: conda-meta
     libopenblas records (`meta_versions`), libblas.so.3's / liblapack.so.3's target (`libblas_to` / `liblapack_to`),
-    bin/Rscript (`rscript`)."""
+    bin/Rscript (`rscript`). Its conda-meta also holds one r-base record, and write_env_lock writes the tmp env lock
+    describing it (env_lock_path)."""
     root = Path(root)
     (root / "conda-meta").mkdir(parents=True)
     for i, v in enumerate([pin] if meta_versions is None else meta_versions):
         (root / "conda-meta" / f"libopenblas-{v}-pthreads_h{i}_0.json").write_text(
-            json.dumps({"name": "libopenblas", "version": v, "build": f"pthreads_h{i}_0"}))
+            json.dumps({"name": "libopenblas", "version": v, "build": f"pthreads_h{i}_0",
+                        "channel": "https://conda.anaconda.org/conda-forge/linux-64", "md5": f"{i:032x}"}))
+    (root / "conda-meta" / "r-base-4.4.2-hc737e89_2.json").write_text(
+        json.dumps({"name": "r-base", "version": "4.4.2", "build": "hc737e89_2",
+                    "channel": "https://conda.anaconda.org/conda-forge/linux-64", "md5": "f" * 32}))
     lib = root / "lib"
     lib.mkdir()
     so = lib / f"libopenblasp-r{pin}.so"
@@ -104,7 +111,38 @@ def blas_prefix(root, pin, *, meta_versions=None, libblas_to=None, liblapack_to=
     if rscript:
         (root / "bin").mkdir()
         (root / "bin" / "Rscript").write_text("#!/bin/sh\n")
+    write_env_lock(root, pin)
     return root
+
+
+def env_lock_path(prefix):
+    """Where write_env_lock puts the tmp env lock of a fake prefix (outside the prefix)."""
+    return Path(prefix).parent / f"{Path(prefix).name}.env_lock.tsv"
+
+
+def write_env_lock(prefix, pin, path=None, *, corename=None):
+    """A tmp env lock (ENV_LOCK_TSV columns) describing the fake prefix: one package row per conda-meta package name
+    (its first record; md5 as value), the libopenblas_sha256 row of lib/libopenblasp-r<pin>.so and the committed
+    lock's corename row (or `corename`)."""
+    prefix = Path(prefix)
+    path = Path(path) if path else env_lock_path(prefix)
+    if corename is None:
+        with open(REPO_ROOT / job_guard.ENV_LOCK_TSV) as fh:
+            corename = next(r["value"] for r in csv.DictReader((ln for ln in fh if not ln.startswith("#")),
+                                                                 delimiter="\t") if r["kind"] == "corename")
+    lines = ["# tmp env lock of a fake prefix\n", "kind\tname\tversion\tbuild\tchannel\tvalue\n"]
+    seen = set()
+    for f in sorted((prefix / "conda-meta").glob("*.json")):
+        m = json.loads(f.read_text())
+        if m["name"] in seen:
+            continue
+        seen.add(m["name"])
+        lines.append(f"package\t{m['name']}\t{m['version']}\t{m['build']}\t{m.get('channel', '')}\t{m.get('md5', '')}\n")
+    so = prefix / "lib" / f"libopenblasp-r{pin}.so"
+    lines.append(f"libopenblas_sha256\t{so.name}\t{pin}\t\t\t{hashlib.sha256(so.read_bytes()).hexdigest()}\n")
+    lines.append(f"corename\topenblas_get_corename\t{pin}\t\t\t{corename}\n")
+    path.write_text("".join(lines))
+    return path
 
 
 def blas_stubs(prefix, pin):
@@ -114,9 +152,17 @@ def blas_stubs(prefix, pin):
             lambda rscript: so)
 
 
+def check_with_lock(prefix, repo, *a, **kw):
+    """job_guard.check(repo, …) with ENV_LOCK_TSV routed to the fake prefix's tmp env lock (prefix None: unrouted)."""
+    with pytest.MonkeyPatch.context() as mp:
+        if prefix is not None:
+            mp.setattr(job_guard, "ENV_LOCK_TSV", str(env_lock_path(prefix)))
+        return job_guard.check(repo, *a, **kw)
+
+
 def _check(tmp_path, digest, *, environ=None, cpuinfo=CASCADELAKE, label=LABEL, blas_pinned=True):
     env = dict(CLEAN_ENV if environ is None else environ)
-    kw = {}
+    kw, prefix = {}, None
     if blas_pinned is True:
         pin = job_guard.libopenblas_pin(REPO_ROOT)
         prefix = tmp_path / "blas_prefix"
@@ -124,7 +170,7 @@ def _check(tmp_path, digest, *, environ=None, cpuinfo=CASCADELAKE, label=LABEL, 
             blas_prefix(prefix, pin)
         env.setdefault("CONDA_PREFIX", str(prefix))
         kw["blas_probe"], kw["r_blas_probe"] = blas_stubs(prefix, pin)
-    return job_guard.check(REPO_ROOT, ARM, digest, environ=env, cpuinfo=cpuinfo, record_dir=tmp_path / "rec",
+    return check_with_lock(prefix, REPO_ROOT, ARM, digest, environ=env, cpuinfo=cpuinfo, record_dir=tmp_path / "rec",
                            label=label, blas_pinned=blas_pinned, **kw)
 
 

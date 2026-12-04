@@ -6,6 +6,8 @@ job's run configuration, CPU type and OpenBLAS env are the committed ones, and w
 With --blas-pinned (gated rules whose conda env is envs/r_coloc.yml; 15.8b, Carter Q-158R6G A) it also refuses a job
 whose CONDA_PREFIX does not load the libopenblas version pinned in envs/r_coloc.yml, or whose OpenBLAS corename is not
 the `corename` row of the env lock manifest (15.9 R5); without it the BLAS is not read and the record says so.
+--blas-pinned also enforces the env lock manifest itself (15.9b F3): the pinned library's sha256 must equal its
+`libopenblas_sha256` row and the env's conda-meta (name, version, build, md5) set must equal its `package` rows.
 
 The digest is the one commands.gate_command rendered from the job's merged Snakemake config; the guard recomputes it
 from the three committed configuration files, so a --config / --configfile / profile override fails here.
@@ -32,6 +34,7 @@ R_COLOC_YML = "envs/r_coloc.yml"
 ENV_LOCK_TSV = ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests/env_lock_r_coloc_job.tsv"
 BLAS_NOT_CHECKED_REASON = ("no --blas-pinned: the rule's conda env is not envs/r_coloc.yml, so the job runs no R and "
                            "its BLAS is not pinned (Q-158R6G A)")
+PACKAGE_FIELDS = ("name", "version", "build", "md5")
 _PIN_LINE = re.compile(r"^\s*-\s*libopenblas\b(.*)$")
 _PIN_EXACT = re.compile(r"^=([0-9][0-9A-Za-z.]*)\s*(#.*)?$")
 _PROBE = ("import ctypes,sys\n"
@@ -111,16 +114,42 @@ def libopenblas_pin(repo):
     return exact[0]
 
 
-def expected_corename(repo):
-    """The value of the single `corename` row of the env lock manifest ENV_LOCK_TSV."""
+def env_lock(repo):
+    """The env lock manifest ENV_LOCK_TSV: {"corename", "libopenblas": {name, version, sha256}, "packages":
+    {name: (name, version, build, md5)}}. Missing, unreadable or malformed -> JobGuardError ENV_LOCK_UNREADABLE."""
     path = Path(repo) / ENV_LOCK_TSV
-    with open(path) as fh:
-        rows = list(csv.DictReader((ln for ln in fh if not ln.startswith("#")), delimiter="\t"))
+    try:
+        with open(path) as fh:
+            rows = list(csv.DictReader((ln for ln in fh if not ln.startswith("#")), delimiter="\t"))
+        lib = [r for r in rows if r["kind"] == "libopenblas_sha256"]
+        pkgs = [tuple(r["value" if f == "md5" else f] for f in PACKAGE_FIELDS) for r in rows if r["kind"] == "package"]
+    except (OSError, UnicodeDecodeError, csv.Error, KeyError, TypeError) as e:
+        raise JobGuardError(f"ENV_LOCK_UNREADABLE: {ENV_LOCK_TSV}: {e!r}") from None
+    names = [p[0] for p in pkgs]
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if len(lib) != 1 or not pkgs or dup:
+        raise JobGuardError(f"ENV_LOCK_UNREADABLE: {ENV_LOCK_TSV} must have one libopenblas_sha256 row (found "
+                            f"{len(lib)}) and package rows with distinct names (found {len(pkgs)}, duplicated {dup})")
     values = [r["value"] for r in rows if r["kind"] == "corename"]
     if len(values) != 1 or not values[0]:
         raise JobGuardError(f"{ENV_LOCK_TSV} must have exactly one non-empty corename row, found {len(values)} "
                             f"corename rows")
-    return values[0]
+    return {"corename": values[0],
+            "libopenblas": {"name": lib[0]["name"], "version": lib[0]["version"], "sha256": lib[0]["value"]},
+            "packages": {p[0]: p for p in pkgs}}
+
+
+def expected_corename(repo):
+    """The value of the single `corename` row of the env lock manifest ENV_LOCK_TSV."""
+    return env_lock(repo)["corename"]
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
 
 
 def default_blas_probe(library):
@@ -154,6 +183,14 @@ def blas_facts(prefix, probe=None, r_probe=None):
         if m.get("name") == "libopenblas":
             versions.append(str(m.get("version")))
     facts["conda_meta_versions"] = versions
+    packages, errors = [], []
+    for f in sorted((root / "conda-meta").glob("*.json")):
+        try:
+            m = json.loads(f.read_text())
+            packages.append(tuple(str(m[k]) if m.get(k) is not None else None for k in PACKAGE_FIELDS))
+        except (OSError, ValueError, AttributeError) as e:
+            errors.append(f"unreadable {f.name}: {e}")
+    facts["packages"], facts["package_errors"] = packages, errors
     for so in ("libblas.so.3", "liblapack.so.3"):
         p = root / "lib" / so
         facts[so] = os.path.realpath(p) if p.exists() else None
@@ -174,9 +211,29 @@ def blas_facts(prefix, probe=None, r_probe=None):
     return facts
 
 
-def blas_violations(facts, pin, corename):
-    """Every way `facts` differs from the pinned OpenBLAS and its env lock `corename` (one distinct message per check);
-    [] = pinned."""
+def package_violations(facts, lock):
+    """How the env's conda-meta (PACKAGE_FIELDS) set differs from the lock's package rows (channel not compared): names
+    missing, extra or changed, first 10 each."""
+    env = {}
+    for p in facts.get("packages", []):
+        env.setdefault(p[0], []).append(p)
+    want = lock["packages"]
+    missing = sorted(n for n in want if n not in env)
+    extra = sorted(n for n in env if n not in want)
+    changed = sorted(f"{n} {env[n] if len(env[n]) > 1 else env[n][0]} != {want[n]}" for n in env
+                     if n in want and env[n] != [want[n]])
+    errors = facts.get("package_errors", [])
+    if not (missing or extra or changed or errors):
+        return []
+    return [f"conda-meta packages differ from the env lock {ENV_LOCK_TSV} ({', '.join(PACKAGE_FIELDS)}): missing "
+            f"{missing[:10]} ({len(missing)}), extra {extra[:10]} ({len(extra)}), changed {changed[:10]} "
+            f"({len(changed)})" + (f", unreadable {errors[:10]}" if errors else "")]
+
+
+def blas_violations(facts, pin, lock):
+    """Every way `facts` differs from the pinned OpenBLAS and its env lock `lock` (env_lock: corename, libopenblas
+    sha256, package set; one distinct message per check); [] = pinned."""
+    corename = lock["corename"]
     prefix = facts.get("prefix")
     if not prefix:
         return ["CONDA_PREFIX is unset: the job's conda env, and so its BLAS, is unknown"]
@@ -187,8 +244,18 @@ def blas_violations(facts, pin, corename):
         out.append(f"conda-meta has {len(versions)} libopenblas records {versions}, not one at pin {pin}")
     elif versions[0] != pin:
         out.append(f"conda-meta libopenblas version {versions[0]} != pin {pin}")
+    lib = lock["libopenblas"]
+    if (lib["name"], lib["version"]) != (f"libopenblasp-r{pin}.so", pin):
+        out.append(f"the libopenblas_sha256 row of {ENV_LOCK_TSV} is for {lib['name']} {lib['version']}, not "
+                   f"libopenblasp-r{pin}.so {pin}")
     if not os.path.isfile(want):
         out.append(f"the pinned library {want} does not exist")
+    else:
+        seen = sha256_file(want)
+        if seen != lib["sha256"]:
+            out.append(f"the pinned library {want} has sha256 {seen}, not {lib['sha256']}, the libopenblas_sha256 "
+                       f"row of {ENV_LOCK_TSV}")
+    out.extend(package_violations(facts, lock))
     for so in ("libblas.so.3", "liblapack.so.3"):
         if facts[so] != want:
             out.append(f"lib/{so} resolves to {facts[so]}, not the pinned {want}")
@@ -239,13 +306,14 @@ def check(repo, arm, digest, *, environ, cpuinfo, record_dir, label, blas_pinned
         raise JobGuardError(f"OpenBLAS variables other than {list(ALLOWED_OPENBLAS_ENV)} are set: {bad}")
     if blas_pinned:
         pin = libopenblas_pin(repo)
-        corename = expected_corename(repo)
+        lock = env_lock(repo)
         facts = blas_facts(environ.get("CONDA_PREFIX"), blas_probe, r_blas_probe)
-        bad = blas_violations(facts, pin, corename)
+        bad = blas_violations(facts, pin, lock)
         if bad:
             raise JobGuardError(f"BLAS is not the libopenblas {pin} pinned in {R_COLOC_YML}: " + "; ".join(bad))
         blas = {"status": "pinned", "version": pin, "library": facts["libblas.so.3"], "config": facts["config"],
-                "corename": facts["corename"], "r_blas": facts["r_blas"]}
+                "corename": facts["corename"], "r_blas": facts["r_blas"], "sha256": sha256_file(facts["libblas.so.3"]),
+                "n_packages": len(facts["packages"])}
     else:
         blas = {"status": "not_checked", "reason": BLAS_NOT_CHECKED_REASON}
     cpu = _cpu_summary(cpus[0])

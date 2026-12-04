@@ -20,7 +20,7 @@ from ta_r4.conda_job_env import job_env_dir
 
 from .conftest import MAN_DIR, REPO_ROOT
 from .fixtures.conda_prefix import r4_conda_prefix
-from .test_job_guard import ARM, CASCADELAKE, CLEAN_ENV, LABEL, blas_prefix, blas_stubs
+from .test_job_guard import ARM, CASCADELAKE, CLEAN_ENV, LABEL, blas_prefix, blas_stubs, check_with_lock
 
 R4_CONDA_PREFIX = r4_conda_prefix()
 CONDA = "/rs1/researchers/c/ckclinto/miniconda3/condabin/conda"
@@ -45,8 +45,9 @@ def _run(tmp_path, prefix, pin, *, probe=None, r_probe=None, environ=None, blas_
     env = dict(CLEAN_ENV if environ is None else environ)
     if prefix is not None and "CONDA_PREFIX" not in env:
         env["CONDA_PREFIX"] = str(prefix)
-    return job_guard.check(REPO_ROOT, ARM, _digest(), environ=env, cpuinfo=CASCADELAKE, record_dir=tmp_path / "rec",
-                           label=LABEL, blas_pinned=blas_pinned, blas_probe=probe or sp, r_blas_probe=r_probe or sr)
+    return check_with_lock(prefix, REPO_ROOT, ARM, _digest(), environ=env, cpuinfo=CASCADELAKE,
+                           record_dir=tmp_path / "rec", label=LABEL, blas_pinned=blas_pinned, blas_probe=probe or sp,
+                           r_blas_probe=r_probe or sr)
 
 
 def _explicit_lines(text):
@@ -145,7 +146,7 @@ def test_unflagged_guard_records_not_checked_and_reads_no_blas(tmp_path, gate_pa
     def boom(*a, **k):
         raise AssertionError("BLAS read without --blas-pinned")
 
-    for name in ("blas_facts", "blas_violations", "libopenblas_pin"):
+    for name in ("blas_facts", "blas_violations", "libopenblas_pin", "env_lock"):
         monkeypatch.setattr(job_guard, name, boom)
     rec = job_guard.check(REPO_ROOT, ARM, _digest(), environ={**CLEAN_ENV, "CONDA_PREFIX": str(prefix)},
                           cpuinfo=CASCADELAKE, record_dir=tmp_path / "rec", label=LABEL, blas_pinned=False,
@@ -204,10 +205,11 @@ def test_real_job_env_passes_and_named_env_is_refused():
     pin = job_guard.libopenblas_pin(REPO_ROOT)
     d = job_env_dir(YML, R4_CONDA_PREFIX)
     facts = job_guard.blas_facts(str(d), None, None)
-    assert job_guard.blas_violations(facts, pin, job_guard.expected_corename(REPO_ROOT)) == [], facts
+    lock = job_guard.env_lock(REPO_ROOT)
+    assert job_guard.blas_violations(facts, pin, lock) == [], facts
     corename = [r["value"] for r in _lock_rows() if r["kind"] == "corename"]
-    assert corename == [facts["corename"]], (corename, facts)
-    named = job_guard.blas_violations(job_guard.blas_facts(str(NAMED_ENV), None, None), pin, corename[0])
+    assert corename == [facts["corename"]] == [lock["corename"]], (corename, facts)
+    named = job_guard.blas_violations(job_guard.blas_facts(str(NAMED_ENV), None, None), pin, lock)
     assert any(v.startswith(f"conda-meta libopenblas version 0.3.32 != pin {pin}") for v in named), named
 
 
