@@ -2375,3 +2375,50 @@ No DRAFT mismatch requiring a text change before the review.
 - W4a PLAN `git diff`: `-depends_on: ["ta-r4-W3f-review-suite-and-close"]` / `+depends_on: ["ta-r4-W3f-15-8-insert-review-and-close"]`.
 - No src / config edit (git diff 43c8f18b..HEAD -- src config empty); no fit or pilot re-run; decision_rules.yaml locked:
   false, n_regions_min 7; no push, OSF or lock.
+
+## 2026-12-04 — W3f 15.9 + 15.9b close (15.9b Range K = parent 15.9 Task 15 amended by 15.9b Task 13: the 10 15.8g pre-lock items and the 15.9 review's F1-F5 RESOLVED; single FULL reconciled; W4a depends_on 15.9b; no push)
+
+### Ranges (commits; per-range detail in STATE.md and data/r4/tmp/w3f/q159/progress_15_9.tsv)
+
+- 15.9 (ta-r4-W3f-15-9-prelock-fixups): A 829fbbb6; B a57f68c8, 54fc98c5, a0595a27, 1b2d801f (R_CODE_REF 54fc98c); C
+  bdf1418c, ac7f647d; C2 33e8436b, 546e7362, d1c12ef4, 4a6e0fea; D cdd3fc7c, 9a803b6a, ce9edfd0; E a68979f7, 9ae2ad65,
+  8999934e, 1a888988; F f591ea86; G/H f00d4ee2 (Q-159WORD "Approve as written"), 5838dc7b; I b306c2b9 (review 29
+  findings: DRAFT fixed 5, code 1, OPEN 4, rejected 1, noted 18); I2 9e7849b1, d69c86d8 (review F1 fixed).
+- 15.9b (ta-r4-W3f-15-9b-review-followon; Carter Q-159REV 1089f5f5, Q-159REVINT 9ca4465d): L a60c4bb7; M f1895668 (F3);
+  M2 cc83cc88 (F2); N fdb5e863, eb0e58c9 (F4; R_CODE_REF fdb5e863; PINS red between them, 2 R_CODE_REF ids); N2
+  d7e0b35f, e4445802 (F5); O 092cfd76 (4 wording rounds; rounds 1-3 rewording Claude's under Carter's delegation);
+  P c07c7dcb (Q-159REVWORD "Approve as written", Carter in person), b76cf291 (DRAFT, LOCKED_PATHS 31); Q ab7a3322
+  (narrow review: 3 findings; DRAFT fixed 1, OPEN 1, noted 1); Q2 113ce9b0 (Q-159REVQ "Fix (give the instruction)",
+  Carter in person), 1cdb1823 (QTL failed-row exit); Qr2 b7488ec3 (round 2: 0 findings).
+
+### Ledger and FULL (Range J)
+
+- ledger_15_9.tsv = ledger_{B,C,C2,D,E,H,I2} + fo/ledger_{M,M2,N,N2,P,Q2}: 247 rows, 218 new (15.9 124, 15.9b 94), 29
+  declared, 0 rename; 19 redeclared ids (fo/redeclared_*) keep their first kind.
+- FULL Slurm 2313742 (cascadelake c025n01, HEAD b7488ec3, 3:50:31, MaxRSS 100.1 GiB): full_15_9.xml 2,997 = 2,944 P /
+  53 S / 0 F. Reconcile line: "15.9 FULL data/r4/tmp/w3f/q159/full_15_9.xml vs data/r4/tmp/w3f/q158/full_15_8g.xml:
+  2779 + 218 new = 2997 = 2944 P / 53 S / 0 F; got 2997 = 2944 P / 53 S / 0 F; removed 0 (renames 0); declared
+  passed->passed 30; redeclared passed 19/19; CHECK PASS". Checker NCs rc 1 (check_nc_15_9.txt). Diff scope 30 paths,
+  0 outside, SCOPE OK (fo/diff_scope_15_9b.txt).
+
+### Range K records
+
+- HANDOFF (data/r4/tmp/w3f/q159/handoff_15_9.py; pre-copy HANDOFF.pre_15_9.json): W3f158g_R1, R4, R5, R6, R8, R9, Q7,
+  Q16, cs_cross_purity_header and W3f158f4_kriging_all_fits_reporting RESOLVED (old text under `_PRE_15_9`); new
+  W3f159_F1..F5 RESOLVED with `_PRE_15_9` = the 15.9 review's disposition row ("OPEN state as recorded there (key never
+  written before)"); W3f159b_REV_F1_qtl_failed_row_rerun RESOLVED (round-1 row under `_PRE_15_9`); new OPEN
+  W3f159c_qtl_none_statuses (Carter follow-ups item 2). suite_baselines_ta_r4_latest = the 15.9 FULL;
+  next_step_2026_12_01_decisions corrected (replies committed at 5c2bc705); next_step_2026_12_03, headline, status,
+  resume_on_reconnect, ta_r4_w3f_15_9b_progress_2026_12_04 superseded (old under `_PRE_15_9`);
+  ta_r4_w3f_15_9_progress: status COMPLETE, ranges_done + H I I2 L M M2 N N2 O P Q Q2 Qr2 J, minor_noted RESOLVED (M),
+  full, review, open_for_carter; read_first + the 15.9 and both 15.9b review files. Keys: top 164 -> 171,
+  production_blockers 71 -> 94, nested 580 -> 647; every pre-existing string present.
+- OPEN keys after K: W3f159c_qtl_none_statuses only.
+- W4a PLAN `git diff`: `-depends_on: ["ta-r4-W3f-15-8-insert-review-and-close"]` / `+depends_on: ["ta-r4-W3f-15-9b-review-followon"]`.
+- DECISIONS.md: correction note appended after the Range L DEC line "… and in no rate denominator." (line kept): `none`
+  rows of a fine-mapped arm remain pair rows of the E4 no-credible-set rates in (e), as F5 states; the Q-159REVINT Q2
+  phrasing was imprecise (Carter follow-ups item 1, b8fb6375).
+- PLAN-INDEX 15.9 row COMPLETE + new 15.9b row; SUMMARYs for 15.9 and 15.9b; STATE ★ RESUME HERE (NEXT = plan 15.9c,
+  then W4a-T3 lock presentation).
+- No src / config / tests edit in K; no fit or pilot run; config/ta_r4/*.yaml locked: false, n_regions_min 7; no push,
+  OSF or lock.

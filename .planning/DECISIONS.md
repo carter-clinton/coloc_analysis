@@ -4427,6 +4427,14 @@ Carter reply (verbatim, selected option): Approve as written
     CROSS_PURITY pair, none lacks its own panel, exactly 5 lack a comparison panel, all (A3_ukb, *, EUR, HLA_6p21).
   - Q-159REVINT Q2 (Carter's decision): the new `none` rows count like the R9 rows: in row_drops (n_none_* by reason)
     and in exact coverage (n_output / n_method_none), and in no rate denominator.
+    - **Correction note (appended 2026-12-04, 15.9b Range K; the line above is kept as written):** "in no rate
+      denominator" is imprecise. The new `none` rows (no_shared_variants, coloc_abf_error), like the R9 rows, enter no
+      estimate computed from posteriors, but the `none` rows of a fine-mapped arm remain pair rows of that arm's E4
+      no-credible-set rates in (e), as the approved F5 passage (Q-159REVWORD) states. The Q-159REVINT Q2 question's
+      phrasing ("Q-DEN A keeps 'none' rows out of every rate denominator") was imprecise; Carter's answer "Like R9 rows"
+      is what the code does. Confirmed by Carter 2026-12-04, no code change
+      (`.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9b-followups-decided-2026-12-04.txt`
+      item 1, committed b8fb6375).
   - Q-159REVINT Q3 (Carter's decision): on the QTL fallback only a coloc.abf error becomes method `none`
     (`coloc_abf_error`); a QTL no-shared-variant result and every other fallback exit stay hard failures.
 - **Planner choices (one line each):** every non-HLA `panel_missing` is refused at FINAL whatever its n_cs (the literal
