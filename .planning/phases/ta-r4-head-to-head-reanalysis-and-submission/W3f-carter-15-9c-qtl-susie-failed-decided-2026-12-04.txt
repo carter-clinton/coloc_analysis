@@ -1,0 +1,7 @@
+Carter decision on 15.9c question Q-159C (2026-12-04 17:32 EST), recorded by the orchestrator.
+
+Question (from W3f-carter-15-9b-followups-decided-2026-12-04.txt item 2): should QTL rows with status qtl_susie_failed stay method `none` or make the job fail?
+Carter's reply (verbatim, typed in person in the main session): "it stays none"
+
+Context: Carter answered before the 15.9c status counts were measured. The counts will be shown to him in the (l) wording approval (Q-159CWORD), and he can revisit this answer there.
+Consequence: no code change for qtl_susie_failed; all three statuses (qtl_susie_failed, qtl_dataset_invalid, too_few_snps) stay method `none` and are disclosed in DRAFT clause (l).
