@@ -26,7 +26,8 @@ PP_COLS = ("pp_h0", "pp_h1", "pp_h2", "pp_h3", "pp_h4")
 DOC_COLS = ("row_id", "arm", "mode", "method", "p12_key", *PP_COLS, "pp_h4_max", "n_cs_a", "n_cs_b",
             "fallback_reason", "none_reason", "n_snps")
 EARLY_EXIT = ("no_variants", "too_many_variants", "ladder_exhausted")  # validate_r4_fits.EARLY_EXIT + LADDER_EXHAUSTED
-NONE_REASONS = ("coloc_susie_empty", "coloc_susie_no_finite_h4", "fit_early_exit", "coloc_susie_error")  # run_coloc_pair_r4.R
+NONE_REASONS = ("coloc_susie_empty", "coloc_susie_no_finite_h4", "fit_early_exit", "coloc_susie_error",
+                "no_shared_variants", "coloc_abf_error")  # run_coloc_pair_r4.R
 PARTIAL_KEYS = ("ci_pos_mcnemar_ns", "ci_pos_mcnemar_opposite", "ci_neg_mcnemar_ns", "ci_neg_mcnemar_opposite")
 
 

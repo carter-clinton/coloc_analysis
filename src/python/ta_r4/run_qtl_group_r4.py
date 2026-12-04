@@ -135,6 +135,8 @@ def abf_command(qtl_arm, row, region_id, output, sdy, reason):
            "--fallback-reason", reason, "--row-id", row["qtl_row_id"], "--arm", qtl_arm, "--output", output]
     if a["ld_allele_join"] == "true":
         cmd += ["--variant-list", catalog(qtl_arm, reg)]
+    if a["record_priors_and_errors"] == "true":
+        cmd += ["--abf-error-none", "true"]
     return cmd
 
 
@@ -204,6 +206,11 @@ def run_row(qtl_arm, row, region_id, odir, tmpdir, pri, sdy, run=subprocess.run)
                 return None
             fb = json.loads(Path(tmp_a).read_text())
             os.remove(tmp_a)
+            abf_error = fb.get("method") == "none"
+            if abf_error and not (record and fb.get("none_reason") == "coloc_abf_error"):
+                sys.stderr.write(f"[run_qtl_group_r4] FALLBACK FAILED {rid}: method none, none_reason "
+                                 f"{fb.get('none_reason')}\n")
+                return None
             if fb["n_snps"] != d["n_snps_overlap"]:
                 sys.stderr.write(f"[run_qtl_group_r4] FALLBACK SET MISMATCH {rid}: abf n_snps {fb['n_snps']} != "
                                  f"run_qtl_coloc.R n_snps_overlap {d['n_snps_overlap']}\n")
@@ -215,7 +222,12 @@ def run_row(qtl_arm, row, region_id, odir, tmpdir, pri, sdy, run=subprocess.run)
                                      f"{[d[k] for k in REQUESTED_PRIORS]}\n")
                     return None
                 doc.update({k: fb[k] for k in EFFECTIVE_PRIORS})
-            doc.update(method="fallback_abf", fallback_reason=reason, fallback_argv=fargv, fallback=fb)
+            if abf_error:
+                doc.update(method="none", status="coloc_abf_error", none_reason="coloc_abf_error",
+                           error_message=fb.get("error_message"), fallback_reason=reason, fallback_argv=fargv,
+                           fallback=fb)
+            else:
+                doc.update(method="fallback_abf", fallback_reason=reason, fallback_argv=fargv, fallback=fb)
         else:
             doc["method"] = "none"
     pp = [doc["fallback"][f"pp_h{i}"] for i in range(5)] if doc["method"] == "fallback_abf" else \
