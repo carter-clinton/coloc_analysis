@@ -8,7 +8,10 @@ QTL arm's summary or tier table is missing or its rows (or the QTL_A3 JSON docs)
 by id, or if FINAL and a cross-purity fit's JSON records a catalog or panel other than the one it is resolved with,
 or if FINAL and a fit of config/ta_r4/expected_fits.tsv has no JSON, a fit JSON is outside it or a fit that is not an
 early exit has no RDS (DRAFT lists them and builds the fit tables over the inventory), or if FINAL and a fit's kriging
-outlier_keys are absent or do not match its counts (estimands.KRIGING_REFUSED), or if FINAL and the job guard refuses
+outlier_keys are absent or do not match its counts (estimands.KRIGING_REFUSED), or if FINAL and a fit's cross-purity
+comparison panel is missing (the D-24 A3_ukb HLA_6p21 fits excepted: note no_comparator_panel), or if FINAL and an LD
+panel, summary-statistics file or variant catalog cross-purity will read is not in its checksum manifest or does not
+hash to it (ta_r4.verify_inputs; checked before any guard call or Rscript), or if FINAL and the job guard refuses
 the job env whose Rscript would run cross-purity for a fit arm;
 exits 3 (FINAL and DRAFT) unless every simulation.yaml cell is present and matches its design by identity;
 --draft (fixtures only) writes every table labelled DRAFT. Every table carries a coverage header line.
@@ -28,7 +31,8 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from ta_r4 import branch_classifier, coloc_coverage, commands, conda_job_env, estimands, expected_fits, job_guard, paths
+from ta_r4 import (branch_classifier, coloc_coverage, commands, conda_job_env, estimands, expected_fits, job_guard,
+                   paths, verify_inputs)
 from ta_r4.arms import ARMS
 from ta_r4.commands import A1_FIT_ARMS, P12_KEYS
 from ta_r4.id_reconcile import reconcile, stable_index
@@ -82,6 +86,10 @@ PURITY_COLS = ["fit_arm", "panel_arm", "fit_status", "trait", "ancestry", "regio
 
 class CrossPurityInputMismatch(RuntimeError):
     """A fit's JSON records a variant catalog or LD panel other than the one cross-purity would resolve it with."""
+
+
+class CrossPurityPanelMissing(RuntimeError):
+    """FINAL: a fit's cross-purity comparison panel is missing (not a D-24 HLA fit)."""
 
 
 class GuardRefused(RuntimeError):
@@ -172,44 +180,91 @@ def _fit_input_problems(repo, fit_arm, f, catalog, fit_panel):
     return out
 
 
-def _cross_purity(repo, fits, runner, final=True, guard=None):
-    """Every fit of each fit arm, whatever its status. Fits that exited early, have no RDS / panel, or whose RDS has
-    no credible set get one row with a note; a fit with sets gets one row per set. Each scored fit's JSON must record
-    the catalog paths.catalog_path(route, region) and the panel paths.panel_path(fit_arm, region): otherwise FINAL
-    raises CrossPurityInputMismatch naming the fit and DRAFT prints it and scores nothing (note fit_inputs_mismatch).
-    With a guard (_Guard), the runner gets rscript=guard.rscript(fit_arm) (GuardRefused on a guard failure)."""
+def _cross_purity_plan(repo, fits):
+    """Per (fit arm, panel arm, fit) of CROSS_PURITY: a note (early_exit, fit_rds_missing, no_comparator_panel for a
+    D-24 HLA fit whose comparison panel is absent, panel_missing otherwise) or a scoring job (repo-relative rds, panel,
+    fit_panel, catalog, fit_sumstats; allow_absent)."""
     out = []
-    regions_csv = Path(repo) / paths.regions_csv()
     for fit_arm, panel_arm, allow_absent in CROSS_PURITY:
         for f in fits[fits.arm == fit_arm].itertuples():
             key = {"fit_arm": fit_arm, "panel_arm": panel_arm, "fit_status": f.status, "trait": f.trait,
                    "ancestry": f.ancestry, "region_safe": f.region_safe}
+            p = {"key": key, "fit": f, "note": None}
+            out.append(p)
             if f.status in estimands.EARLY_EXIT:
-                out.append({**key, "note": "early_exit"})
+                p["note"] = "early_exit"
                 continue
-            rds = Path(repo) / paths.fit_rds(fit_arm, f.trait, f.ancestry, f.region_safe)
-            panel = Path(repo) / paths.panel_path(panel_arm, f.region_safe)
-            if not rds.exists() or not panel.exists():
-                out.append({**key, "note": "fit_rds_missing" if not rds.exists() else "panel_missing"})
-                continue
-            fit_panel = Path(repo) / paths.panel_path(fit_arm, f.region_safe)
-            catalog = Path(repo) / paths.catalog_path(ARMS[fit_arm]["route"], f.region_safe)
-            bad = _fit_input_problems(repo, fit_arm, f, catalog, fit_panel)
-            if bad:
-                msg = f"cross-purity {fit_arm} {f.trait}.{f.ancestry}.{f.region_safe}: " + "; ".join(bad)
-                if final:
-                    raise CrossPurityInputMismatch(msg)
-                print(f"run_aggregation: DRAFT {msg}", file=sys.stderr)
-                out.append({**key, "note": "fit_inputs_mismatch"})
-                continue
-            env = {"rscript": guard.rscript(fit_arm)} if guard is not None else {}
-            t = runner(repo, rds, panel, allow_absent,
-                       fit_sumstats=Path(repo) / paths.sumstats_path(f.trait, f.ancestry, fit_arm),
-                       fit_catalog=catalog, region_safe=f.region_safe, regions_csv=regions_csv, fit_panel=fit_panel,
-                       **env)
-            if not len(t):
-                out.append({**key, "note": "no_cs"})
-            out += [{**key, **r} for r in t.to_dict("records")]
+            rds = paths.fit_rds(fit_arm, f.trait, f.ancestry, f.region_safe)
+            panel = paths.panel_path(panel_arm, f.region_safe)
+            if not (Path(repo) / rds).exists():
+                p["note"] = "fit_rds_missing"
+            elif not (Path(repo) / panel).exists():
+                p["note"] = "no_comparator_panel" if (fit_arm, f.region_safe) == HLA else "panel_missing"
+            else:
+                p.update(rds=rds, panel=panel, fit_panel=paths.panel_path(fit_arm, f.region_safe),
+                         catalog=paths.catalog_path(ARMS[fit_arm]["route"], f.region_safe),
+                         fit_sumstats=paths.sumstats_path(f.trait, f.ancestry, fit_arm), allow_absent=allow_absent)
+    return out
+
+
+def _refuse_missing_panels(plan):
+    """FINAL: CrossPurityPanelMissing naming every fit whose comparison panel is missing (whatever its n_cs)."""
+    gone = [p for p in plan if p["note"] == "panel_missing"]
+    if gone:
+        raise CrossPurityPanelMissing("\n".join(
+            f"comparison panel missing: {k['fit_arm']} {k['trait']}.{k['ancestry']}.{k['region_safe']} vs "
+            f"{k['panel_arm']} {paths.panel_path(k['panel_arm'], k['region_safe'])}" for k in (p["key"] for p in gone))
+            + f"\nFINAL refused, {len(gone)} cross-purity fit(s) without their comparison panel")
+
+
+def _verify_final_inputs(repo, plan):
+    """FINAL: verify_inputs.verify on the panels (each arm's panel manifest), sumstats and catalogs of the scoring
+    jobs; a group with no file is not verified (InputIntegrityError on a failure)."""
+    groups = {verify_inputs.SUMSTATS: [], verify_inputs.CATALOGS: []}
+    for p in plan:
+        if p["note"]:
+            continue
+        k = p["key"]
+        groups.setdefault(paths.panel_manifest_path(k["panel_arm"], k["ancestry"]), []).append(p["panel"])
+        groups.setdefault(paths.panel_manifest_path(k["fit_arm"], k["ancestry"]), []).append(p["fit_panel"])
+        groups[verify_inputs.SUMSTATS].append(p["fit_sumstats"])
+        groups[verify_inputs.CATALOGS].append(p["catalog"])
+    for man, files in groups.items():
+        if files:
+            verify_inputs.verify(files, [man], repo)
+
+
+def _cross_purity(repo, fits, runner, final=True, guard=None):
+    """Every fit of each fit arm, whatever its status (_cross_purity_plan). Fits that exited early, have no RDS / panel,
+    or whose RDS has no credible set get one row with a note; a fit with sets gets one row per set. Each scored fit's
+    JSON must record the catalog paths.catalog_path(route, region) and the panel paths.panel_path(fit_arm, region):
+    otherwise FINAL raises CrossPurityInputMismatch naming the fit and DRAFT prints it and scores nothing (note
+    fit_inputs_mismatch). With a guard (_Guard), the runner gets rscript=guard.rscript(fit_arm) (GuardRefused on a
+    guard failure)."""
+    out = []
+    repo_p = Path(repo)
+    regions_csv = repo_p / paths.regions_csv()
+    for p in _cross_purity_plan(repo, fits):
+        key, f, fit_arm = p["key"], p["fit"], p["key"]["fit_arm"]
+        if p["note"]:
+            out.append({**key, "note": p["note"]})
+            continue
+        fit_panel, catalog = repo_p / p["fit_panel"], repo_p / p["catalog"]
+        bad = _fit_input_problems(repo, fit_arm, f, catalog, fit_panel)
+        if bad:
+            msg = f"cross-purity {fit_arm} {f.trait}.{f.ancestry}.{f.region_safe}: " + "; ".join(bad)
+            if final:
+                raise CrossPurityInputMismatch(msg)
+            print(f"run_aggregation: DRAFT {msg}", file=sys.stderr)
+            out.append({**key, "note": "fit_inputs_mismatch"})
+            continue
+        env = {"rscript": guard.rscript(fit_arm)} if guard is not None else {}
+        t = runner(repo, repo_p / p["rds"], repo_p / p["panel"], p["allow_absent"],
+                   fit_sumstats=repo_p / p["fit_sumstats"], fit_catalog=catalog, region_safe=f.region_safe,
+                   regions_csv=regions_csv, fit_panel=fit_panel, **env)
+        if not len(t):
+            out.append({**key, "note": "no_cs"})
+        out += [{**key, **r} for r in t.to_dict("records")]
     return pd.DataFrame(out, columns=PURITY_COLS)
 
 
@@ -596,6 +651,17 @@ def run_aggregation(repo, out_dir, *, draft=False, purity_runner=_rscript_purity
         if not draft:
             print(f"run_aggregation: FINAL refused, {len(bad)} fit(s) without matching kriging outlier_keys; nothing"
                   " written", file=sys.stderr)
+            return 3
+    if not draft:
+        try:
+            plan = _cross_purity_plan(repo, fits)
+            _refuse_missing_panels(plan)
+            _verify_final_inputs(repo, plan)
+        except CrossPurityPanelMissing as e:
+            print(f"run_aggregation: {e}; nothing written", file=sys.stderr)
+            return 3
+        except verify_inputs.InputIntegrityError as e:
+            print(f"run_aggregation: FINAL refused, cross-purity input checksum: {e}; nothing written", file=sys.stderr)
             return 3
     guard = None if draft else _Guard(repo, guard_runner)
     try:

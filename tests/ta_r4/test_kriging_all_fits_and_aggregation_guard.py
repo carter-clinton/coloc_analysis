@@ -188,30 +188,27 @@ def test_te4_e5_diagnostics_body_unchanged(tmp_path):
 
 
 # ---- T-E5 / T-E6: FINAL cross-purity under the job guard -------------------------------------------------------------
-GUARDED = (("A2_identity", "A3_1kg"), ("A3_1kg", "A3_ukb"))  # fit arm -> panel arm (run_aggregation.CROSS_PURITY)
-
-
 @pytest.fixture
-def guarded_repo(tmp_path, monkeypatch):
-    """final_repo with bin/r4_fire.sh committed before the lock, and the CUR0 fits of A2_identity and A3_1kg recording
-    their catalog and panel, with every panel present: their cross-purity reaches the Rscript."""
-    from ta_r4.arms import ARMS
+def guarded_repo(tmp_path):
+    """final_repo: every fit records its catalog and panel and every input it reads is present and listed
+    (fixtures.final_inputs, which also commits bin/r4_fire.sh before the lock): its cross-purity reaches the Rscript."""
+    return final_repo(tmp_path)
 
-    from .fixtures import make_fixture_repo as M
 
-    monkeypatch.setattr(M, "COPY_FILES", (*M.COPY_FILES, "bin/r4_fire.sh"))
-    repo = final_repo(tmp_path)
-    for fit_arm, panel_arm in GUARDED:
-        for js in (repo / RES / fit_arm / "fine_mapping/susie").glob("*.EUR.CUR0.json"):
-            d = json.loads(js.read_text())
-            d.update(variant_catalog_path=str(repo / paths.catalog_path(ARMS[fit_arm]["route"], "CUR0")),
-                     ld_file_declared=str(repo / paths.panel_path(fit_arm, "CUR0")))
-            js.write_text(json.dumps(d))
-        for arm in (fit_arm, panel_arm):
-            p = repo / paths.panel_path(arm, "CUR0")
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_bytes(b"")
-    return repo
+def _scored(repo):
+    """{fit arm: n fits} of the fixture fits FINAL scores, in CROSS_PURITY order: every inventory fit of a
+    CROSS_PURITY fit arm except early exits and the D-24 HLA fits (no comparator panel)."""
+    from ta_r4.run_aggregation import CROSS_PURITY
+
+    out = {}
+    for fit_arm, _, _ in CROSS_PURITY:
+        for arm, trait, anc, region, _ in _inv(repo):
+            if arm != fit_arm or (arm, region) == expected_fits.HLA:
+                continue
+            d = json.loads((Path(repo) / paths.fit_json(arm, trait, anc, region)).read_text())
+            if d.get("status") not in estimands.EARLY_EXIT:
+                out[arm] = out.get(arm, 0) + 1
+    return out
 
 
 def _recorders(events, rc=0):
@@ -238,10 +235,10 @@ def test_te5_final_guards_each_fit_arm_before_its_first_rscript(guarded_repo, tm
     assert _run(repo, out, guard_runner=guard, purity_runner=purity) == 0
     guards = [e for e in events if e[0] == "guard"]
     rs = [e for e in events if e[0] == "rscript"]
-    n_cur0 = sum(len(list((repo / RES / a / "fine_mapping/susie").glob("*.EUR.CUR0.json"))) for a, _ in GUARDED)
-    assert sorted({e[1] for e in rs}) == sorted(a for a, _ in GUARDED) and len(rs) == n_cur0 > 2
+    scored = _scored(repo)
+    assert list(dict.fromkeys(e[1] for e in rs)) == list(scored) and len(rs) == sum(scored.values()) > 2
     want = {a: commands.gate_command("production", arm=a, config=job_guard.merged_config_from_files(repo, a),
-                                     label=f"aggregation.cross_purity.{a}", blas_pinned=True) for a, _ in GUARDED}
+                                     label=f"aggregation.cross_purity.{a}", blas_pinned=True) for a in scored}
     assert [g[1] for g in guards] == [want[a] for a in dict.fromkeys(e[1] for e in rs)]
     for a in want:
         first_r = next(i for i, e in enumerate(events) if e[0] == "rscript" and e[1] == a)
@@ -250,7 +247,7 @@ def test_te5_final_guards_each_fit_arm_before_its_first_rscript(guarded_repo, tm
     assert all(os.path.realpath(Path(e[2]).parent.parent) == os.path.realpath(prefix) and Path(e[2]).name == "Rscript"
                for e in rs)
     head = (out / "kriging_all_fits.tsv").read_text().splitlines()
-    assert head[0] == "# status=FINAL" and head[2] == "# guard=passed A2_identity,A3_1kg"
+    assert head[0] == "# status=FINAL" and head[2] == "# guard=passed " + ",".join(scored)
 
 
 def test_te6_guard_failure_is_exit_3_nothing_written(guarded_repo, tmp_path, capsys):

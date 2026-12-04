@@ -134,9 +134,21 @@ def _write_sim(root):
     _w(res / "sim/CUR0.H3_r2_0.9.gen_1kg.tsv", head("H3_r2_0.9", "no_qualifying_pair", 0, 0) + sim_head)
 
 
+def _fake_guard(cmd, *, cwd, env):
+    return 0
+
+
+def _fake_purity(repo, rds, panel, allow_absent, *, rscript="Rscript", **kw):
+    return pd.DataFrame(columns=["cs"])
+
+
 def _run(repo, out, **kw):
+    """run_aggregation with a passing guard runner and an empty purity table (every mode) unless the test passes
+    its own: a fixture fit with real inputs is scored, and its RDS is empty."""
     from ta_r4.run_aggregation import run_aggregation
 
+    kw.setdefault("guard_runner", _fake_guard)
+    kw.setdefault("purity_runner", _fake_purity)
     return run_aggregation(repo, out, **kw)
 
 
@@ -173,21 +185,27 @@ def test_draft_writes_exactly_20_draft_tables(tmp_path):
         assert (out / f"{t}.tsv").read_text().splitlines()[0] == "# status=DRAFT", t
 
 
-def final_repo(tmp_path):
-    """build_tree in a fixture lock repo with a matching W4a-T3 fixture sign-off: output_status FINAL."""
+def final_repo(tmp_path, prepare=None, **inputs):
+    """build_tree in a fixture lock repo with a matching W4a-T3 fixture sign-off: output_status FINAL. Every fit
+    gets its cross-purity inputs and checksum manifests (fixtures.final_inputs, `inputs` passed on) before the lock;
+    `prepare(repo)` runs right after build_tree."""
     import datetime as dt
 
     from ta_r4.r4_lock_gate import SIGNOFF_REL
     from ta_r4.signoff import canonical_sha256, record_signoff
+    from .fixtures.final_inputs import write_final_inputs
     from .fixtures.make_fixture_repo import git, make_fixture_repo, write_fixture_lock
 
     repo = make_fixture_repo(tmp_path)
     build_tree(repo)
+    if prepare is not None:
+        prepare(repo)
     for js in (repo / "data/r4/results").glob("*/fine_mapping/susie/*.json"):
         js.with_name(js.name[: -len(".json")] + ".fit.rds").write_bytes(b"")  # FINAL needs each fit's RDS (R6)
     git(repo, "add", "config/ta_r4/pair_manifest.tsv", "config/ta_r4/qtl_manifest.tsv", f"{MAN_REL}/known_answer_W3a.tsv",
         f"{MAN_REL}/known_answer_sh2b3.tsv", f"{MAN_REL}/fit_cs_json_vs_rds.tsv", "config/ta_r4/expected_fits.tsv")
     git(repo, "commit", "-q", "-m", "fixture manifest")
+    write_final_inputs(repo, **inputs)
     write_fixture_lock(repo)
     _write_sim(repo)  # the lock commit rewrote simulation.yaml (locked: true): its config_sha256 changed
     dr = yaml.safe_load((repo / "config/ta_r4/decision_rules.yaml").read_text())
