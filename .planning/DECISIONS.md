@@ -4397,3 +4397,89 @@ Carter reply Q4 (verbatim, selected option): Implement as approved (Recommended)
 Question Q-159WORD (2026-12-02): wording of the five 15.9 DRAFT changes (your Q-159BATCH1/2 answers), filled by script from the code and committed manifests; nothing is inserted before your answer. (1) New, in (f) after "p1 = p2 = 1×10⁻⁴ for every arm.": «`coloc.abf` (A1 rows, `fallback_abf` rows and the QTL fallback) replaces p1, p2 or p12 by 1/(n + 1) when n × p ≥ 1, n being the number of variants in that trait's data (p1, p2) or shared by both (p12) (coloc 5.2.3); at p1 = p2 = 1×10⁻⁴ this applies from n = 10,000 variants. `coloc.susie` does not adjust the priors, so A1 and fallback rows can use different effective priors from `coloc.susie` rows, in the trait-pair and the QTL layer alike. Every trait-pair output and every QTL_A3 / QTL_A2 output records the requested priors and the priors coloc used (NA where coloc returned none, as for method `none` rows).» (2) New, in (k) after "such fits enter colocalization as method `none` rows (d).": «A production fit whose retry ladder ends without a fit is recorded as an early exit with status `ladder_exhausted` (it is not refitted with R = I), is listed in E4 with that status and enters colocalization as a method `none` row; a trait-pair `coloc.susie` error is recorded as a method `none` row with reason `coloc_susie_error` and the error message. Both count as outputs for exact coverage. Trait-pair `none` rows are counted by reason in `row_drops` (n_none_fit_early_exit, n_none_coloc_susie_error); a QTL_A3 or QTL_A2 `coloc.susie` error appears in `qtl_rows` with none_status `coloc_susie_error`.» (3) In (c), replaces «30 of 1,595,398 rows (» with «30 of the 1,595,398 rows present in the variant catalog (per input, of its rows present in the catalog: » (4) In (c), replaces «and those agree» with «and those agree within an allele-frequency difference of 0.1» (5) In (h), replaces «the 109 credible-set components of the 20 production-panel fits» with «the 109 credible-set components with more than 100 members, in 12 of the 20 production-panel fits,» The approved kriging sentence in (e) is true of the code as it stands (table `kriging_all_fits`, one row per fit of the 820-fit inventory), so no clause is added to it. Two existing DRAFT tests that pin the old strings of (3)-(5) get matching updates.
 Carter reply (verbatim, selected option): Approve as written
 ```
+
+## 2026-12-03 — DEC-2026-12-03-ta-r4-w3f-15-9b-review-followon: the four 15.9 review findings left OPEN (F2-F5) are closed in 15.9b as Carter decided them (Carter, Q-159REV, Q-159REVINT)
+
+- **Decider:** Carter, 2026-12-03. Replies written by the orchestrator and committed as received:
+  Q-159REV at 1089f5f5, `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159REV-reply-2026-12-03.txt` (9 lines, sha256
+  `bc28170e4b1a715314c0be86dfefb6c4beadc5e19c940ed02389c69d92054ec9`); labels Q1 `Refuse + verify hashes (Recommended)`, Q2 `Freeze + check digest (Recommended)`,
+  Q3 `Keep error, count it (Recommended)`, Q4 `Extend R9: record 'none' (Recommended)`. Q-159REVINT at 9ca4465d,
+  `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9-Q-159REVINT-reply-2026-12-03.txt` (7 lines, sha256
+  `55b6adc553b3a6743190f3074c71e1fe6a082f5663921ecbc47674213b6480b5`); labels Q1 `Named exemption (Recommended)`, Q2 `Like R9 rows (Recommended)`,
+  Q3 `Data outcomes only (Recommended)`. Each label asserted as its whole `Carter reply Q<n> (verbatim, selected option): …`
+  line (`grep -qxF`), `tail -n 1` == the last Q line. Gated by data/r4/tmp/w3f/q159/fo/gate_159b.sh (scratch, not
+  committable; sha256 `3fb89458b0aab0b22ce9d6f8f4652aeca6c1fbdcfd9553cea7ded29e72e6d2b9`); record data/r4/tmp/w3f/q159/fo/gate_15_9b.txt (parent gate_159.sh rc 0 first;
+  real gate rc 0; NCs one byte changed in the staged copy, Q1 label replaced, sha256 pin replaced: each rc 2, on both
+  files; the empty Q-159REVWORD and Q-159REVQ slots exit 2).
+- **Mapping (plan ta-r4-W3f-15-9b-review-followon):**
+  - Q-159REV Q1 → F2: FINAL cross-purity refuses a missing comparison panel and re-verifies the sha256 of every LD
+    panel, summary-statistics file and variant catalog it reads before any guard call, Rscript or table (Range M2).
+  - Q-159REV Q2 → F3: the env lock manifests/env_lock_r_coloc_job.tsv is frozen (r4_lock_gate.LOCKED_PATHS, added
+    with the DRAFT text naming it, Range P) and job_guard --blas-pinned checks the libopenblas digest and the
+    (name, version, build, md5) package set against it (Range M).
+  - Q-159REV Q3 → F4: run_susie_rss.R keeps the kriging_rss error text (`d3_ld_quality.kriging_error`) and
+    aggregation counts kriging failures (Range N; D-28 lift in its own DEC below).
+  - Q-159REV Q4 → F5: no-shared-variant A1 pairs and coloc.abf errors are recorded as method `none` rows with a reason
+    (Range N2).
+  - Q-159REVINT Q1 (Carter's decision): the five A3_ukb × HLA_6p21 fits (D-24; expected_fits `HLA`) have no A3_1kg
+    comparison panel by design and get the cross-purity note `no_comparator_panel`, a named exemption from the F2
+    refusal. Measured in Range L (data/r4/tmp/w3f/q159/fo/panel_coverage_15_9b.tsv): 820 inventory fits, every one in a
+    CROSS_PURITY pair, none lacks its own panel, exactly 5 lack a comparison panel, all (A3_ukb, *, EUR, HLA_6p21).
+  - Q-159REVINT Q2 (Carter's decision): the new `none` rows count like the R9 rows: in row_drops (n_none_* by reason)
+    and in exact coverage (n_output / n_method_none), and in no rate denominator.
+  - Q-159REVINT Q3 (Carter's decision): on the QTL fallback only a coloc.abf error becomes method `none`
+    (`coloc_abf_error`); a QTL no-shared-variant result and every other fallback exit stay hard failures.
+- **Planner choices (one line each):** every non-HLA `panel_missing` is refused at FINAL whatever its n_cs (the literal
+  Q1); a `kriging_failed` fit without the `kriging_error` field (old producer) gets note `no_kriging_error`, refused at
+  FINAL; the E8 simulation inherits F5 through coloc_pair_core (no simulate_coloc_r4.R edit); the LOCKED_PATHS change
+  lands in the same commit as the DRAFT text naming the env lock (Range P).
+- **D-15 (Track B):** run_qtl_coloc.R is untouched; the qtl_abf change is opt-in (`--abf-error-none`, passed only for
+  QTL_A3 / QTL_A2); QTL_legacy byte-identical.
+- **Range L records (scratch, sha256 of the scripts):** data/r4/tmp/w3f/q159/fo/scripts/ inv_panels_inputs.py
+  `a1e77553f7c50bfbabcefbf3ccf6e7bb45688cb8c97f32477f1e60fea2a2a681`, env_lock_measure.py `7ded6f028905cee4ace287bb9808efd0fa0784279fe58ae2ac53d81f0ac3c057`,
+  fixture_sites.py `456fe5c7dcac5f88e53e1564ca1504c2f6f1a9f755ae317c3d01402be1c1ddf2`, none_sites.py `adafddd76956df6c36502ebaae8f68fba206fe8cd049383200363dbf4cd556f4`,
+  draft_sites.py `f145780679e4f01e5ff7982850c2dc225aa5e9ab68d505c38c77aff76c499435`, citations.py `66ff5ceb1142c6d72290ff67ae3838fe1d2193fba297af522a75d4d92c060f88`.
+- **Not authorized:** decision_rules.yaml (stays `locked: false`; n_regions_min 7), a production fit or pilot re-run,
+  OSF posting, a push, the W4a-T3 lock; DRAFT text other than what Carter approves at Q-159REVWORD.
+
+```text
+Questions Q-159REV (2026-12-03), the four 15.9 review findings left OPEN for Carter (ta-r4-W3f-15-9-AMENDMENT-REVIEW-as-received.md):
+Q1 (F2): the FINAL cross-purity step carries on (with a note) when a comparison panel is missing, and nothing re-checks the checksums of panels, sumstats or catalogs at FINAL. What should FINAL do?
+Carter reply Q1 (verbatim, selected option): Refuse + verify hashes (Recommended)
+Q2 (F3): the job guard reads its expected OpenBLAS core type from manifests/env_lock_r_coloc_job.tsv, which is not a locked path, and checks version/paths/core type but not the library digest or full package list.
+Carter reply Q2 (verbatim, selected option): Freeze + check digest (Recommended)
+Q3 (F4): a kriging_rss failure in a fit is noted as 'kriging_failed' and its error text discarded; the approved passage promises kriging is reported for every production fit.
+Carter reply Q3 (verbatim, selected option): Keep error, count it (Recommended)
+Q4 (F5): no-shared-variant A1 pairs, a coloc.abf error and a failed QTL fallback are hard failures with no stated disposition (your R9 policy covered only ladder exhaustion and coloc.susie errors).
+Carter reply Q4 (verbatim, selected option): Extend R9: record 'none' (Recommended)
+```
+
+```text
+Questions Q-159REVINT (2026-12-03), three readings of the Q-159REV answers that the 15.9b planner found the code does not support literally (asked before Range M; ta-r4-W3f-15-9b-review-followon-PLAN.md):
+Q1 (F2): five A3_ukb x HLA_6p21 fits have no A3_1kg comparison panel by design (D-24); a literal refusal would block FINAL whenever one has a credible set. How should FINAL treat those five fits?
+Carter reply Q1 (verbatim, selected option): Named exemption (Recommended)
+Q2 (F5): Q-DEN A keeps 'none' rows out of every rate denominator. Should the new 'none' rows count in the drop-table and exact-coverage counts only, the same as the existing R9 rows?
+Carter reply Q2 (verbatim, selected option): Like R9 rows (Recommended)
+Q3 (F5): which failed-QTL-fallback outcomes become method 'none' with a reason?
+Carter reply Q3 (verbatim, selected option): Data outcomes only (Recommended)
+```
+
+## 2026-12-03 — DEC-2026-12-03-run-susie-rss-kriging-error-unfreeze: D-28 lifted again to keep the kriging_rss error text in run_susie_rss.R (Carter, Q-159REV Q3)
+
+- **Decider:** Carter, 2026-12-03, Q-159REV (file and sha256 in DEC-2026-12-03-ta-r4-w3f-15-9b-review-followon; gated by
+  gate_159b.sh):
+
+```text
+Q3 (F4): a kriging_rss failure in a fit is noted as 'kriging_failed' and its error text discarded; the approved passage promises kriging is reported for every production fit.
+Carter reply Q3 (verbatim, selected option): Keep error, count it (Recommended)
+```
+
+- **Earlier D-28 lifts:** DEC-2026-11-03-run-susie-rss-json-cs-purity-unfreeze,
+  DEC-2026-11-04-run-susie-rss-cap-after-ld-restriction-unfreeze, DEC-2026-11-17-run-susie-rss-unique-allele-key-guard-unfreeze,
+  DEC-2026-11-20-run-susie-rss-exact-purity-unfreeze, DEC-2026-12-01-run-susie-rss-ladder-none-and-kriging-keys-unfreeze.
+- **Scope (plan 15.9b, Range N).** Only under `--kriging-outlier-keys true`: d3_ld_quality gains `kriging_error`
+  (null when kriging_rss succeeds; the error message when it errors; `kriging_rss returned no conditional_dist` when
+  its result has no usable conditional_dist). With the default `false` the path is byte-identical; no fit number
+  changes. D-28 is otherwise in force.
+- **Re-pin:** `R_CODE_REF` (tests/m3/test_source_freeze_pins.py) → the Range N landing commit, in its own commit.
+- **Not authorized:** decision_rules.yaml (stays `locked: false`), a production fit, OSF posting, a push.
