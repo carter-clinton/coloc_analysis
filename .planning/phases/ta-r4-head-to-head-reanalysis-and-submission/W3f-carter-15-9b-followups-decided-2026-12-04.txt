@@ -1,0 +1,14 @@
+Carter decisions on three 15.9b follow-up items (2026-12-04 ~08:58 EST), recorded by the orchestrator.
+
+Claude recommended the three dispositions below.
+Carter's reply (verbatim): "go with thewe recommendations. i agree"
+
+1. New method-`none` rows (no_shared_variants, coloc_abf_error) stay pair rows of the E4 no-credible-set rates for fine-mapped arms, like the approved R9 rows. CONFIRMED: no code change.
+   - The DRAFT F5 wording (Q-159REVWORD) already states this.
+   - The Range L DEC line "in no rate denominator" gets an appended correction note in Range K. The original line is not edited.
+2. QTL rows with status qtl_susie_failed, qtl_dataset_invalid and too_few_snps become method `none` and are not disclosed (this predates 15.9b). PLAN a 15.9c after Range K:
+   - measure each status's frequency without running any fit;
+   - ask Carter one question: should qtl_susie_failed stay `none` or make the job fail (Q-159REVINT Q3 "Data outcomes only")?
+   - disclose the outcome in (l).
+   This is not done inside 15.9b.
+3. FINAL refuses a fit with null kriging keys and no `kriging_error` field (`no_kriging_error`). NO ACTION: record it in the 15.9b SUMMARY only. It affects only pre-change fits, and no production fit exists yet.
