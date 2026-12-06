@@ -26,7 +26,26 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-06 — **TRACK A ta-r4: 15.9c CLOSED (Range F). QTL `none` statuses (qtl_susie_failed, qtl_dataset_invalid, too_few_snps) measured before any fit and disclosed in DRAFT (l) in Carter's approved wording; single FULL 3,200 = 3,147 P / 53 S / 0 F reconciled per id vs full_15_9.xml (CHECK PASS); W4a depends_on 15.9c; HANDOFF W3f159c_qtl_none_statuses RESOLVED. NEXT = W4a-T3 lock presentation. origin at 3cbf8d6d; commits after 3cbf8d6d NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-06 (later) — **TRACK A ta-r4: W4a pre-lock whole-extract Codex review DONE (Carter in person: "Review first"): 28 findings = 28 rows; DRAFT fixed 0; OPEN for Carter 9; noted 18; rejected 1. NEXT = W4a-T3 lock presentation, after this review, with the 9 OPEN items. origin = 636e7e34 (pushed); the review records commit NOT pushed.** (★ RESUME HERE — LATEST ★)
+
+- NEXT: W4a-T3 lock presentation (ta-r4-W4a-amendment-draft-review-locks-PLAN.md; depends_on
+  ta-r4-W3f-15-9c-qtl-none-statuses), now after the pre-lock review; present the 9 OPEN review items with it. Read HANDOFF
+  w4a_checkpoint.read_first first (now incl. the pre-lock review). No production_blockers key is OPEN.
+- Review: .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W4a-prelock-AMENDMENT-REVIEW-as-received.md
+  (brief-blind, codex-cli 0.166.0, gpt-6.1-sol, rc 0; whole extract 7,176 words, sha256 7bb8b090…b877, incl. the 15.9c
+  (l) passage; 15.8g prefix/suffix byte-equal; output 41,506 B sha256 dc75782d…918b, banked verbatim). OPEN for Carter
+  (data/r4/tmp/w4a/prelock_review/open_rows_prelock.tsv): F1 L_saturated recomputed against unregularized R for
+  regularized fits; F2 LD-panel bytes not verified in simulation / QTL jobs; F3 FINAL does not bind results to post-lock
+  job records; D1 SuSiE n = mean N; D2 simulation causal sampling; D3 simulation rates pooled over regions; D4 E7 flipped
+  share summed over fits; D5 "31 of 815 production fits" (approved Q-158DISC) vs the 820-fit inventory; D6 sign-flip
+  symmetry assumption. Rejected F4 (unlocked = pre-lock by design). No finding touches the Q-159CWORD passage.
+- Push state: origin/m3-W2-aou-deltas at 636e7e347b5252dc17445e17360a29d26b340d48 (git ls-remote 2026-12-06,
+  data/r4/tmp/w4a/prelock_review/ls_remote.txt; pushed 16:16 EST on Carter's word); the pre-lock review records commit
+  after it NOT pushed. Push only on Carter's own word.
+- No DRAFT, src, config or tests change; no fit; data/r4/results and LOCKED_PATHS untouched.
+- Locks: config/ta_r4 locked false; n_regions_min 7; no fit / OSF / lock / push (push only on Carter's word).
+
+## (SUPERSEDED 2026-12-06 by the block above) 2026-12-06 — **TRACK A ta-r4: 15.9c CLOSED (Range F). QTL `none` statuses (qtl_susie_failed, qtl_dataset_invalid, too_few_snps) measured before any fit and disclosed in DRAFT (l) in Carter's approved wording; single FULL 3,200 = 3,147 P / 53 S / 0 F reconciled per id vs full_15_9.xml (CHECK PASS); W4a depends_on 15.9c; HANDOFF W3f159c_qtl_none_statuses RESOLVED. NEXT = W4a-T3 lock presentation. origin at 3cbf8d6d; commits after 3cbf8d6d NOT pushed.** (superseded; was ★ RESUME HERE — LATEST ★)
 
 - NEXT: W4a-T3 lock presentation (ta-r4-W4a-amendment-draft-review-locks-PLAN.md; depends_on
   ta-r4-W3f-15-9c-qtl-none-statuses). Read HANDOFF w4a_checkpoint.read_first first (now incl. the 15.9c SUMMARY). No

@@ -2459,3 +2459,35 @@ No DRAFT mismatch requiring a text change before the review.
 - Push state: origin/m3-W2-aou-deltas at 3cbf8d6d (ls-remote 2026-12-06); commits after 3cbf8d6d (46195603, a660de53, 3acf0ec4 and
   this records commit) not pushed. No src / config / tests edit in F; no fit; config/ta_r4/*.yaml locked: false,
   n_regions_min 7; no push, OSF or lock.
+
+## 2026-12-06 — W4a pre-lock whole-extract review (Carter in person: "Review first"; before the W4a-T3 lock checkpoint; no push)
+
+- Why: 15.9c (636e7e34) added the Q-159CWORD passage to (l) (word_15_9c/l_qtl_none.txt), audited as a passage only, never
+  in a whole-extract review.
+- Prompt (data/r4/tmp/w4a/prelock_review/build_prompt_prelock.py): 15.8g prefix (359 B) + current extract
+  (`ta_r4.extract_paste_block`, 48,651 B, 7,176 words, sha256 7bb8b09072245c822248cecf05a95a29f6f5c884dc0bcb0b2e08094059ceb877;
+  the (l) passage present once) + 15.8g suffix (35 B); prefix/suffix byte-equal to $Q8/codex_prompt.md and to 15.9b r2's
+  codex_prompt_r2.md around their extracts; no changed-paths or scope line (whole extract, 15.8g form; 15.9b r2 was
+  narrow). Prompt 49,045 B sha256 3e7a076d61b65b8de2118405f86c39e5b7f5360a45afa5e6387e09759595a691.
+- Run: codex-cli 0.166.0 (scratch prefix /gpfs_common/share01/clintonlab/ckclinto/tmp/codex-cli-0.166.0, PATH prefixed by
+  miniconda3/bin), `codex exec --skip-git-repo-check --sandbox read-only -m gpt-6.1-sol -`, from the repo root, rc 0 first
+  attempt, 16:19:11 → 16:32:34 EST, 373,199 tokens; reviewed HEAD 636e7e34, DRAFT committed (sha256 7e0d0432…968c, unchanged).
+  Output 41,506 B sha256 dc75782d4547d5114bfb5ae1c9f6c270a51493452b610e201b22b09075c1918b, banked in
+  ta-r4-W4a-prelock-AMENDMENT-REVIEW-as-received.md (bank_prelock.py: embedded block == raw stdout; NC one changed byte →
+  not equal; findings 28 == rows 28 asserted).
+- Verdict: "Most of the analysis is implemented as described." 28 findings (F1–F4, D1–D6, Q1–Q18) = 28 rows, each verified
+  at HEAD by file:line: DRAFT fixed 0; OPEN for Carter 9 (F1 L saturation matrix, run_susie_rss.R:1224/:1502; F2 panel bytes
+  unverified in sim/QTL jobs, run_qtl_group_r4.py:265, simulate_coloc_r4.R:118; F3 FINAL does not bind results to post-lock
+  job records, run_aggregation.py:496; D1 SuSiE n = mean N, run_susie_rss.R:1204; D2 simulation causal sampling,
+  simulate_coloc_r4.R:111–114; D3 simulation rates pooled over regions, estimands.py:616; D4 E7 flipped share summed over
+  fits, estimands.py:573; D5 "31 of 815 production fits" (approved Q-158DISC) vs the 820-fit inventory; D6 sign-flip
+  symmetry assumption, estimands.py:270); noted 18; rejected 1 (F4 unlocked = pre-lock by design). The (l) QTL pre-fit
+  counts row is "Supported"; no finding touches the Q-159CWORD passage. open_rows_prelock.tsv holds the 9 OPEN rows.
+- No DRAFT edit (no plain factual error with a mechanical fix), so no amendment-text test run. No src / config / tests
+  edit; no fit; config/ta_r4 locked: false, n_regions_min 7; data/r4/results and LOCKED_PATHS untouched.
+- Records: HANDOFF (handoff_prelock.py; pre-copy HANDOFF.pre_W4a_prelock.json): headline / status / resume_on_reconnect
+  superseded (old under `*_PRE_W4a_prelock`), push state corrected to origin = 636e7e34 (git ls-remote 2026-12-06,
+  ls_remote.txt; the 15.9c records said commits after 3cbf8d6d were not pushed — they were pushed at 16:16 EST on Carter's
+  word); new key ta_r4_w4a_prelock_review_2026_12_06; w4a_checkpoint.read_first + the review; round-trip checked, every
+  pre-existing string present. STATE ★ RESUME HERE: new block (NEXT = W4a-T3 lock presentation, after this review, with the
+  9 OPEN items); the 15.9c block marked superseded. This records commit is not pushed.
