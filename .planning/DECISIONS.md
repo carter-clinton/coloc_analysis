@@ -4602,3 +4602,37 @@ Carter's reply (verbatim, typed in person in the main session): "it stays none"
 Context: Carter answered before the 15.9c status counts were measured. The counts will be shown to him in the (l) wording approval (Q-159CWORD), and he can revisit this answer there.
 Consequence: no code change for qtl_susie_failed; all three statuses (qtl_susie_failed, qtl_dataset_invalid, too_few_snps) stay method `none` and are disclosed in DRAFT clause (l).
 ```
+
+## 2026-12-06 — DEC-2026-12-06-ta-r4-draft-15-9c-wording: DRAFT (l) discloses the QTL none statuses (too_few_snps, qtl_dataset_invalid, qtl_susie_failed) with their pre-fit counts, in the wording Carter approved (Q-159CWORD)
+
+- **Decider:** Carter, 2026-12-06 10:50 EST, in person in the main session, after the orchestrator showed him
+  data/r4/tmp/w3f/q159c/word_15_9c/show.md (sha256 `e8c312f5be3a18578bab893297e2c4ae470e4645ebf79d52122eaeee41371ef1`) once. Carter typed
+  "Approev", which the orchestrator read as option 2, `Approve as written` (options in plan order, none Recommended:
+  1 Hold — do not insert, 2 Approve as written, 3 Reword, 4 Revisit Q-159C: qtl_susie_failed fails the job, 5 Other).
+  Q-159CWORD reply `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9c-Q-159CWORD-reply-2026-12-06.txt` (2 lines, sha256 `a83f58d1cbb97b906971d8fed6b296eb9a20d14917c7fef0b20c844d0d97ae2b`, stated in the Range D2 resume message and
+  equal to `sha256sum` of the file), written by the orchestrator, committed as written; line 2
+  `Carter reply (verbatim, selected option): Approve as written`. Line 1 == `Question Q-159CWORD (2026-12-06): ` + data/r4/tmp/w3f/q159c/word_15_9c/question.txt (sha256
+  `4ed7a47786ea2e078006ada2cab58f9ffe3db9a79431495062d80804a550be87`). Gated by data/r4/tmp/w3f/q159c/gate_159c.sh (Q-159CWORD slot filled
+  in Range D2, 2-line mode; with Q-159C and FOLLOWUPS-159B in decision-record mode and gate_159b.sh rc 0); record
+  data/r4/tmp/w3f/q159c/gate_15_9c_D2.txt (real gate rc 0; NCs on Q-159CWORD: one byte changed in the staged copy, label
+  `Hold — do not insert`, sha256 pin replaced, question text replaced: each rc 2).
+- **Q-159C stands:** Carter did not revisit Q-159C ("it stays none", DEC-2026-12-05-ta-r4-w3f-15-9c-qtl-none-statuses).
+  `qtl_susie_failed`, `qtl_dataset_invalid` and `too_few_snps` stay method `none`; no code change.
+- **Passage (data/r4/tmp/w3f/q159c/word_15_9c, round 3, audited APPROVE AS WRITTEN, sha256 pinned in word_15_9c.sha256):**
+  l_qtl_none.txt `2c1bfe68a2f8a0a10bc9a6bb3435253ac77e9477b1f73ecc17f71616bccc77e7` (2469 bytes), new in (l) right after the
+  anchor l_qtl_none.anchor `87ab89c7916e4fc4eab50ecf41b075b7b61e0cb44a7990a086c9a64531787354` ("So are rows for which `coloc.susie` returns no summary or no finite PP.H4.").
+  Written by data/r4/tmp/w3f/q159c/word_15_9c.py (sha256 `81af33c6ce5fa50bbdd38804c15457e533f5fa4219be54e9e3a9f25f2d6b0ad6`) from code behaviour
+  (T-B3 branch fixtures, word_15_9c_fixtures.py) and manifests/qtl_none_status_counts.tsv (# mode full). Inserted byte for
+  byte in Range D2 (Task 8) after this record by data/r4/tmp/w3f/q159c/insert_15_9c.py; no executor rewording.
+- **Declared spec updates:** none (the dry-run set data/r4/tmp/w3f/q159c/word_15_9c/expected_spec_updates.txt is empty).
+- **New test:** tests/ta_r4/test_prelock_disclosure_15_9c.py (test W3): the passage once, right after the anchor; status
+  names from the T-B3 fixtures through run_row and aggregate_qtl_coloc.method_columns; counts, totals and exact / bound
+  classes from manifests/qtl_none_status_counts.tsv; arm stages from arms.arm_stage. Not r4_heavy (runs in QUICK).
+- **Pre-Paste:** one RESOLVED row for W3f159c_qtl_none_statuses (Carter Q-159C, Q-159CWORD; commits; plan).
+- **Not authorized:** any other wording; any src change; any change under r4_lock_gate.LOCKED_PATHS (the DRAFT is not in
+  it); a fit, pilot or production run; config/ta_r4/*.yaml (locked: false; confirmatory.n_regions_min 7); OSF, push or lock.
+
+```text
+Question Q-159CWORD (2026-12-06): Should the audited (l) passage in show.md, which discloses the QTL rows kept with method `none` (too_few_snps, qtl_dataset_invalid, qtl_susie_failed) with their pre-fit counts, be inserted into DRAFT clause (l) as written?
+Carter reply (verbatim, selected option): Approve as written
+```

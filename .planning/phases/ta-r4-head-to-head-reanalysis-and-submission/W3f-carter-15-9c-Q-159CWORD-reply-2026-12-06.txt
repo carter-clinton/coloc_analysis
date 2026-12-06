@@ -1,0 +1,2 @@
+Question Q-159CWORD (2026-12-06): Should the audited (l) passage in show.md, which discloses the QTL rows kept with method `none` (too_few_snps, qtl_dataset_invalid, qtl_susie_failed) with their pre-fit counts, be inserted into DRAFT clause (l) as written?
+Carter reply (verbatim, selected option): Approve as written
