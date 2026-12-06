@@ -4636,3 +4636,106 @@ Consequence: no code change for qtl_susie_failed; all three statuses (qtl_susie_
 Question Q-159CWORD (2026-12-06): Should the audited (l) passage in show.md, which discloses the QTL rows kept with method `none` (too_few_snps, qtl_dataset_invalid, qtl_susie_failed) with their pre-fit counts, be inserted into DRAFT clause (l) as written?
 Carter reply (verbatim, selected option): Approve as written
 ```
+
+## 2026-12-06 — DEC-2026-12-06-ta-r4-w3f-15-9d-prelock-review-fixes: the pre-lock review's F1–F3 are fixed in code before the lock and D1–D4, D6 disclosed; D5 keeps the approved Q-158DISC sentence unless Range A's check says otherwise (Carter, in person, 2026-12-06)
+
+- **Decider:** Carter, 2026-12-06, in person (AskUserQuestion), recorded by the orchestrator in
+  `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt`
+  (committed 8d3270b6; 11 lines; sha256 `c1cb188fde30ddb20e72ac8711883bf30a88284edf9abe43133fc24720096c5b`, equal to the Range A resume message). Quoted from `git show HEAD:`
+  (cmp-equal to the working-tree file). Gated by data/r4/tmp/w3f/q159d/gate_159d.sh (sha256
+  `d7b90eafdfe554432c63ac08027cc38d3530ebe77181b7ad7cc1b52f0f0cafe9`; decision-record mode: staging copy of the committed blob + cmp, sha256 pin, no CR, N = 11, lines 4, 8 and 9
+  asserted whole and at their line numbers; it first runs `gate_159c.sh Q-159C FOLLOWUPS-159B Q-159CWORD`, rc 0). Record
+  data/r4/tmp/w3f/q159d/gate_15_9d_A.txt: real gate rc 0; NCs one byte changed in the staged copy, line 8's label
+  replaced, sha256 pin replaced: each rc 2; the 2-line slots Q-159DF1, Q-159DWORD, Q-159DD5, Q-159DAPPR exit 2 until
+  filled.
+
+```text
+Carter's in-person answers, 2026-12-06 (AskUserQuestion; recorded by the orchestrator, verbatim selected options)
+
+Question 1 (~16:17 EST): Before the W4a-T3 lock: the last outside (Codex) review of the whole draft was the 15.9b one. 15.9c then added one passage to (l), which went through 3 wording audits but was never reviewed as part of the full draft. Run one more whole-draft review before you lock the values?
+Carter reply (verbatim, selected option): Review first
+Selected option text: Run the same brief-blind Codex review on the current draft, record what it finds and how each finding is handled, commit and push. Then show you the lock values. Takes about 30–60 min.
+
+Question 2 (~16:40 EST): The pre-lock Codex review of the full draft (28 findings, pushed as f39c4452) left 9 open items, none in your approved 15.9c passage. Three are gaps between the code and the draft: F1, L_saturated counts credible sets against the raw LD matrix while a regularized fit's sets use R_reg; F2, LD panel bytes are not hash-checked in the simulation or QTL jobs; F3, FINAL does not tie each result to a successful post-lock job. Five are omissions (D1 SuSiE n is a mean N; D2 how the simulation samples causal variants; D3 simulation rates pooled over regions; D4 E7 flipped share summed over fits; D6 the sign-flip symmetry assumption). One is D5, '31 of 815' vs the 820-fit inventory, in your approved Q-158DISC wording. How should these be handled before the T3 lock?
+Carter reply (verbatim, selected option): Fix F1–F3 in code
+Selected option text: Change the code for F1 (a frozen path, which could change fits), F2 and F3 before the lock, and disclose D1–D4 and D6. Slower, and F1 may mean re-running fits.
+
+Orchestrator reading (not Carter's words): D5 is not named in the selected option; it keeps the approved Q-158DISC sentence unless Carter says otherwise.
+```
+
+- **Decisions (Carter's):** "Review first" (done: f39c4452). "Fix F1–F3 in code": change the code for F1, F2 and F3
+  before the lock and disclose D1–D4 and D6. Line 11 of the record is the orchestrator's reading, not Carter's words.
+- **D5 reading (planner; no Carter question by default):** D5 is not in the selected option, so the approved Q-158DISC
+  sentence stays as approved: 815 is the admissible-fit denominator of that measurement and (e) names the 5 exploratory
+  A3_ukb HLA_6p21 fits elsewhere. Range A checked the one fact that could make the sentence inaccurate (data/r4/tmp/w3f/q159d/
+  d5_check_15_9d.tsv; script d5_check_15_9d.py sha256 `084b575e8c805664d45db58199c4a1c4a70d7e6ebefe7ef2cf78493743afd5db`):
+  step 1, the 15.8f4 counting logic (data/r4/tmp/w3f/q158/disc_text_15_8f4.py, sha256
+  `e88eeba774d41de9de06995ba75f048e87a27126c2bfbefc755ec9aef53c2fdf`, on the committed eaf_qc_candidates_fit_keys.tsv), gives
+  35/31/815 (expected 35/31/815: OK); step 2, n_var_removed re-derived per fit key with
+  ta_r4.eaf_qc_candidates' own functions (window rows, catalog, panel keys, fit_key_sets) equals the manifest for
+  815 of 815 keys (0 mismatches: OK); step 3 applies the same derivation to the 5 exploratory
+  fits (HLA panel keys extracted by the 15.8f3 extractor after its sha256 check, Slurm 2359298). Result: `D5 hla_changed_pairs=2 hla_changed_fits=1` (asthma n_var_removed=2; bmi n_var_removed=0; hypertension n_var_removed=0; stroke n_var_removed=0; t2d n_var_removed=0): the rule removes 2 (fit, variant) pairs from 1 of the 5 exploratory fits, which the approved sentence ("31 of 815 production fits") does not count. By the plan this triggers Q-159DD5 at the wording STOP (Task 12; the executor proposes, Carter decides); until then the approved Q-158DISC sentence stays unchanged.
+- **Planner choices (ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md, revision 3, plan-check passed):**
+  - F1 is measured first, on saved fits, with no SuSiE fit: post-hoc `susie_get_cs` / `in_CS` / `get_purity` on saved
+    fit objects only; `susieR::susie`, `susie_rss`, `susie_suff_stat` and `coloc::runsusie` stubbed to a sentinel + quit 97
+    (verified install); the measurement code lives outside LOCKED_PATHS (src/python/prelock_tools,
+    src/snakemake/scripts/prelock_tools).
+  - F1 fix: for a retained fit3, R_cs is susieR's own standardized form, `M_reg = regularize_ld(R, LD_REG_EPS)`;
+    `XtX = (mean_n - 1) * M_reg; csd = sqrt(diag(XtX) / (mean_n - 1)); csd[csd == 0] = 1; cov2cor(t((1 / csd) * XtX) / csd)`
+    when n is passed, else `cov2cor(M_reg)`; otherwise R_cs = R (identity path: its own matrix). Values and dim equal
+    susieR's own Xcorr (attributes stripped). Rejected: plain `cov2cor((n - 1) * M_reg)` (up to 2.2e-16 off); Xcorr = raw
+    R_reg (a no-op, its off-diagonals equal R's); scaling min_abs_corr by (1 + eps) (right counts, not the fit's matrix);
+    deriving only L_saturated from fit$sets (leaves the sweep on the other matrix).
+  - F2: verify_inputs on the LD panels in the QTL group, coloc (modes with --ld-panel) and simulation jobs against the panel
+    manifests, plus a receipt-byte check in run_coloc_pair_r4.R check_fit_panel; writing the verified digest into job
+    outputs is not in scope (the option names verification only).
+  - F3: a done record after success for every job whose outputs FINAL reads, production AND repro stage (QTL_legacy's
+    r4_qtl_group / r4_qtl_aggregate / r4_qtl_tiers in the repro_routeL invocation); QTL group outputs enumerated by
+    `group_outputs` (runner bytes unchanged); FINAL binds each result file to a success record matching its bytes
+    (production: lock_sha == the lock, exec_sha a descendant, guard record sha256); no repro exemption; DRAFT tolerates a
+    missing lock record.
+  - Q-159DF1 is asked only if the measurement finds a CURRENT_SCRIPT fit `affected`, `possibly_affected_*` or
+    `not_measurable`; otherwise recorded as skipped by rule.
+  - Wording audited by fresh read-only agents until APPROVE AS WRITTEN (cap 5 rounds), shown to Carter once (Q-159DWORD).
+- **Execution notes from the rev-3 plan-check (orchestrator's resume message; binding on later ranges):**
+  - I-1: the plan's memory premise for F1 ("R_cs plus one temporary") is not accurate: a measured cov2cor build peaks at
+    about 7 p × p matrices and the susie fit at about 7.3. The premise is corrected here; Task 6 records the measured value.
+  - I-2: run_susie_rss.R cleans up after forming R_cs with `rm(list = intersect(c("XtX","M_reg","csd"), ls()))` and
+    `invisible(gc())`.
+  - I-3: test_run_aggregation `final_repo` takes `provenance_skip=()` as an explicit parameter before `**inputs`.
+- **Range A measurements (data/r4/tmp/w3f/q159d/):** RJ unchanged from 15.9c (rj.txt; susieR 0.14.2). F1 fits in scope
+  (f1_fits_15_9d.tsv): CURRENT_SCRIPT 67 pilot non_converged JSONs (planner counted 65; bmi_determinism has 17, not 15)
+  + 22 repro_routeC; LEGACY_SCRIPT 22 (repro_routeL); R2_SCRIPT 3 (repro_sh2b3_r2); converged_regularized 0; all RDS and
+  panels present. Pins (pins_15_9d.tsv): every CODE pin on run_susie_rss.R follows R_CODE_REF; historical refs untouched.
+  F2 (f2_panels_15_9d.tsv): 186 distinct panels read by production fit / coloc / QTL / simulation jobs and QTL_legacy,
+  all listed in their manifests and sha256-equal on re-hash (Slurm 2359155, f2_rehash.tsv); every production caller of
+  check_fit_panel reads fits with an LD receipt (f2_callers_15_9d.tsv). F3 (f3_reads_15_9d.tsv, confirmed by an
+  instrumented FINAL fixture run): FINAL reads production fit JSON / RDS, coloc and A1 JSON, QTL_A3 / QTL_A2 summary and
+  tiers, QTL_A3 row JSONs, tierable summary and GWAS-for-tiers table, simulation cells, and the repro-stage QTL_legacy
+  summary and tier table; 7 rules write them (f3_rules_15_9d.tsv). Citations: every quoted <context> fact present
+  (citations_15_9d.tsv). Push state: origin/m3-W2-aou-deltas at f39c4452dbd1d3902e09e184675a7750e0a7e59a (git ls-remote); f39c4452 IS pushed; 8d3270b6 and
+  later are local only.
+- **Not authorized:** any SuSiE / coloc fit on real data, a change under data/r4/results, config/ta_r4 values
+  (locked: false; confirmatory.n_regions_min 7), OSF, a lock, a push.
+
+## 2026-12-06 — DEC-2026-12-06-run-susie-rss-cs-matrix-unfreeze: D-28 lifted again so the min_abs_corr sweep and L saturation in run_susie_rss.R use the retained fit's correlation matrix (Carter, in person, 2026-12-06)
+
+- **Decider:** Carter, 2026-12-06, record `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt` (sha256 `c1cb188fde30ddb20e72ac8711883bf30a88284edf9abe43133fc24720096c5b`; file and gate in
+  DEC-2026-12-06-ta-r4-w3f-15-9d-prelock-review-fixes), lines 8 and 9:
+
+```text
+Carter reply (verbatim, selected option): Fix F1–F3 in code
+Selected option text: Change the code for F1 (a frozen path, which could change fits), F2 and F3 before the lock, and disclose D1–D4 and D6. Slower, and F1 may mean re-running fits.
+```
+
+- **Earlier D-28 lifts:** DEC-2026-11-03-run-susie-rss-json-cs-purity-unfreeze,
+  DEC-2026-11-04-run-susie-rss-cap-after-ld-restriction-unfreeze, DEC-2026-11-17-run-susie-rss-unique-allele-key-guard-unfreeze,
+  DEC-2026-11-20-run-susie-rss-exact-purity-unfreeze, DEC-2026-12-01-run-susie-rss-ladder-none-and-kriging-keys-unfreeze,
+  DEC-2026-12-03-run-susie-rss-kriging-error-unfreeze.
+- **Scope (plan 15.9d, Range C):** `run_susie_with_ladder` returns a `regularized` element, and R_cs is assigned after each
+  ladder call (with the I-2 cleanup). Nothing else in the file changes: kriging_rss, estimate_s_rss and annotate_susie
+  stay on R; no new JSON key; fits whose kept fit is not fit3 are byte-identical. D-28 is otherwise in force.
+- **Re-pin:** `R_CODE_REF` (tests/m3/test_source_freeze_pins.py) → the Range C landing commit, in its own commit; historical
+  differential refs are never re-pinned.
+- **Not authorized:** LEGACY_SCRIPT (data/r4/legacy_code/run_susie_rss_3dd76df.R) or any data/r4/legacy_code file, config
+  values, any fit on real data, OSF, a push, the lock.

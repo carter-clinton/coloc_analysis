@@ -26,7 +26,26 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-06 (later) — **TRACK A ta-r4: W4a pre-lock whole-extract Codex review DONE (Carter in person: "Review first"): 28 findings = 28 rows; DRAFT fixed 0; OPEN for Carter 9; noted 18; rejected 1. NEXT = W4a-T3 lock presentation, after this review, with the 9 OPEN items. origin = 636e7e34 (pushed); the review records commit NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-06 (evening) — **TRACK A ta-r4: 15.9d executing (Range A done). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range B (F1 measurement, no fit). origin = f39c4452 (the pre-lock review commit IS pushed); 8d3270b6 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
+
+- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done). Plan:
+  .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
+  Resume at the first range missing from the progress file (B: Tasks 2–4).
+- Range A: gate_159d.sh DECIDED-159D rc 0 (gate_159c.sh Q-159C FOLLOWUPS-159B Q-159CWORD rc 0 first); NCs MUTATE / LABEL /
+  SHA exit 2; RJ unchanged from 15.9c (susieR 0.14.2). Inventories in data/r4/tmp/w3f/q159d/: F1 sites and fits (in scope:
+  CURRENT_SCRIPT 67 pilot + 22 repro_routeC, LEGACY_SCRIPT 22, R2_SCRIPT 3; converged_regularized 0), pins (only
+  R_CODE_REF moves), F2 panels (186 distinct panels every production job and QTL_legacy reads: all listed, all
+  sha256-equal, Slurm 2359155), check_fit_panel callers (every production caller has an LD receipt), F3 FINAL read set
+  (QTL_legacy summary / tiers repro-stage), rules and fixtures, D5 check, DRAFT sites, citations (all present).
+- D5 check: 15.8f4 count reproduced (35 / 31 / 815; re-derivation equals the manifest for 815/815 keys); on the 5
+  exploratory A3_ukb HLA_6p21 fits `D5 hla_changed_pairs=2 hla_changed_fits=1` (asthma) -> Q-159DD5 is triggered at the
+  Task 12 wording STOP (not before); the approved Q-158DISC sentence stays unchanged until Carter answers it.
+- Push state: origin/m3-W2-aou-deltas at f39c4452dbd1d3902e09e184675a7750e0a7e59a (git ls-remote 2026-12-06,
+  data/r4/tmp/w3f/q159d/ls_remote_A.txt); the pre-lock review commit f39c4452 IS pushed (the block below says it is not:
+  corrected here); 8d3270b6 (decision record) and later commits are local only. Push only on Carter's own word.
+- Locks: config/ta_r4 locked false; n_regions_min 7; no fit / OSF / lock / push; data/r4/results and LOCKED_PATHS untouched.
+
+## (SUPERSEDED 2026-12-06 by the block above) 2026-12-06 (later) — **TRACK A ta-r4: W4a pre-lock whole-extract Codex review DONE (Carter in person: "Review first"): 28 findings = 28 rows; DRAFT fixed 0; OPEN for Carter 9; noted 18; rejected 1. NEXT = W4a-T3 lock presentation, after this review, with the 9 OPEN items. origin = 636e7e34 (pushed); the review records commit NOT pushed.** (superseded; was ★ RESUME HERE — LATEST ★)
 
 - NEXT: W4a-T3 lock presentation (ta-r4-W4a-amendment-draft-review-locks-PLAN.md; depends_on
   ta-r4-W3f-15-9c-qtl-none-statuses), now after the pre-lock review; present the 9 OPEN review items with it. Read HANDOFF
@@ -42,6 +61,7 @@ progress:
 - Push state: origin/m3-W2-aou-deltas at 636e7e347b5252dc17445e17360a29d26b340d48 (git ls-remote 2026-12-06,
   data/r4/tmp/w4a/prelock_review/ls_remote.txt; pushed 16:16 EST on Carter's word); the pre-lock review records commit
   after it NOT pushed. Push only on Carter's own word.
+  ⚠ CORRECTED 2026-12-06 (15.9d Range A, git ls-remote): origin is f39c4452, i.e. this review records commit IS pushed.
 - No DRAFT, src, config or tests change; no fit; data/r4/results and LOCKED_PATHS untouched.
 - Locks: config/ta_r4 locked false; n_regions_min 7; no fit / OSF / lock / push (push only on Carter's word).
 

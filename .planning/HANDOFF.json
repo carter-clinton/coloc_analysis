@@ -621,12 +621,12 @@
  "resume_entry_point_PRIOR_2026_11_09": "Resume session b1f97279 (inside tmux on login01): `claude --resume b1f97279-8c68-4ff1-82f1-7f863029cf07`, then: you were interrupted mid-15.5 at the asthma.EUR build check; continue. Fallback (fresh session): /gsd-execute-phase ta-r4-head-to-head-reanalysis-and-submission -> 15.5, reusing the WIP in ta_r4_w3f_15_5_in_progress after verifying it.",
  "timestamp_reason_2026_11_17": "session c8312220 close: 15.5a planned/checked/committed; executor mid-Task 1",
  "headline_PRE_W4a_prelock": "ta-r4 W3f 15.9c CLOSED 2026-12-06: QTL none statuses (qtl_susie_failed, qtl_dataset_invalid, too_few_snps) measured before any fit and disclosed in DRAFT (l) in Carter's approved wording (Q-159C 'it stays none', Q-159CWORD 'Approve as written'); single FULL 3,200 = 3,147 P / 53 S / 0 F reconciled per id vs full_15_9.xml. NEXT = W4a-T3 lock presentation. origin at 3cbf8d6d; commits after 3cbf8d6d not pushed",
- "headline": "ta-r4 W3f 15.9c CLOSED 2026-12-06; W4a pre-lock whole-extract Codex review done 2026-12-06 (brief-blind, gpt-6.1-sol, rc 0): 28 findings = 28 rows; DRAFT fixed 0; OPEN for Carter 9 (F1-F3, D1-D6); noted 18; rejected 1 (F4 pre-lock). NEXT = W4a-T3 lock presentation, after this review, with the 9 OPEN items. origin = 636e7e34 (pushed 2026-12-06 16:16 EST on Carter's word); the review records commit is not pushed",
+ "headline": "15.9d executing; see data/r4/tmp/w3f/q159d/progress_15_9d.tsv",
  "headline_PRE_15_9c": "15.9c executing; see data/r4/tmp/w3f/q159c/progress_15_9c.tsv",
  "headline_PRE_15_9c_A": "ta-r4 W3f 15.9 + 15.9b CLOSED 2026-12-04 (records da5c19e2, PUSHED to origin 2026-12-04 on Carter's direct request). 15.9c: Carter decided Q-159C 'it stays none' (qtl_susie_failed stays method none); plan DRAFTED, plan-check NOT yet run. Then W4a-T3 lock presentation.",
  "headline_PRIOR_2026_11_25": "ta-r4 W3f 15.7h2: exact credible-set purity on the scored matrix (Carter Q-PURITY A), k2d identity panels skip mapping + 56G (Q-MEMK2D), asthma DROPPED from the region-contribution proxy (Carter 2026-11-22: legacy catalog carries superseded GRCh38 asthma positions -> corrected-asthma repro fits mix builds). Production variants_r4 verified GRCh37 in 31/31 regions (Slurm 2039532, manifests/w3f_157h2_build_check.tsv). 12 asthma pilot fits (24 files) ran = pre-lock pilot fits for 15.7i. Next 15.7i -> 15.7j, chain stops before W4a-T3.",
  "status_PRE_W4a_prelock": "15.9c COMPLETE 2026-12-06 (Range F); NEXT W4a-T3 lock presentation; origin at 3cbf8d6d, commits after it not pushed; config/ta_r4 locked: false; n_regions_min 7",
- "status": "15.9c COMPLETE 2026-12-06; W4a pre-lock review banked (ta-r4-W4a-prelock-AMENDMENT-REVIEW-as-received.md); NEXT W4a-T3 lock presentation incl. the 9 OPEN review items; origin at 636e7e34, the review records commit after it not pushed; config/ta_r4 locked: false; n_regions_min 7",
+ "status": "15.9d executing (pre-lock review fixes F1–F3, disclosures D1–D4, D6); progress in data/r4/tmp/w3f/q159d/progress_15_9d.tsv (Range A done)",
  "status_PRE_15_9c": "15.9c executing; progress in data/r4/tmp/w3f/q159c/progress_15_9c.tsv (Range A done)",
  "status_PRE_15_9c_A": "15.9b COMPLETE and pushed; 15.9c plan drafted (unchecked); NEXT plan-check 15.9c",
  "status_PRIOR_2026_11_25": "W3f 15.7h2 IN CLOSE: Task 1-2 committed (688a6220 DEC 1d, 4f3d692a tests, dd5eb803 manifest + build check + proxy without asthma); FULL Slurm 2039942 (close_15_7h2) RUNNING since ~18:20, ~2 h; executor subagent of session c8312220 will reconcile per id vs full_15_7h.xml (target 2,691 = 2,638P/53S/0F) and write LOG/STATE/PLAN-INDEX/SUMMARY. 12 commits ahead of origin (last push 892c4443). Slurm survives a disconnect; the executor does NOT.",
@@ -657,10 +657,10 @@
  ],
  "resume_on_reconnect": [
   "Reattach: `tmux attach -t coloc` (or `tmux new -s coloc`). FIRST: `squeue -u $USER`, `git log --oneline -8`, `git status --short | grep -v '^??'`.",
-  "15.9, 15.9b and 15.9c CLOSED. Push state: origin/m3-W2-aou-deltas at 636e7e347b5252dc17445e17360a29d26b340d48 (git ls-remote 2026-12-06, data/r4/tmp/w4a/prelock_review/ls_remote.txt; pushed by the orchestrator on Carter's word 16:16 EST); the W4a pre-lock review records commit after 636e7e34 NOT pushed; push only on Carter's own word.",
+  "origin/m3-W2-aou-deltas at f39c4452dbd1d3902e09e184675a7750e0a7e59a (git ls-remote 2026-12-06, data/r4/tmp/w3f/q159d/ls_remote_A.txt); the pre-lock review commit f39c4452 IS pushed; 8d3270b6 (decision record) and later commits are local only; push only on Carter's own word.",
   "Answered, never re-ask: Q-159REV, Q-159REVINT, Q-159REVWORD, Q-159REVQ, Q-159C ('it stays none'), Q-159CWORD ('Approve as written'; W3f-carter-15-9c-Q-159CWORD-reply-2026-12-06.txt sha256 a83f58d1cbb97b906971d8fed6b296eb9a20d14917c7fef0b20c844d0d97ae2b).",
   "W4a pre-lock whole-extract review (Carter in person: 'Review first'): .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W4a-prelock-AMENDMENT-REVIEW-as-received.md; 28 findings = 28 rows; DRAFT fixed 0; OPEN for Carter 9: W4aPL_F1_L_saturation_matrix, W4aPL_F2_panel_bytes_unverified_sim_qtl, W4aPL_F3_post_lock_provenance_unbound, W4aPL_D1_susie_mean_N, W4aPL_D2_sim_causal_sampling, W4aPL_D3_sim_rates_pooled_over_regions, W4aPL_D4_e7_flipped_share_weighting, W4aPL_D5_815_vs_820_denominator, W4aPL_D6_signflip_symmetry_assumption (data/r4/tmp/w4a/prelock_review/open_rows_prelock.tsv); noted 18; rejected 1 (F4, pre-lock by design). No finding touches the Q-159CWORD (l) passage.",
-  "NEXT = W4a-T3 lock presentation (ta-r4-W4a-amendment-draft-review-locks-PLAN.md, depends_on ta-r4-W3f-15-9c-qtl-none-statuses), now after the pre-lock review: present the 9 OPEN review items with it; read w4a_checkpoint.read_first first (now incl. the pre-lock review). No production_blockers key is OPEN.",
+  "15.9d executing: resume at the first range missing from data/r4/tmp/w3f/q159d/progress_15_9d.tsv",
   "decision_rules.yaml / coloc_priors.yaml / simulation.yaml locked: false; n_regions_min 7; no fit, no OSF, no lock, no push without Carter's word."
  ],
  "resume_on_reconnect_PRE_15_9c": [
@@ -1138,6 +1138,18 @@
    "W4aPL_D4_e7_flipped_share_weighting",
    "W4aPL_D5_815_vs_820_denominator",
    "W4aPL_D6_signflip_symmetry_assumption"
-  ]
- }
+  ],
+  "carter_2026_12_06": "Review first; Fix F1–F3 in code (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, sha256 c1cb188fde30ddb20e72ac8711883bf30a88284edf9abe43133fc24720096c5b)",
+  "plan_15_9d": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md"
+ },
+ "headline_PRE_15_9d_A": "ta-r4 W3f 15.9c CLOSED 2026-12-06; W4a pre-lock whole-extract Codex review done 2026-12-06 (brief-blind, gpt-6.1-sol, rc 0): 28 findings = 28 rows; DRAFT fixed 0; OPEN for Carter 9 (F1-F3, D1-D6); noted 18; rejected 1 (F4 pre-lock). NEXT = W4a-T3 lock presentation, after this review, with the 9 OPEN items. origin = 636e7e34 (pushed 2026-12-06 16:16 EST on Carter's word); the review records commit is not pushed",
+ "status_PRE_15_9d_A": "15.9c COMPLETE 2026-12-06; W4a pre-lock review banked (ta-r4-W4a-prelock-AMENDMENT-REVIEW-as-received.md); NEXT W4a-T3 lock presentation incl. the 9 OPEN review items; origin at 636e7e34, the review records commit after it not pushed; config/ta_r4 locked: false; n_regions_min 7",
+ "resume_on_reconnect_PRE_15_9d_A": [
+  "Reattach: `tmux attach -t coloc` (or `tmux new -s coloc`). FIRST: `squeue -u $USER`, `git log --oneline -8`, `git status --short | grep -v '^??'`.",
+  "15.9, 15.9b and 15.9c CLOSED. Push state: origin/m3-W2-aou-deltas at 636e7e347b5252dc17445e17360a29d26b340d48 (git ls-remote 2026-12-06, data/r4/tmp/w4a/prelock_review/ls_remote.txt; pushed by the orchestrator on Carter's word 16:16 EST); the W4a pre-lock review records commit after 636e7e34 NOT pushed; push only on Carter's own word.",
+  "Answered, never re-ask: Q-159REV, Q-159REVINT, Q-159REVWORD, Q-159REVQ, Q-159C ('it stays none'), Q-159CWORD ('Approve as written'; W3f-carter-15-9c-Q-159CWORD-reply-2026-12-06.txt sha256 a83f58d1cbb97b906971d8fed6b296eb9a20d14917c7fef0b20c844d0d97ae2b).",
+  "W4a pre-lock whole-extract review (Carter in person: 'Review first'): .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W4a-prelock-AMENDMENT-REVIEW-as-received.md; 28 findings = 28 rows; DRAFT fixed 0; OPEN for Carter 9: W4aPL_F1_L_saturation_matrix, W4aPL_F2_panel_bytes_unverified_sim_qtl, W4aPL_F3_post_lock_provenance_unbound, W4aPL_D1_susie_mean_N, W4aPL_D2_sim_causal_sampling, W4aPL_D3_sim_rates_pooled_over_regions, W4aPL_D4_e7_flipped_share_weighting, W4aPL_D5_815_vs_820_denominator, W4aPL_D6_signflip_symmetry_assumption (data/r4/tmp/w4a/prelock_review/open_rows_prelock.tsv); noted 18; rejected 1 (F4, pre-lock by design). No finding touches the Q-159CWORD (l) passage.",
+  "NEXT = W4a-T3 lock presentation (ta-r4-W4a-amendment-draft-review-locks-PLAN.md, depends_on ta-r4-W3f-15-9c-qtl-none-statuses), now after the pre-lock review: present the 9 OPEN review items with it; read w4a_checkpoint.read_first first (now incl. the pre-lock review). No production_blockers key is OPEN.",
+  "decision_rules.yaml / coloc_priors.yaml / simulation.yaml locked: false; n_regions_min 7; no fit, no OSF, no lock, no push without Carter's word."
+ ]
 }
