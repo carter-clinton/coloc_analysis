@@ -1,0 +1,11 @@
+Carter's in-person answers, 2026-12-06 (AskUserQuestion; recorded by the orchestrator, verbatim selected options)
+
+Question 1 (~16:17 EST): Before the W4a-T3 lock: the last outside (Codex) review of the whole draft was the 15.9b one. 15.9c then added one passage to (l), which went through 3 wording audits but was never reviewed as part of the full draft. Run one more whole-draft review before you lock the values?
+Carter reply (verbatim, selected option): Review first
+Selected option text: Run the same brief-blind Codex review on the current draft, record what it finds and how each finding is handled, commit and push. Then show you the lock values. Takes about 30–60 min.
+
+Question 2 (~16:40 EST): The pre-lock Codex review of the full draft (28 findings, pushed as f39c4452) left 9 open items, none in your approved 15.9c passage. Three are gaps between the code and the draft: F1, L_saturated counts credible sets against the raw LD matrix while a regularized fit's sets use R_reg; F2, LD panel bytes are not hash-checked in the simulation or QTL jobs; F3, FINAL does not tie each result to a successful post-lock job. Five are omissions (D1 SuSiE n is a mean N; D2 how the simulation samples causal variants; D3 simulation rates pooled over regions; D4 E7 flipped share summed over fits; D6 the sign-flip symmetry assumption). One is D5, '31 of 815' vs the 820-fit inventory, in your approved Q-158DISC wording. How should these be handled before the T3 lock?
+Carter reply (verbatim, selected option): Fix F1–F3 in code
+Selected option text: Change the code for F1 (a frozen path, which could change fits), F2 and F3 before the lock, and disclose D1–D4 and D6. Slower, and F1 may mean re-running fits.
+
+Orchestrator reading (not Carter's words): D5 is not named in the selected option; it keeps the approved Q-158DISC sentence unless Carter says otherwise.
