@@ -177,3 +177,119 @@ def stop_lines(stderr):
 
 def read_json(path):
     return json.loads(Path(path).read_text())
+
+
+# ---- Task 2b: run_qtl_coloc.R pre-fit branch fixtures (T-B3, T-B6, T-B9) -------------------------------------------
+#: branch -> (qtl_arm, edits, expected (outcome, reason)). Edits rewrite one input of a copy of the W3e fixture tree:
+#: qtl_head = keep the first n QTL rows (0 = header only); qtl_maf = set one row's maf; fit = early-exit GWAS RDS;
+#: panel = an LD .rds of the named shape; catalog_ids = keep only the first n catalog SNP_IDs (others renamed).
+BRANCHES = {
+    "empty_qtl": ("QTL_A3", {"qtl_head": 0}, ("too_few_snps", "empty_qtl")),
+    "gwas_early_exit": ("QTL_A3", {"fit": "early_exit"}, ("too_few_snps", "gwas_unnamed")),
+    "overlap_49": ("QTL_A3", {"qtl_head": 49}, ("too_few_snps", "fit_qtl_overlap")),
+    "overlap_50": ("QTL_legacy", {"qtl_head": 50}, ("reached_runsusie", "runsusie")),
+    "ld_list_no_names_no_variants": ("QTL_legacy", {"panel": "list_no_variants"}, ("too_few_snps", "ld_unnamed_variants")),
+    "ld_rownames_length": ("QTL_legacy", {"panel": "list_short_variants"}, ("too_few_snps", "ld_rownames_length")),
+    "ld_bare_matrix_no_names": ("QTL_legacy", {"panel": "bare_matrix"}, ("too_few_snps", "ld_unnamed")),
+    "ld_unexpected_class": ("QTL_legacy", {"panel": "character"}, ("too_few_snps", "ld_class")),
+    "offgate_ld_overlap_49": ("QTL_legacy", {"panel": "list_49_named"}, ("too_few_snps", "ld_overlap")),
+    "gated_bridge_below_floor": ("QTL_A3", {"catalog_ids": 49},
+                                 ("ld_join_fatal:panel_bridge_below_threshold", "panel_bridge_below_threshold")),
+    "maf_na": ("QTL_legacy", {"qtl_maf": "NA"}, ("qtl_dataset_invalid", None)),
+    "maf_one": ("QTL_legacy", {"qtl_maf": "1"}, ("qtl_dataset_invalid", None)),
+    "gated_identity_panel": ("QTL_A3", {"panel": "identity"}, ("hard_fail", "use_identity_under_gate")),
+    "overlap_49_unexpected_class": ("QTL_legacy", {"qtl_head": 49, "panel": "character"},
+                                    ("too_few_snps", "fit_qtl_overlap")),
+    "overlap_49_gated_identity": ("QTL_A3", {"qtl_head": 49, "panel": "identity"},
+                                  ("too_few_snps", "fit_qtl_overlap")),
+    "tb2_reaches_runsusie": ("QTL_A3", {}, ("reached_runsusie", "runsusie")),
+}
+#: the static panel branch each branch's panel takes under its arm's flags (T-B9)
+PANEL_BRANCH = {"ld_list_no_names_no_variants": "too_few_snps:ld_unnamed_variants",
+                "ld_rownames_length": "too_few_snps:ld_rownames_length",
+                "ld_bare_matrix_no_names": "too_few_snps:ld_unnamed",
+                "ld_unexpected_class": "too_few_snps:ld_class",
+                "overlap_49_unexpected_class": "too_few_snps:ld_class",
+                "gated_identity_panel": "hard_fail:use_identity_under_gate",
+                "overlap_49_gated_identity": "hard_fail:use_identity_under_gate"}
+BRANCH_TRAIT, BRANCH_FEATURE = "tA", QF.FEATURES[0]
+
+_PANEL_R = {
+    "list_no_variants": "saveRDS(list(R = R), out)",
+    "list_short_variants": "saveRDS(list(R = R, variants = v[-1, c('SNP_ID', 'CHR', 'POS')]), out)",
+    "bare_matrix": "saveRDS(R, out)",
+    "character": "saveRDS('not a panel', out)",
+    "list_49_named": "v$SNP_ID[-(1:49)] <- sprintf('zz%d', seq_len(nrow(v) - 49L)); saveRDS(list(R = R, variants = v), out)",
+    "identity": "saveRDS(list(R = NULL, use_identity = TRUE, status = 'variants_exceed_threshold', variants = v), out)",
+}
+
+
+def branch_row():
+    return qtl_row(BRANCH_TRAIT, BRANCH_FEATURE)
+
+
+def write_panel_manifests(root):
+    """Panel sha256 manifests (paths.panel_manifest_path) for the three QTL fit arms of the W3e fixture."""
+    root = Path(root)
+    for arm in ("A3_1kg", "A2_identity", "repro_routeL"):
+        rel = paths.panel_path(arm, QF.REGION, "EUR")
+        mp = root / paths.panel_manifest_path(arm, "EUR")
+        mp.parent.mkdir(parents=True, exist_ok=True)
+        rows = [r for r in mp.read_text().splitlines()[1:]] if mp.exists() else []
+        rows = [r for r in rows if r.split("\t")[2] != rel]
+        rows.append("\t".join(["EUR", QF.REGION, rel, sha256(root / rel)]))
+        mp.write_text("ancestry\tregion_safe\tpath\tsha256\n" + "\n".join(rows) + "\n")
+
+
+def build_branch(base, dest, name):
+    """Copy of the W3e fixture tree `base` at `dest` with branch `name`'s edits applied; returns (qtl_arm, row)."""
+    import shutil
+    qtl_arm, edits, _ = BRANCHES[name]
+    shutil.copytree(base, dest, symlinks=True)
+    dest = Path(dest)
+    row = branch_row()
+    fa = G.fit_arm(qtl_arm)
+    env = clean_env(QTL_RSCRIPT)
+    qfile = dest / G.harmonized_path(row["source"], row["qtd"], row["molecular_trait_id"], row["region_safe"])
+    if "qtl_head" in edits or "qtl_maf" in edits:
+        lines = gzip.open(qfile, "rt").read().splitlines()
+        if "qtl_head" in edits:
+            lines = lines[: 1 + edits["qtl_head"]]
+        if "qtl_maf" in edits:
+            hdr = lines[0].split("\t")
+            f = lines[10].split("\t")
+            f[hdr.index("maf")] = edits["qtl_maf"]
+            lines[10] = "\t".join(f)
+        with gzip.open(qfile, "wt") as fh:
+            fh.write("\n".join(lines) + "\n")
+    if edits.get("fit") == "early_exit":
+        rds = dest / paths.fit_rds(fa, row["trait"], "EUR", row["region_safe"])
+        _ok(run([QTL_RSCRIPT, "-e", f'saveRDS(list(status = "too_many_variants", n_variants = 20000L), "{rds}")'],
+                dest, env))
+    if "panel" in edits:
+        panel = dest / paths.panel_path(fa, row["region_safe"], "EUR")
+        code = (f'out <- "{panel}"; p <- readRDS(out); R <- p$R; dimnames(R) <- NULL; '
+                f'v <- p$variants; {_PANEL_R[edits["panel"]]}')
+        _ok(run([QTL_RSCRIPT, "-e", code], dest, env))
+    if "catalog_ids" in edits:
+        cat = dest / G.catalog(qtl_arm, row["region_safe"])
+        lines = cat.read_text().splitlines()
+        j = lines[0].split("\t").index("SNP_ID")
+        for i in range(1 + edits["catalog_ids"], len(lines)):
+            f = lines[i].split("\t")
+            f[j] = f"zz{i}"
+            lines[i] = "\t".join(f)
+        cat.write_text("\n".join(lines) + "\n")
+    return qtl_arm, row
+
+
+def fake_repo(root, real=REPO_ROOT):
+    """A repo root for argv / output-location checks: src, config and data/r4/legacy_code symlinked to the real repo,
+    data/r4/tmp a real directory. Returns the root."""
+    root = Path(root)
+    for rel in ("src", "config", "data/r4/legacy_code"):
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.symlink_to(Path(real) / rel)
+    (root / "data/r4/tmp").mkdir(parents=True, exist_ok=True)
+    return root
