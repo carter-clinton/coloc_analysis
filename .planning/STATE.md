@@ -28,14 +28,21 @@ progress:
 
 ## 2026-12-06 (evening) — **TRACK A ta-r4: 15.9d executing (Range A done). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range B (F1 measurement, no fit). origin = f39c4452 (the pre-lock review commit IS pushed); 8d3270b6 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
 
-- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2 done). Plan:
+- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3 done). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
   Resume at the first range missing from the progress file (B: Tasks 2–4).
 - Range B Task 2 (B2): F1 measurement module outside the locked tree — src/python/prelock_tools/measure_l_saturation_matrix.py
   + src/snakemake/scripts/prelock_tools/l_saturation_matrix.R (post-hoc susie_get_cs on saved fits; susie / susie_rss /
   susie_suff_stat / runsusie stubbed, sentinel + quit 97, unverified install quits 98); 38 new tests
   (tests/ta_r4/test_measure_l_saturation_matrix.py, fixtures/cs_matrix.py) RED (red_2.txt) then GREEN (Slurm 2359428,
-  b2_targeted.xml 87 passed); 8 NCs fail as expected (nc_2.txt). Next: B3 real-data measurement, then B4 (Q-159DF1 rule).
+  b2_targeted.xml 87 passed); 8 NCs fail as expected (nc_2.txt).
+- Range B Task 3 (B3): F1 measured on the 114 in-scope fits (no fit; Slurm array 2359463, 11 tasks COMPLETED, no
+  sentinel; inputs / results listing / pilot manifest unchanged) -> manifests/l_saturation_matrix_measurement.tsv.
+  CURRENT_SCRIPT 89: affected 31 (every one: set order in min_abs_corr_sweep only; n_CS, sizes, L_saturated
+  unchanged), unaffected_proven 54, not_measurable 4 (A3_1kg pilot FTO bmi / t2d: duplicate-row names unmapped);
+  LEGACY 22 (affected 5 order-only, unaffected 17), R2 3 unaffected; fidelity PASS 110, NOT_MEASURED 4; no window
+  pair anywhere. `Q-159DF1 TRIGGER yes current_affected=31 current_possibly=0 current_not_measurable=4`.
+  QUICK (Slurm 2359465) 1337 passed / 2 skipped / 0 failed; check_B PASS (NC fails).
 - Range A: gate_159d.sh DECIDED-159D rc 0 (gate_159c.sh Q-159C FOLLOWUPS-159B Q-159CWORD rc 0 first); NCs MUTATE / LABEL /
   SHA exit 2; RJ unchanged from 15.9c (susieR 0.14.2). Inventories in data/r4/tmp/w3f/q159d/: F1 sites and fits (in scope:
   CURRENT_SCRIPT 67 pilot + 22 repro_routeC, LEGACY_SCRIPT 22, R2_SCRIPT 3; converged_regularized 0), pins (only
