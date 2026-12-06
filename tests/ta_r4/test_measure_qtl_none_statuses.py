@@ -685,14 +685,16 @@ def test_tb8_write_guard_refuses_the_real_results_tree_from_any_cwd(tmp_path, mo
     M.write_guard(str(REPO_ROOT / M.QC_DEFAULT / "rows"), repo=tmp_path)
 
 
-def test_tb8_runner_output_guard(tmp_path):
+def test_tb8_runner_output_guard(tmp_path, monkeypatch):
+    """Run from a scratch cwd (subprocess cwd too), so a broken guard can only ever write under tmp_path."""
+    monkeypatch.chdir(tmp_path)
     qc = _runner_qc(tmp_path)
     fake = Fake()
-    r = M.make_runner("QTL_legacy", qc=qc, repo=REPO_ROOT, rj=RJ, profile=PROFILE, run=fake)
+    r = M.make_runner("QTL_legacy", qc=qc, repo=REPO_ROOT, rj=RJ, profile=PROFILE, run=fake, cwd=tmp_path)
     argv = G.qtl_command("QTL_legacy", QP.branch_row(), "data/r4/results/QTL_legacy/qtl/x.qtl.json", 1.0)
     with pytest.raises(ValueError):
         r(argv, capture_output=True, text=True)
-    assert fake.calls == []
+    assert fake.calls == [] and not (tmp_path / "data/r4/results").exists()
 
 
 # ---- T-B9: classify, summary, static checks, S, fallback --------------------------------------------------------------
