@@ -1,0 +1,20 @@
+# qtl_none_status_counts: pre-fit QTL row outcomes per arm (15.9c); no SuSiE fit ran
+# mode full
+# measured_at c87446ec85ac99693a52708d43f696815c8aa484
+# inputs_sha256 qtl_manifest=0f10d9223833a5519555c6d2dd85979aa1458ff5bca2bfb098ee394e970c4ad8 static=787f879a163e41c440fa5ae07a97385092eb9c70f713d68d01671b7ca5f17c8e
+# rows_tsv_sha256 e794665a4520bfebe12acb2a773b74ed72b205f890ad5888b78983c8747c77b9
+# total QTL_A3 116550
+# total QTL_A2 116550
+# total QTL_legacy 116550
+# exact ld_join_fatal:panel_bridge_below_threshold/panel_bridge_below_threshold too_few_snps/fit_qtl_overlap too_few_snps/gwas_unnamed
+# bound reached_runsusie/runsusie=upper_bound_of:qtl_susie_failed
+qtl_arm	arm_stage	outcome	reason	n_rows
+QTL_A3	production	ld_join_fatal:panel_bridge_below_threshold	panel_bridge_below_threshold	323
+QTL_A3	production	reached_runsusie	runsusie	112400
+QTL_A3	production	too_few_snps	fit_qtl_overlap	3827
+QTL_A2	production	ld_join_fatal:panel_bridge_below_threshold	panel_bridge_below_threshold	323
+QTL_A2	production	reached_runsusie	runsusie	112400
+QTL_A2	production	too_few_snps	fit_qtl_overlap	3827
+QTL_legacy	repro	reached_runsusie	runsusie	77649
+QTL_legacy	repro	too_few_snps	fit_qtl_overlap	6695
+QTL_legacy	repro	too_few_snps	gwas_unnamed	32206
