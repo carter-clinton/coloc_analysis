@@ -2422,3 +2422,40 @@ No DRAFT mismatch requiring a text change before the review.
   then W4a-T3 lock presentation).
 - No src / config / tests edit in K; no fit or pilot run; config/ta_r4/*.yaml locked: false, n_regions_min 7; no push,
   OSF or lock.
+
+## 2026-12-06 — W3f 15.9c close (Range F: QTL `none` statuses measured before any fit and disclosed in (l); single FULL reconciled; W4a depends_on 15.9c; no push)
+
+### Ranges (commits; per-range detail in STATE.md and data/r4/tmp/w3f/q159c/progress_15_9c.tsv)
+
+- A 9935a994 (plan revision 5, plan-checks 1–4; Q-159C and 15.9b follow-ups records gated; remaining push-state sites
+  corrected). B d5aa7446 (2a: stop-before-fit profile + names stand-in writer), b84d7a02 (2b: measurement module),
+  cf45edcb (2b follow-up: output-guard test from a scratch cwd), c87446ec (3: canary, fidelity, costing; mode full),
+  425a2612 (4: counts manifest). D 126601c2, 97d67d4c, 22de6e03, 3cbf8d6d ((l) wording; audit rounds 1–3, final APPROVE
+  AS WRITTEN). D2 46195603 (Q-159CWORD 'Approve as written', Carter in person; DEC-2026-12-06-ta-r4-draft-15-9c-wording),
+  a660de53 ((l) passage inserted; test W3). E 3acf0ec4 (single FULL).
+
+### Counts (manifests/qtl_none_status_counts.tsv, mode full; no SuSiE fit ran)
+
+- QTL_A3, QTL_A2 (production), each of 116,550 rows: 112,400 reached_runsusie (upper bound of qtl_susie_failed), 3,827
+  too_few_snps (fit/QTL overlap), 323 ld_join_fatal:panel_bridge_below_threshold.
+- QTL_legacy (repro), 116,550 rows: 77,649 reached_runsusie, 6,695 too_few_snps (fit/QTL overlap), 32,206 too_few_snps
+  (GWAS fit unnamed: 10 too_many_variants early-exit fits).
+- 0 qtl_dataset_invalid, 0 empty QTL, 0 LD naming / class, 0 hard_fail. Check S PASS.
+
+### FULL (Range E)
+
+- Slurm 2356553 (cascadelake c026n01, HEAD a660de53, 4:08:24, MaxRSS ~100.2 GiB): full_15_9c.xml 3,200 = 3,147 P / 53 S
+  / 0 F; vs full_15_9.xml 2,997 + 203 new (ledger_B 202, ledger_D2 1), 0 removed, 0 renames, 0 declared, 0 redeclared;
+  CHECK PASS; diff scope SCOPE OK; locked-tree diff empty.
+
+### Range F records
+
+- HANDOFF (data/r4/tmp/w3f/q159c/handoff_15_9c.py): W3f159c_qtl_none_statuses RESOLVED (old OPEN text under
+  `W3f159c_qtl_none_statuses_PRE_15_9c`); headline / status / resume_on_reconnect / suite_baselines_ta_r4_latest
+  superseded (old under `_PRE_15_9c`); read_first + the 15.9c SUMMARY. No production_blockers key is OPEN.
+- W4a PLAN `git diff`: `-depends_on: ["ta-r4-W3f-15-9b-review-followon"]` / `+depends_on: ["ta-r4-W3f-15-9c-qtl-none-statuses"]`.
+- PLAN-INDEX 15.9c row; SUMMARY ta-r4-W3f-15-9c-qtl-none-statuses-SUMMARY.md; STATE ★ RESUME HERE (NEXT = W4a-T3 lock
+  presentation).
+- Push state: origin/m3-W2-aou-deltas at 3cbf8d6d (ls-remote 2026-12-06); commits after 3cbf8d6d (46195603, a660de53, 3acf0ec4 and
+  this records commit) not pushed. No src / config / tests edit in F; no fit; config/ta_r4/*.yaml locked: false,
+  n_regions_min 7; no push, OSF or lock.
