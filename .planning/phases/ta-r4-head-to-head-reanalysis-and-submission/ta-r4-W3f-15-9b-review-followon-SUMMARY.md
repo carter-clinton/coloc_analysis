@@ -68,7 +68,7 @@ PIP) is caught.
 
 ## Commits
 
-On m3-W2-aou-deltas. Pushed to origin through b7488ec3 before Range K; the Range K records commit is NOT pushed.
+On m3-W2-aou-deltas. Pushed to origin through b7488ec3 before Range K; the Range K records commit is NOT pushed. (CORRECTED 2026-12-05, 15.9c Range A: the Range K records commit da5c19e2 was pushed on 2026-12-04 at Carter's direct request.)
 
 | Range | Commit(s) | Content |
 |---|---|---|

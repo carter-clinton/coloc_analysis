@@ -542,7 +542,7 @@
    "W3f159_F5_abf_failure_policy": "RESOLVED 2026-12-04 (15.9b N2 / P / Q2, commits d7e0b35f, e4445802, b76cf291, 1cdb1823; Carter Q-159REV Q4 \"Extend R9: record 'none' (Recommended)\" + Q-159REVINT Q2 'Like R9 rows (Recommended)' + Q-159REVINT Q3 'Data outcomes only (Recommended)' + Q-159REVWORD 'Approve as written' (Carter in person; c07c7dcb; DEC-2026-12-04-ta-r4-draft-15-9b-wording), inserted b76cf291): no shared variants (A1 / fallback_abf) and a trait-pair coloc.abf error -> method none (no_shared_variants / coloc_abf_error), in row_drops and exact coverage, in no estimate from posteriors (fine-mapped arms' none rows stay E4 no-CS pair rows; DEC correction note 2026-12-04); QTL_A3/QTL_A2 fallback coloc.abf error -> none_status coloc_abf_error; every other fallback error fails the job (1cdb1823)",
    "W3f159b_REV_F1_qtl_failed_row_rerun_PRE_15_9": "OPEN state as recorded there (key never written before): ta-r4-W3f-15-9b-REVIEW-as-received.md disposition row F1: | F1 | (k) \"makes the job fail\" for any other QTL fallback error is not guaranteed: a failed row returns None, an older row JSON is not removed, coverage checks file names only, and `main` never rejects `counts[None]` | run_qtl_group_r4.py run_row: `if fp.returncode != 0:` … `FALLBACK FAILED {rid}` … `return None` (also the method-none-other-reason, `FALLBACK SET MISMATCH`, `FALLBACK PRIORS MISMATCH` branches); the row JSON is written only at the end (`out = Path(odir) / f\"{rid}.json\"` … `os.replace(tmp, out)`), never removed first; `coverage(odir, expected_ids)` globs `{reg}__*.json`; `main`: `if missing or extra:` → `return 1`, else `return 0`. Snakemake rule `r4_qtl_group` declares only the done marker as output, so row JSONs of an earlier run survive a rerun. Repro (`$QB/revq_F1_main_repro.txt`): `run_group` stubbed to `({None: 1}, [], [])` → main rc 0, done `{\"methods\": {\"null\": 1}, \"n_rows\": 1}`. On a first run (no older JSON) the missing file makes coverage fail (rc 1). Sentence is in the approved Q-159REVWORD F5 passage | CONFIRMED (only when an earlier row JSON exists, i.e. a rerun into a non-empty output directory; behaviour predates 15.9b, 0ca16af9) | OPEN for Carter (needs code; the claim is approved wording): W3f159b_REV_F1_qtl_failed_row_rerun |",
    "W3f159b_REV_F1_qtl_failed_row_rerun": "RESOLVED 2026-12-04 (15.9b Q2, commits 113ce9b0 (reply + DEC), 1cdb1823; review round 2 b7488ec3 (0 findings; repro rc 1 at HEAD); Carter Q-159REVQ 'Fix (give the instruction)' (in person; DEC-2026-12-04-ta-r4-w3f-15-9b-qtl-failed-row-exit)): run_qtl_group_r4.run_row removes the row's own JSON before running it; main returns 1 with 'ROW FAILED n=<k>' (no done marker) when any row failed; coverage check kept",
-   "W3f159c_qtl_none_statuses": "OPEN 2026-12-04 (planned 15.9c, after 15.9b Range K; Carter follow-ups item 2, .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9b-followups-decided-2026-12-04.txt, committed b8fb6375): QTL rows with status qtl_susie_failed, qtl_dataset_invalid and too_few_snps become method `none` and are not disclosed (predates 15.9b). 15.9c: measure each status's frequency without running any fit; ask Carter one question (qtl_susie_failed stays `none` or fails the job, cf. Q-159REVINT Q3 'Data outcomes only'); disclose the outcome in (l). Not planned yet"
+   "W3f159c_qtl_none_statuses": "OPEN 2026-12-04 (planned 15.9c, after 15.9b Range K; Carter follow-ups item 2, .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9b-followups-decided-2026-12-04.txt, committed b8fb6375): QTL rows with status qtl_susie_failed, qtl_dataset_invalid and too_few_snps become method `none` and are not disclosed (predates 15.9b). 15.9c: measure each status's frequency without running any fit; ask Carter one question (qtl_susie_failed stays `none` or fails the job, cf. Q-159REVINT Q3 'Data outcomes only'); disclose the outcome in (l). Not planned yet — PLANNED 2026-12-05: ta-r4-W3f-15-9c-qtl-none-statuses-PLAN.md (revision 5; plan-checks 1–4 addressed); Carter Q-159C 'it stays none' (in person)"
   },
   "other_code_items": {
    "N3": "RESOLVED 2026-11-09 W3f 15.2 82490835: LOCKED_PATHS 18 -> 29 (the 6 named + 5 measured manifests); enforcer test_lock_gate.py::test_every_measured_dependency_is_covered_by_locked_paths",
@@ -616,9 +616,11 @@
  ],
  "resume_entry_point_PRIOR_2026_11_09": "Resume session b1f97279 (inside tmux on login01): `claude --resume b1f97279-8c68-4ff1-82f1-7f863029cf07`, then: you were interrupted mid-15.5 at the asthma.EUR build check; continue. Fallback (fresh session): /gsd-execute-phase ta-r4-head-to-head-reanalysis-and-submission -> 15.5, reusing the WIP in ta_r4_w3f_15_5_in_progress after verifying it.",
  "timestamp_reason_2026_11_17": "session c8312220 close: 15.5a planned/checked/committed; executor mid-Task 1",
- "headline": "ta-r4 W3f 15.9 + 15.9b CLOSED 2026-12-04 (records da5c19e2, PUSHED to origin 2026-12-04 on Carter's direct request). 15.9c: Carter decided Q-159C 'it stays none' (qtl_susie_failed stays method none); plan DRAFTED, plan-check NOT yet run. Then W4a-T3 lock presentation.",
+ "headline": "15.9c executing; see data/r4/tmp/w3f/q159c/progress_15_9c.tsv",
+ "headline_PRE_15_9c_A": "ta-r4 W3f 15.9 + 15.9b CLOSED 2026-12-04 (records da5c19e2, PUSHED to origin 2026-12-04 on Carter's direct request). 15.9c: Carter decided Q-159C 'it stays none' (qtl_susie_failed stays method none); plan DRAFTED, plan-check NOT yet run. Then W4a-T3 lock presentation.",
  "headline_PRIOR_2026_11_25": "ta-r4 W3f 15.7h2: exact credible-set purity on the scored matrix (Carter Q-PURITY A), k2d identity panels skip mapping + 56G (Q-MEMK2D), asthma DROPPED from the region-contribution proxy (Carter 2026-11-22: legacy catalog carries superseded GRCh38 asthma positions -> corrected-asthma repro fits mix builds). Production variants_r4 verified GRCh37 in 31/31 regions (Slurm 2039532, manifests/w3f_157h2_build_check.tsv). 12 asthma pilot fits (24 files) ran = pre-lock pilot fits for 15.7i. Next 15.7i -> 15.7j, chain stops before W4a-T3.",
- "status": "15.9b COMPLETE and pushed; 15.9c plan drafted (unchecked); NEXT plan-check 15.9c",
+ "status": "15.9c executing; progress in data/r4/tmp/w3f/q159c/progress_15_9c.tsv (Range A done)",
+ "status_PRE_15_9c_A": "15.9b COMPLETE and pushed; 15.9c plan drafted (unchecked); NEXT plan-check 15.9c",
  "status_PRIOR_2026_11_25": "W3f 15.7h2 IN CLOSE: Task 1-2 committed (688a6220 DEC 1d, 4f3d692a tests, dd5eb803 manifest + build check + proxy without asthma); FULL Slurm 2039942 (close_15_7h2) RUNNING since ~18:20, ~2 h; executor subagent of session c8312220 will reconcile per id vs full_15_7h.xml (target 2,691 = 2,638P/53S/0F) and write LOG/STATE/PLAN-INDEX/SUMMARY. 12 commits ahead of origin (last push 892c4443). Slurm survives a disconnect; the executor does NOT.",
  "ta_r4_w3f_15_5a": {
   "plan": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-catalog-dupkey-producer-and-guard-PLAN.md",
@@ -639,6 +641,15 @@
   ]
  },
  "resume_on_reconnect": [
+  "Reattach: `tmux attach -t coloc` (or `tmux new -s coloc`). FIRST: `squeue -u $USER`, `git log --oneline -8`, `git status --short | grep -v '^??'`.",
+  "15.9 and 15.9b CLOSED; Range K records da5c19e2 PUSHED (origin == local through the 15.9c session-close commit). The 'NOT PUSHED (origin at b7488ec3)' text written by da5c19e2 is stale; old values kept under *_PRE_15_9c_close here; STATE block marked SUPERSEDED.",
+  "Q-159C ANSWERED by Carter in person 2026-12-04 17:32 EST: \"it stays none\" -> W3f-carter-15-9c-qtl-susie-failed-decided-2026-12-04.txt (sha256 db056536a2b791825ceb5de1343bb1347b1573b97cfefb6a06ed88708fcd02a1). Do NOT re-ask. Counts must still be shown to Carter at Q-159CWORD with the option to revisit.",
+  "15.9c executing: resume at the first range missing from data/r4/tmp/w3f/q159c/progress_15_9c.tsv",
+  "Plan Range A's push-state correction is already partly done by this close commit (HANDOFF headline/status/resume + STATE SUPERSEDED note); revise Range A so it does not expect the stale strings verbatim, or keep it to the remaining sites (W3f-15-9b SUMMARY / LOG text if any).",
+  "Then execute 15.9c ranges A, B (read-only measurement, no fit), D (l) wording + independent audit + STOP Q-159CWORD to Carter in person, D2 insertion, E single FULL vs data/r4/tmp/w3f/q159/full_15_9.xml (2997 = 2944 P / 53 S / 0 F), F close. Then W4a-T3 lock presentation.",
+  "decision_rules.yaml / coloc_priors.yaml / simulation.yaml locked: false; n_regions_min 7; no fit, no OSF, no lock, no push without Carter's word."
+ ],
+ "resume_on_reconnect_PRE_15_9c_A": [
   "Reattach: `tmux attach -t coloc` (or `tmux new -s coloc`). FIRST: `squeue -u $USER`, `git log --oneline -8`, `git status --short | grep -v '^??'`.",
   "15.9 and 15.9b CLOSED; Range K records da5c19e2 PUSHED (origin == local through the 15.9c session-close commit). The 'NOT PUSHED (origin at b7488ec3)' text written by da5c19e2 is stale; old values kept under *_PRE_15_9c_close here; STATE block marked SUPERSEDED.",
   "Q-159C ANSWERED by Carter in person 2026-12-04 17:32 EST: \"it stays none\" -> W3f-carter-15-9c-qtl-susie-failed-decided-2026-12-04.txt (sha256 db056536a2b791825ceb5de1343bb1347b1573b97cfefb6a06ed88708fcd02a1). Do NOT re-ask. Counts must still be shown to Carter at Q-159CWORD with the option to revisit.",
@@ -998,7 +1009,8 @@
   "open_for_carter": [
    "W3f159c_qtl_none_statuses"
   ],
-  "pushed": "origin/m3-W2-aou-deltas at b7488ec3; the Range K records commit is NOT pushed"
+  "pushed": "da5c19e2 (Range K) pushed 2026-12-04 at Carter's direct request; origin at 43f325c8513a8fce2ae787fe3674856c55c5037d on 2026-12-05 (15.9c Range A)",
+  "pushed_PRE_15_9c_push": "origin/m3-W2-aou-deltas at b7488ec3; the Range K records commit is NOT pushed"
  },
  "next_step_2026_12_03": "DONE 2026-12-04: the 15.9b follow-on range ran (plan ta-r4-W3f-15-9b-review-followon, Ranges L..Q2, Qr2), then the single FULL (Range J) and the close (Range K). NEXT: plan 15.9c (W3f159c_qtl_none_statuses), then the W4a-T3 lock presentation.",
  "headline_PRIOR_2026_12_03": "TRACK A ta-r4 W3f 15.9 IN PROGRESS: Ranges A-F done + Q-159WORD answered 'Approve as written' (reply f00d4ee2); Range H (insert the 5 approved passages, test W, 2 declared spec updates) RUNNING in a background agent at close; then I (Codex brief-blind review), J (single FULL cascadelake), K (close).",
@@ -1040,7 +1052,8 @@
    "P": "c07c7dcb (reply + DEC), b76cf291 (DRAFT insert + LOCKED_PATHS 31 + W2/T-F3f + R9_RE spec update + (m)/Pre-Paste); QUICK 1076/0 failed, PINS 39/0, wording+in_job_gate 130/0; check_P PASS"
   },
   "in_flight_at_09_06": "none (Range P finished 09:14; tree clean; no jobs)",
-  "pushed": "origin/m3-W2-aou-deltas at b7488ec3 (old text under ta_r4_w3f_15_9b_progress_2026_12_04_PRE_15_9); Range K commit NOT pushed",
+  "pushed": "da5c19e2 (Range K) pushed 2026-12-04 at Carter's direct request; origin at 43f325c8513a8fce2ae787fe3674856c55c5037d on 2026-12-05 (15.9c Range A)",
+  "pushed_PRE_15_9c_push": "origin/m3-W2-aou-deltas at b7488ec3 (old text under ta_r4_w3f_15_9b_progress_2026_12_04_PRE_15_9); Range K commit NOT pushed",
   "carter_followups_decided": "W3f-carter-15-9b-followups-decided-2026-12-04.txt committed b8fb6375 (sha256 957f747f...7aec6): (1) DEC correction note appended in Range K; (2) 15.9c planned next (W3f159c_qtl_none_statuses); (3) no_kriging_error noted in the 15.9b SUMMARY",
   "classifier_note": "auto mode refused Claude writing a 'Carter reply (verbatim)' file under delegation; ask Carter via AskUserQuestion at every gated STOP",
   "open_for_Q_or_K": "DONE: 9e7849b1 added to DRAFT (m) in Range Q (ab7a3322)",

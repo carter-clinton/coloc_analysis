@@ -4551,3 +4551,54 @@ Carter reply (verbatim, selected option): Approve as written
 Question Q-159REVQ (2026-12-04): Narrow 15.9b review finding F1 (W3f159b_REV_F1_qtl_failed_row_rerun): the approved (k) wording says any QTL_A3 / QTL_A2 fallback error other than a coloc.abf error "makes the job fail", but run_qtl_group_r4.run_row only returns None on such a failure (FALLBACK FAILED, a none with another reason, SET or PRIORS MISMATCH) without deleting that row's earlier JSON, coverage() checks only that the expected file names exist, and main exits 0 unless a file is missing or extra, so a rerun into an output directory that still holds the row's older JSON exits 0 (stubbed run_group ({None: 1}, [], []) gave rc 0; a first run with no older JSON does fail via coverage; the behaviour predates 15.9b, 0ca16af9); a fix needs code in the frozen path src/python/ta_r4/run_qtl_group_r4.py (main exits non-zero when any row failed, and/or run_row removes the row JSON before trying it) plus tests and a new range, with no change to the approved wording.
 Carter reply (verbatim, selected option): Fix (give the instruction)
 ```
+
+## 2026-12-05 — DEC-2026-12-05-ta-r4-w3f-15-9c-qtl-none-statuses: qtl_susie_failed, qtl_dataset_invalid and too_few_snps stay method `none`; 15.9c measures their counts without any SuSiE fit and discloses them in DRAFT (l) (Carter, Q-159C)
+
+- **Decider:** Carter, 2026-12-04 17:32 EST, in person (Q-159C). Record
+  `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9c-qtl-susie-failed-decided-2026-12-04.txt`
+  (orchestrator-written, committed 83a867a2; 7 lines, sha256 `db056536a2b791825ceb5de1343bb1347b1573b97cfefb6a06ed88708fcd02a1`;
+  unchanged since 83a867a2). Quoted below from `git show HEAD:` (cmp-equal to the committed blob). Origin of the question:
+  Carter's 15.9b follow-ups, item 2,
+  `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9b-followups-decided-2026-12-04.txt` (b8fb6375;
+  14 lines, sha256 `957f747ff08ceb16546bb14f964dd624418941392c533e9a8a44b0956bb7aec6`), line 4:
+  `Carter's reply (verbatim): "go with thewe recommendations. i agree"` (typo is Carter's).
+  Both gated by data/r4/tmp/w3f/q159c/gate_159c.sh (decision-record mode; sha256
+  `e44f79ccbcf8300b8d41f9be2add5bc4f450fd43743c443e354e2cb450fae4b8`), which first runs gate_159b.sh (Q-159REV, Q-159REVINT,
+  Q-159REVWORD, Q-159REVQ; rc 0); record data/r4/tmp/w3f/q159c/gate_15_9c_A.txt (real gate rc 0; NCs one byte changed in the
+  staged copy, asserted line 4 replaced, sha256 pin replaced: each rc 2 for both records; the Q-159CWORD slot exits 2 until
+  filled).
+- **Decision:** QTL rows with status `qtl_susie_failed`, `qtl_dataset_invalid` and `too_few_snps` stay method `none`. No
+  code change. The three statuses are disclosed in DRAFT clause (l). The measured counts are shown to Carter once, with the
+  (l) wording, at Q-159CWORD, where he may revisit Q-159C (`Revisit` → the plan STOPs and a new plan is written).
+- **Planner choices (ta-r4-W3f-15-9c-qtl-none-statuses-PLAN.md, revision 5, plan-checks 1–4):**
+  - Measurement = the production R scripts stopped just before the first SuSiE call: an R_PROFILE stub replaces
+    `susieR::susie_rss` / `coloc::runsusie`; it acts only on an exact script path, verifies the install, prints
+    `R4_STOP_ARMED` / `R4_STOP_INSTALLED` lines, fails closed (rc 98); a fit-ran tripwire aborts the whole measurement.
+  - Measurement code outside `r4_lock_gate.LOCKED_PATHS`: src/python/prelock_tools and src/snakemake/scripts/prelock_tools;
+    no production code changes.
+  - Names-only stand-in GWAS fits for A3_1kg / A2_identity (captured names, no fit); the existing repro_routeL fits for
+    QTL_legacy (a repro arm).
+  - Fidelity before any count is used: F1 (legacy script) – F4 (current script, pilot fits) from named provenance sources;
+    F2 real vs stand-in on a pre-declared sample; F3 early exits vs eligibility; S over overlap-passing rows only.
+  - An RJ canary on fixtures with the production argv shapes (rc 97 + both stderr lines + no sentinel) before any real-data run.
+  - Cost threshold 1,000 core-hours for the three arms (≈ 4.3 × the committed 232.8 core-hour production estimate) or more
+    than 6 sequential array submissions → the pre-declared fallback: only `empty_qtl` and `gwas_unnamed` exact per row;
+    panel-branch rows outcome-exact (`too_few_snps`) or bounds (`too_few_snps_or_hard_fail`); everything else `not_measured`.
+  - run_coloc_pair_r4.R `qtl_bridge` is not a none-row source (hard failure via `fail("BRIDGE", …)`); not measured.
+  - `qtl_susie_failed` is not measurable before the fits; `reached_runsusie` is its upper bound.
+- **Push-state records corrected (Range A):** origin m3-W2-aou-deltas at 43f325c8 (ls-remote 2026-12-05; da5c19e2 an
+  ancestor). HANDOFF `ta_r4_w3f_15_9_progress.pushed` and `ta_r4_w3f_15_9b_progress_2026_12_04.pushed` (old under
+  `pushed_PRE_15_9c_push`); 15.9b SUMMARY push line (CORRECTED note appended, old words kept). 83a867a2's earlier correction
+  (`*_PRE_15_9c_close`, STATE SUPERSEDED heading) confirmed present and not rewritten.
+- **Not authorized:** any SuSiE call on real data; any change under LOCKED_PATHS or to manifests/prelock_pilot_fits.tsv; a new
+  file under data/r4/results; config/ta_r4/*.yaml (locked: false; confirmatory.n_regions_min 7); OSF, push or lock.
+
+```text
+Carter decision on 15.9c question Q-159C (2026-12-04 17:32 EST), recorded by the orchestrator.
+
+Question (from W3f-carter-15-9b-followups-decided-2026-12-04.txt item 2): should QTL rows with status qtl_susie_failed stay method `none` or make the job fail?
+Carter's reply (verbatim, typed in person in the main session): "it stays none"
+
+Context: Carter answered before the 15.9c status counts were measured. The counts will be shown to him in the (l) wording approval (Q-159CWORD), and he can revisit this answer there.
+Consequence: no code change for qtl_susie_failed; all three statuses (qtl_susie_failed, qtl_dataset_invalid, too_few_snps) stay method `none` and are disclosed in DRAFT clause (l).
+```
