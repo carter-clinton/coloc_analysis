@@ -26,9 +26,9 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-06 (evening) — **TRACK A ta-r4: 15.9d executing (Range A done). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range B (F1 measurement, no fit). origin = f39c4452 (the pre-lock review commit IS pushed); 8d3270b6 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-06 (evening) — **TRACK A ta-r4: 15.9d executing (Ranges A and B done; STOP Q-159DF1 open). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = the orchestrator asks Carter Q-159DF1 in person (data/r4/tmp/w3f/q159d/f1q/question.txt + show.md); Range C only after the reply file is gated. origin = f39c4452 (the pre-lock review commit IS pushed); 8d3270b6 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
 
-- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3 done). Plan:
+- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3 done; B4 = STOP Q-159DF1 asked, awaiting Carter). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
   Resume at the first range missing from the progress file (B: Tasks 2–4).
 - Range B Task 2 (B2): F1 measurement module outside the locked tree — src/python/prelock_tools/measure_l_saturation_matrix.py
@@ -43,6 +43,11 @@ progress:
   LEGACY 22 (affected 5 order-only, unaffected 17), R2 3 unaffected; fidelity PASS 110, NOT_MEASURED 4; no window
   pair anywhere. `Q-159DF1 TRIGGER yes current_affected=31 current_possibly=0 current_not_measurable=4`.
   QUICK (Slurm 2359465) 1337 passed / 2 skipped / 0 failed; check_B PASS (NC fails).
+- Range B Task 4 (B4): Q-159DF1 TRIGGERED by rule (31 affected + 4 not measurable CURRENT_SCRIPT fits). Executor wrote
+  data/r4/tmp/w3f/q159d/f1q/question.txt (one line) and f1q/show.md (from f1q/make_show.py); NO reply file written.
+  The orchestrator shows show.md once and asks in person (options: Hold — do not proceed / Disclose (keep the recorded
+  pre-lock values) / Re-run the affected fits in a new plan after 15.9d / Other; none Recommended). Disclose or Re-run
+  -> Range C (gate_159d.sh fills the Q-159DF1 slot first); Hold / Other -> STOP.
 - Range A: gate_159d.sh DECIDED-159D rc 0 (gate_159c.sh Q-159C FOLLOWUPS-159B Q-159CWORD rc 0 first); NCs MUTATE / LABEL /
   SHA exit 2; RJ unchanged from 15.9c (susieR 0.14.2). Inventories in data/r4/tmp/w3f/q159d/: F1 sites and fits (in scope:
   CURRENT_SCRIPT 67 pilot + 22 repro_routeC, LEGACY_SCRIPT 22, R2_SCRIPT 3; converged_regularized 0), pins (only
