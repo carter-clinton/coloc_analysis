@@ -3,6 +3,7 @@ the R4 relative paths for QTL_A3 (A3_1kg), QTL_A2 (A2_identity) and QTL_legacy (
 from __future__ import annotations
 
 import csv
+import hashlib
 import os
 import shutil
 import subprocess
@@ -134,6 +135,10 @@ def build(root):
     write_input_manifests(root, sumstats=[paths.sumstats_path(t, "EUR", a) for a in ("A3_1kg", "repro_routeL") for t in TRAITS],
                           catalogs=[paths.catalog_path(k, REGION) for k in ("r4", "legacy")],
                           harmonized=[harmonized_path("eqtl", QTD, f, REGION) for f in FEATURES])
+    for a in ("A3_1kg", "A2_identity", "repro_routeL"):  # the QTL group verifies its fit arm's panel (15.9d F2)
+        rel = paths.panel_path(a, REGION, "EUR")
+        _write_tsv(root / paths.panel_manifest_path(a, "EUR"), ["ancestry", "region_safe", "path", "sha256"],
+                   [["EUR", REGION, rel, hashlib.sha256((root / rel).read_bytes()).hexdigest()]])
     (root / "build.out").write_text(r.stdout)
     return root
 

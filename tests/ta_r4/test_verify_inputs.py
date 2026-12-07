@@ -142,8 +142,9 @@ def test_coloc_verify_command_checks_both_sumstats():
     for arm, mode in (("A3_1kg", "susie"), ("A3_1kg", "A1_matched"), ("A3_1kg", "A1_allvars"), ("A2_identity", "susie")):
         cmd = commands.coloc_verify_command(arm, row, mode)
         assert cmd[:5] == commands._PY + ["ta_r4.verify_inputs"]
+        panel = [] if mode == "A1_allvars" else [paths.panel_path(arm, "SH2B3_12q24", "EUR")]  # 15.9d F2: --ld-panel modes
         assert [cmd[i + 1] for i, x in enumerate(cmd) if x == "--file"] == [
-            paths.sumstats_path("bmi", "EUR", arm), paths.sumstats_path("stroke", "EUR", arm)]
+            paths.sumstats_path("bmi", "EUR", arm), paths.sumstats_path("stroke", "EUR", arm)] + panel
     with pytest.raises(ValueError):
         commands.coloc_verify_command("A3_1kg", row, "qtl_abf")
 
@@ -193,6 +194,10 @@ def _qtl_tree(root):
     _manifest(root / V.QTL_HARMONIZED, [(f, _sha(root / f)) for f in files[:2]], key="rel_path")
     _manifest(root / V.SUMSTATS, [(f, _sha(root / f)) for f in files[2:4]])
     _manifest(root / V.CATALOGS, [(files[4], _sha(root / files[4]))], key="rel_path")
+    panel = paths.panel_path(G.fit_arm("QTL_A3"), REGION, "EUR")  # 15.9d F2: the group also verifies its fit arm's panel
+    (root / panel).parent.mkdir(parents=True, exist_ok=True)
+    (root / panel).write_text(f"{panel}\n")
+    _manifest(root / paths.panel_manifest_path(G.fit_arm("QTL_A3"), "EUR"), [(panel, _sha(root / panel))])
     for rel in (commands.COLOC_PRIORS, G.QTL_SOURCES):
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO_ROOT / rel, root / rel)

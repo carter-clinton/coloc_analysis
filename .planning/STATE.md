@@ -58,6 +58,12 @@ progress:
   PINS-red window cdbb7624 -> 5e099949 (data/r4/tmp/w3f/q159d/pins_red_C.xml). QUICK + PINS Slurm 2363088 on the
   committed state 5e099949: QUICK 1,352 passed / 2 skipped / 0 failed (406 heavy deselected); PINS 39/0; R_CODE_REF
   followers 122/0; check_C (base full_15_9c.xml, ledgers B C) PASS; NC (one passed id marked failed) rc 1.
+- Range D Task 7 (2026-12-07, F2 Python): run_qtl_group_r4 `panel_inputs` / `input_manifests` new, `group_inputs` and
+  INPUT_MANIFESTS unchanged (15.9c tool and its tests green unchanged); run_group verifies group + panel inputs in one
+  call before any row (QTL_legacy against panels_legacy_repro.tsv); coloc_verify_command adds the panel for susie /
+  A1_matched (production); r4_sim runs gate, sim_verify_command (both panels vs panels_<dir>.tsv), then the simulation.
+  31 new tests (RED data/r4/tmp/w3f/q159d/red_7.txt; 5 NCs nc_7.txt, restored sha256-equal); declared F2 updates in
+  qtl_group_fixture.py and test_verify_inputs.py (ledger_D). Targeted Slurm 2363635 315 passed; Task 7 verify rc 0.
 - 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
   Resume at the first range missing from the progress file (Range D).

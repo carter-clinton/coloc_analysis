@@ -275,11 +275,21 @@ def group_inputs(qtl_arm, rows):
     return sorted(files)
 
 
+def panel_inputs(qtl_arm, rows):
+    """The fit arm's LD panel of every region the group's rows read (verified against its panel manifest)."""
+    fa = fit_arm(qtl_arm)
+    return sorted({paths.panel_path(fa, r["region_safe"], ANCESTRY) for r in rows})
+
+
+def input_manifests(qtl_arm):
+    return INPUT_MANIFESTS + (paths.panel_manifest_path(fit_arm(qtl_arm), ANCESTRY),)
+
+
 def run_group(qtl_arm, region, source, qtd, manifest=MANIFEST, odir=None, run=subprocess.run):
     rows = group_rows(manifest_rows(manifest), region, source, qtd)
     if not rows:
         raise ValueError(f"no manifest rows for {region} {source} {qtd}")
-    verify_inputs.verify(group_inputs(qtl_arm, rows), INPUT_MANIFESTS)
+    verify_inputs.verify(group_inputs(qtl_arm, rows) + panel_inputs(qtl_arm, rows), input_manifests(qtl_arm))
     odir = odir or out_dir(qtl_arm)
     tmpdir = f"{paths.R4}/tmp/qtl_runner/{qtl_arm}/{region}.{source}.{qtd}"
     Path(odir).mkdir(parents=True, exist_ok=True)

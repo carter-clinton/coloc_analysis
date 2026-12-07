@@ -208,8 +208,29 @@ def coloc_command(arm, row, p12_key, mode):
 
 
 def coloc_verify_command(arm, row, mode):
+    """The two sumstats; for the modes that pass --ld-panel also the panel, against the arm's panel manifest."""
     if mode not in COLOC_MODES:
         raise ValueError(f"mode {mode!r}")
     anc = row["ancestry"]
-    return _verify(arm, (verify_inputs.SUMSTATS,),
-                   (paths.sumstats_path(row["trait_a"], anc, arm), paths.sumstats_path(row["trait_b"], anc, arm)))
+    manifests = [verify_inputs.SUMSTATS]
+    files = [paths.sumstats_path(row["trait_a"], anc, arm), paths.sumstats_path(row["trait_b"], anc, arm)]
+    if mode != "A1_allvars":
+        manifests.append(paths.panel_manifest_path(arm, anc))
+        files.append(paths.panel_path(arm, row["region_safe"], anc))
+    return _verify(arm, manifests, files)
+
+
+def sim_panel_manifest(panel):
+    """The panel manifest of a simulation panel data/r4/ld/<dir>/<region>.rds: manifests/panels_<dir>.tsv."""
+    return f"{paths.MAN}/panels_{Path(panel).parent.name}.tsv"
+
+
+def sim_verify_command(fit_panel, gen_panel):
+    """r4_sim (production only): the fit and generation panels against their panel manifests."""
+    files = list(dict.fromkeys([fit_panel, gen_panel]))
+    cmd = _PY + ["ta_r4.verify_inputs"]
+    for m in dict.fromkeys(sim_panel_manifest(f) for f in files):
+        cmd += ["--manifest", m]
+    for f in files:
+        cmd += ["--file", f]
+    return cmd
