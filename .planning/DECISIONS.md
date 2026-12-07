@@ -4782,3 +4782,55 @@ Carter reply (verbatim, selected option): Re-run affected fits later
   built fit3's sets (attributes stripped), max |difference| 0, with n and without n, for converged_regularized and
   non_converged-keeping-fit3 fixtures. susie_get_cs's own `check_symmetric` step cannot alter it under RJ / RS: Rfast
   is not installed, so `is_symmetric_matrix` is the tolerance-based `Matrix::isSymmetric`.
+
+## 2026-12-07 — DEC-2026-12-07-ta-r4-w3f-15-9d-q159dmem-accept-memory: Q-159DMEM answered "Accept the higher memory"; the plan's memory-regression rule is waived for the F1 change in cdbb7624 only, the code stays as committed, and the later re-run plan requests about 32 GB for fits near the variant cap (Carter, in person, 2026-12-07)
+
+- **Decider:** Carter, 2026-12-07, in person (AskUserQuestion, two rounds the same day), recorded by the ORCHESTRATOR in
+  `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9d-Q-159DMEM-reply-2026-12-07.txt` (4 lines; sha256
+  `14b91cbe327d270b500cfd04b935333354d521f173fe266b05eb8ed6db3f5ef7`, equal to the resume message). Written and committed
+  by the orchestrator in 919b35f6; Range C did not write, edit or stage it. Quoted by `cat` (cmp-equal to
+  `git show 919b35f6:` and to HEAD's blob):
+
+```text
+Question Q-159DMEM (2026-12-07): Q-159DMEM, about cost: I can't see any dollar charge from here. On this cluster, memory is a 'billing' number Slurm uses for fair-share priority: 1 per CPU plus 0.25 per requested GB, so a 64 GB job counts 17. The clintonlab_cpu account has no usage cap set. Asking for more memory therefore doesn't cost money that I can see, but heavy use lowers queue priority, and the lab's fair-share is already low (0.05), so jobs wait longer. What counts is the memory a job requests, not what it uses. Also, the old script already needs about 20 GB at the cap, well above the 8 GB default, so the later re-run must ask for more memory whichever way you choose. Accepting the higher memory means asking for about 32 GB instead of about 24 GB for the largest fits. With that in mind, how should Range C proceed?
+Carter reply (verbatim, selected option): Accept the higher memory
+Round 1 question (same day, asked first): Q-159DMEM (15.9d Range C stopped): the F1 fix raises peak memory too much on the largest fits. On a synthetic fit at the variant cap whose kept fit is fit3, peak memory goes from 19.9 GB to 26.2 GB at 16,000 variants. That is about 6 GB more, and the plan's limit was 3.9 GB. The F1 fix itself is committed and its tests pass (cdbb7624), and no fit ran on real data. The extra memory is used in the sweep step, where the min-abs-corr check makes symmetry-check copies of the new matrix. A leaner way to build the matrix doesn't fix it (still +4.7 to +5.2 GB). Two one-place edits do, but both change lines outside the run_susie_rss.R area you unfroze. How should Range C proceed?
+Carter round 1 reply (verbatim, free text instead of an option): does it cost money to increase to the higher memory?
+```
+
+- **Why asked:** plan 15.9d Task 6 step 2 regression rule (new − old MaxRSS > 2 × 8 p² bytes at a probed size = STOP for
+  Carter). Range C stopped at 9e07c482 (progress row `C6 STOP-memory-regression 2`).
+- **Measured (synthetic only, no real-data fit; data/r4/tmp/w3f/q159d/mem_15_9d.tsv, Slurm 2359845; probe harness
+  c6/mem_probe.py sha256 `130efeb3…245f`; ladder forced to keep fit3, n passed, production argv A3_1kg; MiB):**
+  p = 16,000: old 19,855.8, new 26,199.4, new − old +6,343.7 (limit 3,906.2);
+  p = 15,458: old 18,551.5, new 24,490.2, +5,938.7 (limit 3,646.1);
+  p = 15,236: old 18,031.8, new 23,917.4, +5,885.6 (limit 3,542.1).
+  The extra memory is in the sweep (susie_get_cs's symmetry check copies the now-separate R_cs). Options measured
+  (mem_options_15_9d.tsv): a gc() / column-block builder inside the unfrozen scope still +4.7 to +5.2 GB; E
+  (`check_symmetric = FALSE` in the 4 sweep / L-saturation calls) and F (one `gc()` before the sweep) were within the
+  limit but each widened the unfreeze. Carter chose neither.
+- **Waiver and scope:** the plan's memory rule (Task 6 step 2, T-r4-159d-07) is waived for THIS F1 change only (commit
+  cdbb7624, run_susie_rss.R sha256 `99515ad0…bda3`). cdbb7624 is unchanged: no E or F edit, no other edit to
+  run_susie_rss.R; the unfreeze scope of DEC-2026-12-06-run-susie-rss-cs-matrix-unfreeze is unchanged. The rule stays in
+  force for any later change.
+- **Baseline finding (data/r4/tmp/w3f/q159d/mem_baseline_finding.txt):** the OLD script (start 8d3270b6) already peaks
+  at 18–20 GB at the cap (19,855.8 MiB at 16,000; 18,031.8 MiB at 15,236), far above config/pipeline.yaml
+  `default_mem_mb: 8000`, independent of F1 (instrumented run: kriging_rss and estimate_s_rss each eigen-decompose the
+  p × p R; old peak after estimate_s_rss).
+- **Consequence:** the later re-run plan (HANDOFF item `W3f159d_F1_prelock_rerun`, OPEN, recorded in Range H) and any
+  production fit job near the variant cap must request about 32 GB (new peak ~26 GB at 16,000 variants plus headroom;
+  the old script alone would need ~24 GB). config/pipeline.yaml is NOT changed now: it is outside this plan's scope
+  (and a config change is forbidden by the plan). The finding is carried to Range H in
+  data/r4/tmp/w3f/q159d/mem_finding_for_range_H.txt.
+- **Carter's cost question (round 1, verbatim line 4) and the answer he was given before round 2:** on this cluster
+  memory is a Slurm billing weight used for fair-share priority, not a dollar charge seen from here: partition compute
+  `TRESBillingWeights=CPU=1.0,Mem=0.25G` (1 per CPU + 0.25 per requested GB); no GrpTRES / GrpTRESMins / MaxTRES cap on
+  the clintonlab_cpu association; lab fair-share ~0.05 (higher requests lower queue priority). Evidence re-read
+  2026-12-07: data/r4/tmp/w3f/q159d/memq/billing_check_C2.txt.
+- **Gate:** data/r4/tmp/w3f/q159d/gate_159d.sh gains the Q-159DMEM slot (file, sha256, date 2026-12-07,
+  L1 = `Accept the higher memory`, N = 4 with lines 3–4 asserted whole; the tail-line check now applies to N = 2 slots
+  only); gate sha256 `05115e5593d031a5c4815de574d29c42c14dc460ca8281f7db0f3aef1a6a0bcf` (was `aa935260…728c`). Record data/r4/tmp/w3f/q159d/gate_15_9d_C2.txt:
+  `gate_159d.sh DECIDED-159D Q-159DF1 Q-159DMEM` rc 0; NCs MUTATE, LABEL (`E: skip sweep symmetry check`), SHA, QUESTION,
+  line-4 text and a wrong-slot label each rc 2; the reply's sha256 equal before and after.
+- **Not authorized:** any fit on real data, a change under data/r4/results, config values (config/pipeline.yaml,
+  config/ta_r4/*, config/susie_policy.yaml), any further run_susie_rss.R edit, OSF, the lock, a push.
