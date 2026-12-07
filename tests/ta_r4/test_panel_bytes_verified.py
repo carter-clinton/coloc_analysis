@@ -1,6 +1,8 @@
-"""15.9d F2: the QTL group, coloc and simulation jobs verify LD-panel bytes against the panel manifests.
+"""15.9d F2: the QTL group, coloc and simulation jobs verify LD-panel bytes against the panel manifests, and
+run_coloc_pair_r4.R check_fit_panel compares the panel's bytes with the sha256 in the fit's LD receipt.
 
-Python steps run on small fixture trees (arbitrary file bytes, fixture manifests).
+Python steps run on small fixture trees (arbitrary file bytes, fixture manifests); the R check runs on files built
+here, or (r4_heavy) on the W0d pair fixture fits, whose rule-built LD receipts carry the panel's sha256.
 """
 from __future__ import annotations
 
@@ -354,3 +356,196 @@ def test_tf2c_rendered_r4_sim_runs_gate_verify_then_simulation(tmp_path):
     assert not (repo / out).exists()
     txt = (repo / log).read_text()
     assert f"{gen}: expected sha256 {want}, observed {_sha(repo / gen)}" in txt and "simulate" not in txt, txt
+
+
+# --- T-F2e / T-F2f: run_coloc_pair_r4.R check_fit_panel vs the fit's LD receipt --------------------------------------
+
+CHECK_R = r'''
+suppressPackageStartupMessages(library(jsonlite))
+E <- new.env(); sys.source("__SCRIPT__", envir = E, chdir = FALSE)
+.n <- new.env(); .n$k <- 0L
+trace("digest", where = asNamespace("digest"), print = FALSE,
+      tracer = quote(if (!isFALSE(file)) .n$k <- .n$k + 1L))
+res <- lapply(strsplit("__FITS__", ";")[[1]], function(f) tryCatch({ E$check_fit_panel(f, "__PANEL__", basename(f)); "OK" },
+                                                               error = function(e) conditionMessage(e)))
+cat(toJSON(list(res = unlist(res), n_digest = .n$k), auto_unbox = TRUE), "\n")
+'''
+
+
+def _fit_files(root, name, panel, receipt_sha="panel"):
+    """<name>.json declaring `panel`; <name>.ld_receipt.json with the panel's sha256 (or the given value; None: none)."""
+    fit = root / f"{name}.fit.rds"
+    _write(root / f"{name}.json", json.dumps({"ld_file_declared": str(panel)}))
+    if receipt_sha is not None:
+        sha = _sha(panel) if receipt_sha == "panel" else receipt_sha
+        _write(root / f"{name}.ld_receipt.json", json.dumps({"declared": str(panel), "sha256": sha}))
+    return fit
+
+
+def _check(fits, panel, script=REPO_ROOT / COLOC_SCRIPT):
+    code = (CHECK_R.replace("__SCRIPT__", str(script)).replace("__FITS__", ";".join(map(str, fits)))
+            .replace("__PANEL__", str(panel)))
+    p = subprocess.run([RSCRIPT, "-e", code], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr[-3000:]
+    return json.loads(p.stdout.strip().splitlines()[-1])
+
+
+@pytest.fixture
+def panel(tmp_path):
+    p = tmp_path / "ld" / "P1.rds"
+    _write(p, b"fixture panel bytes\n" * 64)
+    return p
+
+
+def test_tf2e_matching_receipt_passes(tmp_path, panel):
+    r = _check([_fit_files(tmp_path, "a", panel)], panel)
+    assert r["res"] == "OK"
+
+
+def test_tf2e_changed_panel_byte_after_the_fit_is_refused(tmp_path, panel):
+    fit = _fit_files(tmp_path, "a", panel)
+    want = _sha(panel)
+    _flip(panel)
+    r = _check([fit], panel)
+    assert r["res"].startswith("FIT_PANEL_MISMATCH: a.fit.rds: ") and want in r["res"] and _sha(panel) in r["res"], r
+
+
+def test_tf2e_missing_receipt_is_refused(tmp_path, panel):
+    r = _check([_fit_files(tmp_path, "a", panel, receipt_sha=None)], panel)
+    assert r["res"].startswith("FIT_PANEL_MISMATCH: a.fit.rds: no LD receipt ") and "a.ld_receipt.json" in r["res"], r
+
+
+def test_tf2e_receipt_without_sha256_is_refused(tmp_path, panel):
+    fit = _fit_files(tmp_path, "a", panel)
+    _write(tmp_path / "a.ld_receipt.json", json.dumps({"declared": str(panel), "sha256": None}))
+    r = _check([fit], panel)
+    assert r["res"].startswith("FIT_PANEL_MISMATCH: a.fit.rds: ") and _sha(panel) in r["res"], r
+
+
+def test_tf2e_path_mismatch_unchanged(tmp_path, panel):
+    other = tmp_path / "ld" / "P2.rds"
+    _write(other, b"other panel\n")
+    r = _check([_fit_files(tmp_path, "a", other)], panel)
+    old = _check([_fit_files(tmp_path, "a", other)], panel, script=_old_coloc_script(tmp_path / "old"))
+    assert r["res"] == old["res"] and "is not the panel the fit recorded" in r["res"], (r, old)
+
+
+def test_tf2f_each_distinct_panel_is_hashed_once(tmp_path, panel):
+    other = tmp_path / "ld" / "P2.rds"
+    _write(other, b"other panel\n")
+    fits = [_fit_files(tmp_path, n, panel) for n in ("a", "b")]
+    r = _check(fits + fits, panel)
+    assert r["res"] == ["OK"] * 4 and r["n_digest"] == 1, r
+    code = (CHECK_R.replace("__SCRIPT__", str(REPO_ROOT / COLOC_SCRIPT)).replace("__FITS__", "")
+            .replace("__PANEL__", str(panel)))
+    code = code.replace("res <- lapply", f'E$check_fit_panel("{fits[0]}", "{panel}", "a"); '
+                        f'E$check_fit_panel("{_fit_files(tmp_path, "c", other)}", "{other}", "c"); '
+                        f'E$check_fit_panel("{fits[1]}", "{panel}", "b"); res <- lapply')
+    p = subprocess.run([RSCRIPT, "-e", code], capture_output=True, text=True)
+    assert p.returncode == 0, p.stderr[-2000:]
+    assert json.loads(p.stdout.strip().splitlines()[-1])["n_digest"] == 2
+
+
+def _old_coloc_script(d):
+    """run_coloc_pair_r4.R and variant_match.R at PRE_15_9D_REF, written under `d`; returns the script path."""
+    d.mkdir(parents=True, exist_ok=True)
+    for name in ("run_coloc_pair_r4.R", "variant_match.R"):
+        rel = f"src/snakemake/scripts/ta_r4/{name}"
+        (d / name).write_bytes(subprocess.run(["git", "show", f"{PRE_15_9D_REF}:{rel}"], cwd=REPO_ROOT,
+                                              capture_output=True, check=True).stdout)
+    return d / "run_coloc_pair_r4.R"
+
+
+# --- r4_heavy: the CLI on the W0d pair fixture fits (rule-built receipts) ------------------------------------------
+
+@pytest.fixture(scope="module")
+def pair_fits(tmp_path_factory):
+    from .fixtures.build_toy_workflow import pair_session_root
+    return pair_session_root(tmp_path_factory)
+
+
+def _pair_copy(pair_fits, dst):
+    shutil.copytree(pair_fits, dst, symlinks=True)
+    return dst
+
+
+def _coloc_cli(root, mode, script=COLOC_SCRIPT, out=None):
+    from .fixtures.build_toy_workflow import pair_row, run
+    row = pair_row("FIXP_SAME")
+    cmd = commands.coloc_command("A3_1kg", row, "p12_primary", mode)
+    cmd[1] = str(script)
+    if out is not None:
+        cmd[cmd.index("--output") + 1] = str(out)
+    p = run(cmd, root)
+    return p, root / cmd[cmd.index("--output") + 1], row
+
+
+@pytest.mark.r4_heavy
+@pytest.mark.parametrize("mode", ["susie", "A1_matched"])
+def test_tf2e_cli_output_unchanged_with_a_matching_receipt(pair_fits, tmp_path, mode):
+    root = _pair_copy(pair_fits, tmp_path / "root")
+    p_new, out_new, _ = _coloc_cli(root, mode, out=tmp_path / "new.json")
+    p_old, out_old, _ = _coloc_cli(root, mode, script=_old_coloc_script(tmp_path / "old"), out=tmp_path / "old.json")
+    assert p_new.returncode == 0 and p_old.returncode == 0, (p_new.stderr[-2000:], p_old.stderr[-2000:])
+    assert out_new.read_bytes() == out_old.read_bytes()
+
+
+@pytest.mark.r4_heavy
+@pytest.mark.parametrize("mode", ["susie", "A1_matched"])
+def test_tf2e_cli_refuses_a_panel_changed_after_the_fit(pair_fits, tmp_path, mode):
+    root = _pair_copy(pair_fits, tmp_path / "root")
+    panel = root / paths.panel_path("A3_1kg", "FIXP_SAME", ANC)
+    want = _sha(panel)
+    _flip(panel)
+    p, out, _ = _coloc_cli(root, mode)
+    assert p.returncode != 0 and "FIT_PANEL_MISMATCH" in p.stderr, p.stderr[-2000:]
+    assert want in p.stderr and _sha(panel) in p.stderr
+    assert not out.exists()
+
+
+@pytest.mark.r4_heavy
+def test_tf2e_cli_refuses_a_fit_without_receipt(pair_fits, tmp_path):
+    from .fixtures.build_toy_workflow import TRAIT_A
+    root = _pair_copy(pair_fits, tmp_path / "root")
+    (root / paths.ld_receipt_json("A3_1kg", TRAIT_A, ANC, "FIXP_SAME")).unlink()
+    p, out, _ = _coloc_cli(root, "susie")
+    assert p.returncode != 0 and "FIT_PANEL_MISMATCH" in p.stderr and "no LD receipt" in p.stderr, p.stderr[-2000:]
+    assert not out.exists()
+
+
+# --- T-F2g: simulate_coloc_r4.R output byte-identical before / after -------------------------------------------------
+
+@pytest.mark.r4_heavy
+def test_tf2g_simulation_output_byte_identical(tmp_path):
+    from .test_simulation_harness import FIXTURE_PANELS_R, HARNESS, POLICY, PRIORS, SIM_CFG, r_json
+    from .fixtures.cs_matrix import FROZEN_REL
+    outs = {}
+    for tag in ("old", "new"):
+        root = tmp_path / tag
+        (root / "config").parent.mkdir(parents=True, exist_ok=True)
+        (root / "config").symlink_to(REPO_ROOT / "config")
+        (root / FROZEN_REL).parent.mkdir(parents=True, exist_ok=True)
+        (root / FROZEN_REL).symlink_to(REPO_ROOT / FROZEN_REL)
+        sd = root / "src/snakemake/scripts/ta_r4"
+        sd.mkdir(parents=True)
+        for f in sorted((REPO_ROOT / "src/snakemake/scripts/ta_r4").iterdir()):
+            if f.is_file():
+                (sd / f.name).symlink_to(f)
+        if tag == "old":
+            (sd / "run_coloc_pair_r4.R").unlink()
+            shutil.copy2(_old_coloc_script(tmp_path / "old_src"), sd / "run_coloc_pair_r4.R")
+        r_json(FIXTURE_PANELS_R.format(fit=root / "ld/EUR_1kg_isect_r4", ukb=root / "ld/EUR_ukb337k_isect_r4"))
+        res = []
+        for sc, gen in (("H4", "gen_ukb"), ("H3_r2_0.6", "gen_1kg")):
+            ld, o = root / "ld", root / f"{sc}.tsv"
+            cmd = [RSCRIPT, REPO_ROOT / HARNESS, "--fit-panel", ld / "EUR_1kg_isect_r4/SH2B3_12q24.rds",
+                   "--gen-panel", ld / (("EUR_1kg_isect_r4" if gen == "gen_1kg" else "EUR_ukb337k_isect_r4")
+                                        + "/SH2B3_12q24.rds"),
+                   "--gen", gen, "--scenario", sc, "--region", "SH2B3_12q24", "--config", SIM_CFG, "--priors",
+                   PRIORS, "--policy", POLICY, "--credible-set", "0.95", "--out", o, "--reps-override", "2"]
+            p = subprocess.run([str(c) for c in cmd], cwd=root, capture_output=True, text=True)
+            assert p.returncode == 0, p.stderr[-3000:]
+            res.append(o.read_bytes())
+        outs[tag] = res
+    assert (REPO_ROOT / COLOC_SCRIPT).read_bytes() != (tmp_path / "old_src/run_coloc_pair_r4.R").read_bytes()
+    assert outs["old"] == outs["new"] and all(len(b.splitlines()) > 2 for b in outs["new"])

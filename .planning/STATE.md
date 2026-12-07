@@ -64,6 +64,10 @@ progress:
   A1_matched (production); r4_sim runs gate, sim_verify_command (both panels vs panels_<dir>.tsv), then the simulation.
   31 new tests (RED data/r4/tmp/w3f/q159d/red_7.txt; 5 NCs nc_7.txt, restored sha256-equal); declared F2 updates in
   qtl_group_fixture.py and test_verify_inputs.py (ledger_D). Targeted Slurm 2363635 315 passed; Task 7 verify rc 0.
+- Range D Task 7b (2026-12-07, F2 R): run_coloc_pair_r4.R check_fit_panel, after the path check, requires the fit's LD
+  receipt (<fit>.ld_receipt.json) and its sha256 == the panel's sha256 (each distinct panel hashed once per job), else
+  FIT_PANEL_MISMATCH naming observed / expected sha256. 12 new tests (RED red_7b.txt 8 fail / 4 guards; 3 NCs on
+  perturbed copies nc_7b.txt); declared F2 fixture update: test_simulation_harness COLOC_ID_R fits gain a receipt.
 - 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
   Resume at the first range missing from the progress file (Range D).

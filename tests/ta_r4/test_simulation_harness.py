@@ -378,6 +378,8 @@ for (t in c("a", "b")) {{
   for (arm in c("A2", "A3")) {{
     saveRDS(res$fits[[arm]][[t]]$fit, file.path(d, sprintf("%s_%s.fit.rds", arm, t)))
     write(toJSON(list(ld_file_declared = "{fit}"), auto_unbox = TRUE), file.path(d, sprintf("%s_%s.json", arm, t)))
+    write(toJSON(list(declared = "{fit}", sha256 = digest::digest(file = "{fit}", algo = "sha256")), auto_unbox = TRUE),
+          file.path(d, sprintf("%s_%s.ld_receipt.json", arm, t)))  # 15.9d F2: coloc checks the panel bytes against it
   }}
 }}
 write.table(data.frame(trait = c("sima", "simb"), ancestry = "EUR", type = "quant", sdY = 1, N_median = ctx$n),

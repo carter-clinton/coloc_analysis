@@ -240,7 +240,14 @@ map_fit_names <- function(names, ss, panel, label) {
                                 allele_basis = basis))
 }
 
-# The panel passed on the command line must be the panel the fit read (its JSON: ld_file_declared, else ld_matrix).
+# The panel passed on the command line must be the panel the fit read (its JSON: ld_file_declared, else ld_matrix),
+# with the bytes the fit's LD receipt recorded (sha256; each distinct panel hashed once per job).
+panel_sha256_cache <- new.env(parent = emptyenv())
+panel_sha256 <- function(path) {
+  k <- normalizePath(path)
+  if (is.null(panel_sha256_cache[[k]])) assign(k, digest::digest(file = path, algo = "sha256"), envir = panel_sha256_cache)
+  panel_sha256_cache[[k]]
+}
 check_fit_panel <- function(fit_path, panel_path, label) {
   js <- sub("\\.fit\\.rds$", ".json", fit_path)
   if (!file.exists(js)) fail("FIT_PANEL_MISMATCH", "%s: no fit JSON %s", label, js)
@@ -250,6 +257,14 @@ check_fit_panel <- function(fit_path, panel_path, label) {
       normalizePath(rec) != normalizePath(panel_path)) {
     fail("FIT_PANEL_MISMATCH", "%s: --ld-panel %s is not the panel the fit recorded (%s)", label, panel_path,
          if (is.null(rec)) "none" else rec)
+  }
+  rc <- sub("\\.fit\\.rds$", ".ld_receipt.json", fit_path)
+  if (!file.exists(rc)) fail("FIT_PANEL_MISMATCH", "%s: no LD receipt %s", label, rc)
+  want <- jsonlite::fromJSON(rc, simplifyVector = TRUE)$sha256
+  got <- panel_sha256(panel_path)
+  if (!is.character(want) || length(want) != 1L || is.na(want) || want != got) {
+    fail("FIT_PANEL_MISMATCH", "%s: --ld-panel %s observed sha256 %s, expected sha256 %s (LD receipt %s)", label,
+         panel_path, got, if (is.character(want) && length(want) == 1L) want else "none", rc)
   }
   invisible(TRUE)
 }
