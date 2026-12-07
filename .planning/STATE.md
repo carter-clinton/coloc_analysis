@@ -26,7 +26,7 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-07 — **TRACK A ta-r4: 15.9d executing (Ranges A, B and C done; Q-159DF1 answered in person: Re-run affected fits later; Q-159DMEM answered in person 2026-12-07: Accept the higher memory; Range C: F1 code cdbb7624, R_CODE_REF re-pinned 5e099949, PINS green; QUICK + check_C PASS). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range D (F2 code, Tasks 7 and 7b). Range H must carry the memory finding (data/r4/tmp/w3f/q159d/mem_finding_for_range_H.txt): the later re-run plan requests about 32 GB for fits near the variant cap. origin = f39c4452 (the pre-lock review commit IS pushed); 8d3270b6 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-07 — **TRACK A ta-r4: 15.9d executing (Ranges A, B, C and D done; Q-159DF1 answered in person: Re-run affected fits later; Q-159DMEM answered in person 2026-12-07: Accept the higher memory; Range C: F1 code cdbb7624, R_CODE_REF re-pinned 5e099949, PINS green; QUICK + check_C PASS; Range D: F2 code a04c0763 + 0ebead27, QUICK + check_D PASS). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range E (F3 code, Tasks 8 and 9). Range H must carry the memory finding (data/r4/tmp/w3f/q159d/mem_finding_for_range_H.txt): the later re-run plan requests about 32 GB for fits near the variant cap. origin = 764abd2d (git ls-remote 2026-12-07; pushed on Carter's word); a04c0763 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
 
 - Range C (2026-12-06): Q-159DF1 reply (orchestrator-written, committed 62a27cff, sha256 1640b34c…640e) = "Re-run affected
   fits later" = plan option 3 (DEC-2026-12-06-ta-r4-w3f-15-9d-q159df1-rerun-later); gate_159d.sh DECIDED-159D Q-159DF1 rc 0,
@@ -68,9 +68,18 @@ progress:
   receipt (<fit>.ld_receipt.json) and its sha256 == the panel's sha256 (each distinct panel hashed once per job), else
   FIT_PANEL_MISMATCH naming observed / expected sha256. 12 new tests (RED red_7b.txt 8 fail / 4 guards; 3 NCs on
   perturbed copies nc_7b.txt); declared F2 fixture update: test_simulation_harness COLOC_ID_R fits gain a receipt.
-- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done). Plan:
+- Range D close (2026-12-07): targeted Slurm 2389371 on committed 0ebead27 (heavy incl. toy e2e and every
+  qtl_group_fixture consumer) 532 passed / 1 skipped (pre-existing W5b skip) / 0 failed; QUICK Slurm 2389372 on 0ebead27
+  1,388 passed / 2 skipped / 0 failed (413 heavy deselected); check_D (base full_15_9c.xml, ledgers B C D) PASS; NC (one
+  passed F2 id marked failed) rc 1. ledger_D 43 new + 14 declared; redeclared_D 2 (first in q159/ledger_I2). Fixture
+  NC: qtl_group_fixture at HEAD -> 9 heavy ids fail (Slurm 2388522), restored sha256-equal. Locked-tree diff
+  764abd2d..HEAD = commands.py, run_qtl_group_r4.py, ta_r4_sim.smk, run_coloc_pair_r4.R (all declared F2 files);
+  ta_r4_coloc.smk not needed (its verify params already pass the mode). Deviation: tests/ta_r4/test_verify_inputs.py
+  (pin + fixture, F2) is not in the plan's files_modified; Range G's diff-scope check must allow it
+  (data/r4/tmp/w3f/q159d/invariants_D.txt).
+- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done; D7, D done). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
-  Resume at the first range missing from the progress file (Range D).
+  Resume at the first range missing from the progress file (Range E).
 - Range B Task 2 (B2): F1 measurement module outside the locked tree — src/python/prelock_tools/measure_l_saturation_matrix.py
   + src/snakemake/scripts/prelock_tools/l_saturation_matrix.R (post-hoc susie_get_cs on saved fits; susie / susie_rss /
   susie_suff_stat / runsusie stubbed, sentinel + quit 97, unverified install quits 98); 38 new tests
