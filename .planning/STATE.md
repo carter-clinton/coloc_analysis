@@ -26,7 +26,7 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-06 (evening) — **TRACK A ta-r4: 15.9d executing (Ranges A and B done; Q-159DF1 answered in person: Re-run affected fits later; Range C Task 5 committed cdbb7624; Task 6 STOPPED: memory regression of the F1 code at the variant cap — decision needed; PINS red since cdbb7624, R_CODE_REF NOT re-pinned). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = the orchestrator / Carter decide the Task 6 memory STOP (data/r4/tmp/w3f/q159d/mem_15_9d.tsv, mem_options_15_9d.tsv, mem_baseline_finding.txt); then Task 6 resumes at the re-pin. origin = f39c4452 (the pre-lock review commit IS pushed); 8d3270b6 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-07 — **TRACK A ta-r4: 15.9d executing (Ranges A, B and C done; Q-159DF1 answered in person: Re-run affected fits later; Q-159DMEM answered in person 2026-12-07: Accept the higher memory; Range C: F1 code cdbb7624, R_CODE_REF re-pinned 5e099949, PINS green; QUICK + check_C PASS). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range D (F2 code, Tasks 7 and 7b). Range H must carry the memory finding (data/r4/tmp/w3f/q159d/mem_finding_for_range_H.txt): the later re-run plan requests about 32 GB for fits near the variant cap. origin = f39c4452 (the pre-lock review commit IS pushed); 8d3270b6 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
 
 - Range C (2026-12-06): Q-159DF1 reply (orchestrator-written, committed 62a27cff, sha256 1640b34c…640e) = "Re-run affected
   fits later" = plan option 3 (DEC-2026-12-06-ta-r4-w3f-15-9d-q159df1-rerun-later); gate_159d.sh DECIDED-159D Q-159DF1 rc 0,
@@ -46,9 +46,21 @@ progress:
   DEC-2026-12-06-run-susie-rss-cs-matrix-unfreeze scope. Finding: the OLD code already peaks at 18-20 GB here, above
   default_mem_mb 8,000 (mem_baseline_finding.txt). R_CODE_REF not re-pinned (uncommitted patch saved:
   data/r4/tmp/w3f/q159d/c6/repin_R_CODE_REF_cdbb7624.uncommitted.patch).
-- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C in progress). Plan:
+- Range C Task 6 resume (2026-12-07): Q-159DMEM reply (orchestrator-written, 919b35f6, sha256 14b91cbe…f5ef7, 4 lines:
+  question + selected option, round-1 question + Carter's cost question) = "Accept the higher memory"; gate_159d.sh
+  gains the Q-159DMEM slot; `gate_159d.sh DECIDED-159D Q-159DF1 Q-159DMEM` rc 0, NCs (mutate, label `E: skip sweep
+  symmetry check`, sha, question, line 4, wrong-slot label) rc 2 (data/r4/tmp/w3f/q159d/gate_15_9d_C2.txt).
+  DEC-2026-12-07-ta-r4-w3f-15-9d-q159dmem-accept-memory (e0e1e43b): the memory rule is waived for the F1 change in
+  cdbb7624 only; cdbb7624 and the unfreeze scope unchanged (no E / F edit); baseline finding (old script 18-20 GB at the
+  cap, above default_mem_mb 8,000); the later re-run plan requests about 32 GB near the cap; config/pipeline.yaml NOT
+  changed (out of scope); billing weight Mem=0.25/GB for fair-share, no account cap seen. R_CODE_REF re-pinned to
+  cdbb7624 in its own commit 5e099949: PINS 39 passed; NC old value fdb5e863 -> 3 failed, restored byte-equal.
+  PINS-red window cdbb7624 -> 5e099949 (data/r4/tmp/w3f/q159d/pins_red_C.xml). QUICK + PINS Slurm 2363088 on the
+  committed state 5e099949: QUICK 1,352 passed / 2 skipped / 0 failed (406 heavy deselected); PINS 39/0; R_CODE_REF
+  followers 122/0; check_C (base full_15_9c.xml, ledgers B C) PASS; NC (one passed id marked failed) rc 1.
+- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
-  Resume: Range C Task 6 after the memory decision (C5 row present; C6 row = STOP).
+  Resume at the first range missing from the progress file (Range D).
 - Range B Task 2 (B2): F1 measurement module outside the locked tree — src/python/prelock_tools/measure_l_saturation_matrix.py
   + src/snakemake/scripts/prelock_tools/l_saturation_matrix.R (post-hoc susie_get_cs on saved fits; susie / susie_rss /
   susie_suff_stat / runsusie stubbed, sentinel + quit 97, unverified install quits 98); 38 new tests
