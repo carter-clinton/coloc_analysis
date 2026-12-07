@@ -26,16 +26,29 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-06 (evening) — **TRACK A ta-r4: 15.9d executing (Ranges A and B done; Q-159DF1 answered in person: Re-run affected fits later; Range C: F1 code committed, R_CODE_REF re-pin pending — PINS red until then). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range C Task 6 (repro old-vs-new, memory probe, R_CODE_REF re-pin, QUICK + check_C). origin = f39c4452 (the pre-lock review commit IS pushed); 8d3270b6 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-06 (evening) — **TRACK A ta-r4: 15.9d executing (Ranges A and B done; Q-159DF1 answered in person: Re-run affected fits later; Range C Task 5 committed cdbb7624; Task 6 STOPPED: memory regression of the F1 code at the variant cap — decision needed; PINS red since cdbb7624, R_CODE_REF NOT re-pinned). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = the orchestrator / Carter decide the Task 6 memory STOP (data/r4/tmp/w3f/q159d/mem_15_9d.tsv, mem_options_15_9d.tsv, mem_baseline_finding.txt); then Task 6 resumes at the re-pin. origin = f39c4452 (the pre-lock review commit IS pushed); 8d3270b6 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
 
 - Range C (2026-12-06): Q-159DF1 reply (orchestrator-written, committed 62a27cff, sha256 1640b34c…640e) = "Re-run affected
   fits later" = plan option 3 (DEC-2026-12-06-ta-r4-w3f-15-9d-q159df1-rerun-later); gate_159d.sh DECIDED-159D Q-159DF1 rc 0,
   NCs rc 2, before any code change. No fit runs in 15.9d; Range H records OPEN `W3f159d_F1_prelock_rerun` (31 affected +
   4 not measurable). Task 5: run_susie_rss.R sweep / L saturation on the retained fit's matrix (16 new tests RED 10 / GREEN
   16; 6 R NCs as planned); PINS red from the Task 5 commit until the Task 6 re-pin.
+- Range C Task 6 (2026-12-06): repro old-vs-new PASS (data/r4/tmp/w3f/q159d/repro_15_9d.tsv: 98 captured fixture cases
+  JSON cmp-identical + RDS identical() under captured and production flags, 28 NA_EXPECTED designed stops; 11 forced-ladder
+  fixtures: 6 byte-identical, 5 regularized-with-window differ only in min_abs_corr_sweep / L_saturated, equal to the
+  measurement's NEW recompute; NC 1e-12 PIP -> rds FALSE; Slurm 2360373). MEMORY PROBE = STOP (plan Task 6 step 2
+  regression rule): synthetic forced-fit3 fit, production argv, n passed, RJ; MaxRSS old -> new (MiB) 16,000:
+  19,856 -> 26,199 (+6,344; limit 2 p^2 = 3,906); 15,458: 18,551 -> 24,490 (+5,939; 3,646); 15,236: 18,032 -> 23,917
+  (+5,886; 3,542). Instrumented: the new peak is inside the min_abs_corr sweep (susie_get_cs check_symmetric on the
+  distinct R_cs), not the R_cs build. Measured options (mem_options_15_9d.tsv): leaner builders inside the authorized
+  R_cs site do not help (+4.7..5.2 GB); `check_symmetric = FALSE` in the sweep calls (as susie does for fit3's own sets)
+  -> new <= old; one `invisible(gc())` before the sweep -> +2.3..2.4 GB (within 2 p^2); both edit lines OUTSIDE the
+  DEC-2026-12-06-run-susie-rss-cs-matrix-unfreeze scope. Finding: the OLD code already peaks at 18-20 GB here, above
+  default_mem_mb 8,000 (mem_baseline_finding.txt). R_CODE_REF not re-pinned (uncommitted patch saved:
+  data/r4/tmp/w3f/q159d/c6/repin_R_CODE_REF_cdbb7624.uncommitted.patch).
 - 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C in progress). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
-  Resume at the first range missing from the progress file (C: Task 6 if the Task 5 commit is present).
+  Resume: Range C Task 6 after the memory decision (C5 row present; C6 row = STOP).
 - Range B Task 2 (B2): F1 measurement module outside the locked tree — src/python/prelock_tools/measure_l_saturation_matrix.py
   + src/snakemake/scripts/prelock_tools/l_saturation_matrix.R (post-hoc susie_get_cs on saved fits; susie / susie_rss /
   susie_suff_stat / runsusie stubbed, sentinel + quit 97, unverified install quits 98); 38 new tests
