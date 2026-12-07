@@ -26,11 +26,16 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-06 (evening) — **TRACK A ta-r4: 15.9d executing (Ranges A and B done; STOP Q-159DF1 open). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = the orchestrator asks Carter Q-159DF1 in person (data/r4/tmp/w3f/q159d/f1q/question.txt + show.md); Range C only after the reply file is gated. origin = f39c4452 (the pre-lock review commit IS pushed); 8d3270b6 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-06 (evening) — **TRACK A ta-r4: 15.9d executing (Ranges A and B done; Q-159DF1 answered in person: Re-run affected fits later; Range C: F1 code committed, R_CODE_REF re-pin pending — PINS red until then). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range C Task 6 (repro old-vs-new, memory probe, R_CODE_REF re-pin, QUICK + check_C). origin = f39c4452 (the pre-lock review commit IS pushed); 8d3270b6 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
 
-- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3 done; B4 = STOP Q-159DF1 asked, awaiting Carter). Plan:
+- Range C (2026-12-06): Q-159DF1 reply (orchestrator-written, committed 62a27cff, sha256 1640b34c…640e) = "Re-run affected
+  fits later" = plan option 3 (DEC-2026-12-06-ta-r4-w3f-15-9d-q159df1-rerun-later); gate_159d.sh DECIDED-159D Q-159DF1 rc 0,
+  NCs rc 2, before any code change. No fit runs in 15.9d; Range H records OPEN `W3f159d_F1_prelock_rerun` (31 affected +
+  4 not measurable). Task 5: run_susie_rss.R sweep / L saturation on the retained fit's matrix (16 new tests RED 10 / GREEN
+  16; 6 R NCs as planned); PINS red from the Task 5 commit until the Task 6 re-pin.
+- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C in progress). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
-  Resume at the first range missing from the progress file (B: Tasks 2–4).
+  Resume at the first range missing from the progress file (C: Task 6 if the Task 5 commit is present).
 - Range B Task 2 (B2): F1 measurement module outside the locked tree — src/python/prelock_tools/measure_l_saturation_matrix.py
   + src/snakemake/scripts/prelock_tools/l_saturation_matrix.R (post-hoc susie_get_cs on saved fits; susie / susie_rss /
   susie_suff_stat / runsusie stubbed, sentinel + quit 97, unverified install quits 98); 38 new tests

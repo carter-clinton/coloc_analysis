@@ -50,21 +50,39 @@ run_susie_with_ladder <- function(z, R, policy, n) {
 
   fit1 <- tryCatch(susie_call(R, max1), error = function(e) NULL)
   if (!is.null(fit1) && isTRUE(fit1$converged))
-    return(list(fit = fit1, status = "converged_primary"))
+    return(list(fit = fit1, status = "converged_primary", regularized = FALSE))
 
   fit2 <- tryCatch(susie_call(R, max2), error = function(e) NULL)
   if (!is.null(fit2) && isTRUE(fit2$converged))
-    return(list(fit = fit2, status = "converged_max_iter"))
+    return(list(fit = fit2, status = "converged_max_iter", regularized = FALSE))
 
   R_reg <- regularize_ld(R, eps)
   fit3 <- tryCatch(susie_call(R_reg, max2), error = function(e) NULL)
   if (!is.null(fit3) && isTRUE(fit3$converged))
-    return(list(fit = fit3, status = "converged_regularized"))
+    return(list(fit = fit3, status = "converged_regularized", regularized = TRUE))
 
   fit_keep <- fit3 %||% fit2 %||% fit1
   if (!is.null(fit_keep) && !inherits(fit_keep, "susie"))
     class(fit_keep) <- c("susie", class(fit_keep))
-  list(fit = fit_keep, status = "non_converged")
+  list(fit = fit_keep, status = "non_converged", regularized = !is.null(fit3))
+}
+
+# Correlation matrix of the retained fit: susie_suff_stat's own Xcorr for a kept fit3, else the ladder's matrix M.
+retained_fit_cs_matrix <- function(M, regularized, n, eps) {
+  if (!isTRUE(regularized)) return(M)
+  M_reg <- regularize_ld(M, eps)
+  if (!is.null(n) && !is.na(n) && is.finite(n)) {
+    XtX <- (n - 1) * M_reg
+    rm(M_reg)
+    csd <- sqrt(diag(XtX) / (n - 1))
+    csd[csd == 0] <- 1
+    R_cs <- stats::cov2cor(t((1 / csd) * XtX) / csd)
+  } else {
+    R_cs <- stats::cov2cor(M_reg)
+  }
+  rm(list = intersect(c("XtX", "M_reg", "csd"), ls()))
+  invisible(gc())
+  R_cs
 }
 
 safe_region_id <- function(region_id) {
@@ -1221,7 +1239,6 @@ if (is.null(ld_result$R)) {
   ld_source <- ld_result$source
   ld_status <- ld_result$status
 }
-R_cs <- R
 
 # REQ-2: structured retry ladder driven by YAML policy (Task 1-01-02).
 # Replaces former 2-step tryCatch (max_iter bump + local regularize_ld with eps=1e-6).
@@ -1241,6 +1258,7 @@ ladder_out <- run_susie_with_ladder(
 )
 fit <- ladder_out$fit
 convergence_status <- ladder_out$status
+R_cs <- retained_fit_cs_matrix(R, ladder_out$regularized, mean_n, LD_REG_EPS)
 if (is.null(fit) && ladder_exhausted_none) {
   warning(sprintf("Retry ladder exhausted for %s (%s); recording ladder_exhausted (no identity refit).",
                   opt$region, opt$ancestry))
@@ -1293,13 +1311,13 @@ if (is.null(fit)) {
   ))
   ld_status <- paste(ld_status, "fallback_identity", sep = ";")
   ld_source <- "identity_fallback"
-  R_cs <- diag(nrow(subset))
   ladder_out <- run_susie_with_ladder(
     z = subset$z, R = diag(nrow(subset)),
     policy = ladder_policy, n = mean_n
   )
   fit <- ladder_out$fit
   convergence_status <- paste(ladder_out$status, "identity_fallback", sep = ";")
+  R_cs <- retained_fit_cs_matrix(diag(nrow(subset)), ladder_out$regularized, mean_n, LD_REG_EPS)
 }
 cs <- fit$sets
 

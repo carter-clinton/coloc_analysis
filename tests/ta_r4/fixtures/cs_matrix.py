@@ -4,9 +4,11 @@ Two kinds (synthetic data only; no pilot or production fit):
 - synthetic_fit: a saved susie-like object (alpha rows chosen; no IBSS) whose `sets` come from susieR::susie_get_cs on
   the kept matrix (`regularized` = cov2cor(R + eps I) or `panel` = R), the p x p panel matrix, and a fit JSON whose
   min_abs_corr_sweep / L_saturated are serialized as run_susie_rss.R writes them (Xcorr = R).
-- script_fit: the real CURRENT_SCRIPT (A3_1kg argv) on a toy region (build_fixture inputs with a toy panel), with
+- script_fit: the CURRENT_SCRIPT (A3_1kg argv) on a toy region (build_fixture inputs with a toy panel), with
   susieR::susie_rss overridden so the ladder keeps a chosen fit (`regularized`: only the R_reg call succeeds,
   non-converged; `panel`: the R_reg call errors, fit2 on R kept; `converged_regularized`: only R_reg, converged).
+  By default the script as it was at PRE_15_9D_REF (the code that wrote every measured fit); `script="current"` runs
+  the working-tree file (or CSM_SCRIPT_UNDER_TEST, a perturbed copy for negative controls).
 Rscript / bgzip / tabix come from test_frozen_script_armed_e2e (or RSCRIPT in the environment).
 """
 from __future__ import annotations
@@ -26,6 +28,9 @@ from ..test_frozen_script_armed_e2e import RSCRIPT as _E2E_RSCRIPT
 RSCRIPT = os.environ.get("RSCRIPT") or _E2E_RSCRIPT
 ARM = "A3_1kg"
 EPS = 1e-4
+FROZEN_REL = "src/legacy/region_analysis/scripts/run_susie_rss.R"
+#: DIFFERENTIAL SUBSTRATE: run_susie_rss.R at the 15.9d start commit (before F1). Never re-pin.
+PRE_15_9D_REF = "8d3270b6c377bc8a96fa6de2007fedba72679a75"
 
 _POLICY = """susie:
   L: {L}
@@ -77,7 +82,7 @@ v <- data.frame(SNP_ID = sprintf("rs%d", 8000000L + seq_len(m)), CHR = "1", POS 
                 REF = "A", ALT = "C", stringsAsFactors = FALSE)
 saveRDS(list(R = R, variants = v, ld_source = "fixture_r4", region_id = "FIX_1", ancestry = "EUR"), s$panel)
 ss <- data.frame(CHR = "1", POS = pos, REF = "A", ALT = "C", BETA = as.numeric(s$beta), SE = 0.01, P = 1e-5,
-                 EAF = 0.3, N = 10000L, SNP_ID = sprintf("1:%d", pos), TRAIT = "hypertension", ANCESTRY = "EUR",
+                 EAF = 0.3, N = if (isTRUE(s$n_missing)) NA_integer_ else 10000L, SNP_ID = sprintf("1:%d", pos), TRAIT = "hypertension", ANCESTRY = "EUR",
                  BUILD = "GRCh37")
 plain <- sub("\\.bgz$", "", s$sumstats)
 write.table(ss, plain, sep = "\t", quote = FALSE, row.names = FALSE)
@@ -97,6 +102,18 @@ OVERRIDES = {
               'do.call(.csm_o, c(list(z = z, R = R), a)) }, "susieR"); '),
     "converged_regularized": ('.csm_o <- susieR::susie_rss; assignInNamespace("susie_rss", function(z, R, ...) { '
                               'if (all(diag(R) == 1)) stop("CSM_FORCED"); .csm_o(z = z, R = R, ...) }, "susieR"); '),
+    # fit1, fit2 and fit3 all run and none converges (fit3 kept)
+    "all_non_converged": ('.csm_o <- susieR::susie_rss; assignInNamespace("susie_rss", function(z, R, ...) { '
+                          'a <- list(...); a$max_iter <- 1; do.call(.csm_o, c(list(z = z, R = R), a)) }, "susieR"); '),
+    # fit1 does not converge, fit2 (max_iter retry) does
+    "converged_max_iter": ('.csm_o <- susieR::susie_rss; .csm_k <- 0L; assignInNamespace("susie_rss", '
+                           'function(z, R, ...) { a <- list(...); .csm_k <<- .csm_k + 1L; '
+                           'if (.csm_k == 1L) a$max_iter <- 1; do.call(.csm_o, c(list(z = z, R = R), a)) }, "susieR"); '),
+    "converged_primary": "",
+    # every call on the panel R errors and so does the first two on diag(p): the identity ladder keeps fit3
+    "identity_fallback": ('.csm_o <- susieR::susie_rss; assignInNamespace("susie_rss", function(z, R, ...) { '
+                          'if (any(R[upper.tri(R)] != 0) || all(diag(R) == 1)) stop("CSM_FORCED"); '
+                          '.csm_o(z = z, R = R, ...) }, "susieR"); '),
 }
 
 
@@ -153,11 +170,12 @@ def synthetic_fit(root, name, *, R, alpha, kept="regularized", status="non_conve
             "allow_duplicate_rows": "false"}
 
 
-def toy_region(root, *, m=20, pairs=((1, 2, 0.50002),), strong=(1, 2), beta=0.08, weak=0.001, L=1):
-    """build_fixture(root) with a toy panel (identity plus `pairs`), BETA `beta` at `strong`, policy L."""
+def toy_region(root, *, m=20, pairs=((1, 2, 0.50002),), strong=(1, 2), beta=0.08, weak=0.001, L=1, n_missing=False):
+    """build_fixture(root) with a toy panel (identity plus `pairs`), BETA `beta` at `strong`, policy L; N all NA if
+    n_missing."""
     root = Path(root)
     panel = build_fixture(root)
-    spec = {"m": m, "pairs": [list(x) for x in pairs], "beta": [beta if k in strong else weak for k in range(1, m + 1)],
+    spec = {"m": m, "n_missing": bool(n_missing), "pairs": [list(x) for x in pairs], "beta": [beta if k in strong else weak for k in range(1, m + 1)],
             "panel": str(root / panel), "sumstats": str(root / paths.sumstats_path(TRAIT, ANC, ARM)),
             "catalog": str(root / paths.catalog_path(ARMS[ARM]["route"], REGION)), "bgzip": f"{HTS_BIN}/bgzip",
             "tabix": f"{HTS_BIN}/tabix"}
@@ -176,13 +194,36 @@ def fit_argv(extra=()):
     return list(commands.fit_command(ARM, TRAIT, ANC, REGION, cfg, region_id=REGION)) + list(extra)
 
 
-def script_fit(root, keep, *, extra=()):
-    """Run the CURRENT_SCRIPT on the toy region with the `keep` override; return a run-list row (paths rel. root)."""
-    cmd = fit_argv(extra)
+def script_path(root, script):
+    """The run_susie_rss.R text to run: `pre_15_9d` (git show PRE_15_9D_REF, written under root) or `current`."""
+    if script == "current":
+        return os.environ.get("CSM_SCRIPT_UNDER_TEST") or FROZEN_REL
+    assert script == "pre_15_9d", script
+    dst = Path(root) / "run_susie_rss.pre_15_9d.R"
+    if not dst.exists():
+        dst.write_bytes(subprocess.run(["git", "show", f"{PRE_15_9D_REF}:{FROZEN_REL}"], cwd=REPO_ROOT,
+                                       capture_output=True, check=True).stdout)
+    return str(dst)
+
+
+def set_flags(cmd, flags):
+    """argv with each `--flag value` in flags replaced (the flag must be present once)."""
+    cmd = list(cmd)
+    for f, v in (flags or {}).items():
+        assert cmd.count(f) == 1, f
+        cmd[cmd.index(f) + 1] = v
+    return cmd
+
+
+def script_fit(root, keep, *, extra=(), script="pre_15_9d", flags=None, pre="", post="", env=None):
+    """Run run_susie_rss.R (`script`, see script_path) on the toy region with the `keep` override; `pre` / `post` R
+    code around the source; return a run-list row (paths rel. root)."""
+    cmd = set_flags(fit_argv(extra), flags)
     i = cmd.index("Rscript")
-    code = "suppressPackageStartupMessages(library(susieR)); " + OVERRIDES[keep] + f'source("{cmd[i + 1]}")'
+    code = ("suppressPackageStartupMessages(library(susieR)); " + OVERRIDES[keep] + pre
+            + f'source("{script_path(root, script)}"); ' + post)
     argv = cmd[:i] + [RSCRIPT, "-e", code] + cmd[i + 2:]
-    _ok(subprocess.run([str(c) for c in argv], cwd=root, env=_env(), capture_output=True, text=True))
+    _ok(subprocess.run([str(c) for c in argv], cwd=root, env=env or _env(), capture_output=True, text=True))
     js = paths.fit_json(ARM, TRAIT, ANC, REGION)
     a = list(cmd)
     return {"fit": js, "rds": paths.fit_rds(ARM, TRAIT, ANC, REGION), "policy": ARMS[ARM]["policy"],

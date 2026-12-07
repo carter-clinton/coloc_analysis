@@ -4739,3 +4739,46 @@ Selected option text: Change the code for F1 (a frozen path, which could change 
   differential refs are never re-pinned.
 - **Not authorized:** LEGACY_SCRIPT (data/r4/legacy_code/run_susie_rss_3dd76df.R) or any data/r4/legacy_code file, config
   values, any fit on real data, OSF, a push, the lock.
+
+## 2026-12-06 — DEC-2026-12-06-ta-r4-w3f-15-9d-q159df1-rerun-later: Q-159DF1 answered "Re-run affected fits later" (= plan option 3); F1 code lands in 15.9d Range C, no fit runs in 15.9d, the affected and not-measurable pre-lock fits are re-run in a new plan after 15.9d (Carter, in person, 2026-12-06)
+
+- **Decider:** Carter, 2026-12-06, in person (AskUserQuestion), recorded by the ORCHESTRATOR in
+  `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9d-Q-159DF1-reply-2026-12-06.txt` (2 lines; sha256
+  `1640b34c6782c370d9d326d55690785bbaf3603f3871b588bc7507e1a0b6640e`, equal to the Range C resume message).
+  The reply file was written and committed by the orchestrator in 62a27cff (before Range C started); Range C did not
+  write, edit or stage it. Quoted by `cat` (cmp-equal to `git show 62a27cff:` and to HEAD's blob):
+
+```text
+Question Q-159DF1 (2026-12-06): The F1 measurement of the pre-lock fits (no SuSiE fit; manifest l_saturation_matrix_measurement.tsv) finds 35 fits from the current run_susie_rss.R that meet the rule for this question: 31 affected (in each, only the order of the credible sets listed in min_abs_corr_sweep changes; the set counts, set sizes and L_saturated stay the same) and 4 not measurable (credible-set variant names that could not be matched to the LD panel). No production fit exists yet. How should these pre-lock fits be handled?
+Carter reply (verbatim, selected option): Re-run affected fits later
+```
+
+- **Label mapping:** the orchestrator showed Carter shortened option labels ("Hold — do not proceed", "Disclose",
+  "Re-run affected fits later", plus Other); the verbatim selected label `Re-run affected fits later` is the plan's
+  option 3, `Re-run the affected fits in a new plan after 15.9d` (<question>, Q-159DF1). The description Carter saw:
+  "Fix the code in Range C. The affected and unmeasured fits are re-run in a new plan after 15.9d, since 15.9d runs no
+  fits."
+- **Gate:** data/r4/tmp/w3f/q159d/gate_159d.sh Q-159DF1 slot filled with this file, its sha256, date 2026-12-06 and
+  L1 = `Re-run affected fits later` (only that slot line changed; gate sha256 `aa935260b81fc3ec66e1a3cc604b6b62f6f5959ba2359d81596987dbabe3728c`, was
+  `d7b90eaf…afe9`). Run BEFORE any code change (data/r4/tmp/w3f/q159d/gate_15_9d_C.txt): `gate_159d.sh DECIDED-159D
+  Q-159DF1` rc 0 (gate_159c.sh Q-159C FOLLOWUPS-159B Q-159CWORD rc 0 first); NCs MUTATE, LABEL (`Disclose (keep the
+  recorded pre-lock values)`), SHA and QUESTION each rc 2; the unfilled Q-159DWORD slot rc 2; the reply is tracked and
+  in 62a27cff.
+- **Outcome (plan <question>, option 3):** proceed to Range C; F1 code lands; NO fit runs in 15.9d (re-running a
+  pre-lock fit is a SuSiE fit on real data). Range H records the OPEN HANDOFF item `W3f159d_F1_prelock_rerun`:
+  the 31 `affected` CURRENT_SCRIPT fits plus the 4 `not_measurable` ones of
+  manifests/l_saturation_matrix_measurement.tsv (sha256 aa5cf4f4…33cf; per the orchestrator's independent check, all
+  31 differ only in credible-set order in min_abs_corr_sweep: 0 order-insensitive differences, L_saturated false→false).
+- **Not authorized:** any fit on real data, a change under data/r4/results, config values, OSF, the lock, a push.
+- **Range C Task 5 (F1 code; executor notes under DEC-2026-12-06-run-susie-rss-cs-matrix-unfreeze):**
+  `run_susie_with_ladder` returns `regularized` (TRUE for converged_regularized and for non_converged with fit3 not
+  NULL; FALSE otherwise); a small function `retained_fit_cs_matrix(M, regularized, n, eps)` (placed after the ladder)
+  forms R_cs from the ladder's own matrix M exactly as the plan states (susie_suff_stat's standardized form when n
+  passes the ladder's n test, else `stats::cov2cor(regularize_ld(M, eps))`; M itself when not regularized) and ends
+  with the I-2 cleanup `rm(list = intersect(c("XtX", "M_reg", "csd"), ls()))` + `invisible(gc())`; M_reg is also
+  removed as soon as XtX exists. It is called after each ladder call (main path: R; identity fallback: diag(p)); the
+  old `R_cs <- R` / `R_cs <- diag(nrow(subset))` lines are gone. One function instead of the same block twice; values
+  identical either way. T-F1h: the sweep's Xcorr is `identical()` in values and dim to the Xcorr susieR passed when it
+  built fit3's sets (attributes stripped), max |difference| 0, with n and without n, for converged_regularized and
+  non_converged-keeping-fit3 fixtures. susie_get_cs's own `check_symmetric` step cannot alter it under RJ / RS: Rfast
+  is not installed, so `is_symmetric_matrix` is the tolerance-based `Matrix::isSymmetric`.
