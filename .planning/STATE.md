@@ -26,7 +26,7 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-07 — **TRACK A ta-r4: 15.9d executing (Ranges A, B, C, D and E done; Q-159DF1 answered in person: Re-run affected fits later; Q-159DMEM answered in person 2026-12-07: Accept the higher memory; Range C: F1 code cdbb7624, R_CODE_REF re-pinned 5e099949, PINS green; QUICK + check_C PASS; Range D: F2 code a04c0763 + 0ebead27, QUICK + check_D PASS; Range E: F3 code 228b8b8c + 2abe24cd + 8d6660ff, QUICK + check_E PASS). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range F Task 11 (audit rounds), then the Task 12 STOP (Q-159DWORD, Q-159DD5). Range H must carry the memory finding (data/r4/tmp/w3f/q159d/mem_finding_for_range_H.txt): the later re-run plan requests about 32 GB for fits near the variant cap. origin = 764abd2d (git ls-remote 2026-12-07; pushed on Carter's word); a04c0763 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-07 — **TRACK A ta-r4: 15.9d executing (Ranges A, B, C, D and E done; Q-159DF1 answered in person: Re-run affected fits later; Q-159DMEM answered in person 2026-12-07: Accept the higher memory; Range C: F1 code cdbb7624, R_CODE_REF re-pinned 5e099949, PINS green; QUICK + check_C PASS; Range D: F2 code a04c0763 + 0ebead27, QUICK + check_D PASS; Range E: F3 code 228b8b8c + 2abe24cd + 8d6660ff, QUICK + check_E PASS). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range F Task 12 STOP: the orchestrator asks Carter in person Q-159DWORD, then Q-159DD5 (separately; show.md data/r4/tmp/w3f/q159d/word_15_9d/show.md). Range H must carry the memory finding (data/r4/tmp/w3f/q159d/mem_finding_for_range_H.txt): the later re-run plan requests about 32 GB for fits near the variant cap. origin = 764abd2d (git ls-remote 2026-12-07; pushed on Carter's word); a04c0763 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
 
 - Range C (2026-12-06): Q-159DF1 reply (orchestrator-written, committed 62a27cff, sha256 1640b34c…640e) = "Re-run affected
   fits later" = plan option 3 (DEC-2026-12-06-ta-r4-w3f-15-9d-q159df1-rerun-later); gate_159d.sh DECIDED-159D Q-159DF1 rc 0,
@@ -115,6 +115,14 @@ progress:
   (Q-159DAPPR not triggered; flag for the re-run plan: approved 'pilot fits ... are not re-run'). D5 check > 0 (2 pairs
   in 1 exploratory HLA fit, asthma, above the cap either way; d5_bounds.tsv Slurm 2405722) -> d5_proposal.txt,
   Q-159DD5 asked at Task 12. audit_brief.md written.
+- Range F Task 11 (2026-12-07, audits; run by the executor with codex-cli exec --sandbox read-only --ephemeral
+  gpt-6.1-sol, brief-only, as the caller asked): round 1 REWORD NEEDED (3 WRONG f2/f3/f3, 10 omissions; 12 accepted) ->
+  redraft (dry run Slurm 2408158 on the round-2 text: 0 failed); round 2 REWORD NEEDED (1 WRONG f3, 4 omissions; all
+  accepted) -> redraft (dry run Slurm 2408399: 37 tests, 0 failed, DRAFT restored sha256-equal); round 3 VERDICT:
+  APPROVE AS WRITTEN (73 claims confirmed, 0 omissions). One dry-run attempt hit 'Slurm backup controller in standby'
+  (sbatch rc 1, DRAFT restored; rerun). Dispositions word_15_9d/audit_disposition.tsv (sha256 6a9ec699...186b);
+  question.txt cfc6cd0a...10f0, question_d5.txt 59d446ca...ee3a, options.txt 54889312...4b06, options_d5.txt
+  b655a818...03ab, show.md 0235a7fc...49fa; passages word_15_9d.sha256 60ad10a6...1114. Q-159DAPPR not triggered.
 - 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done; D7, D done; E8, E done; F10 done). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
   Resume at the first range missing from the progress file (Range F).
