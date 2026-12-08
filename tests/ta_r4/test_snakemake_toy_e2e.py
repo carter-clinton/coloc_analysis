@@ -65,6 +65,26 @@ def test_every_fit_has_receipt_and_passes_validator(toy):
     assert n == 12
 
 
+def test_each_target_has_one_success_done_record_with_its_sha256(toy):
+    """15.9d F3 (T-F3j): the rules' done step ran under the toy lock, once per target, after its job succeeded."""
+    import hashlib
+
+    from ta_r4.r4_lock_gate import LOCK_RECORD_REL
+    repo, _ = toy
+    lock = json.loads((repo / LOCK_RECORD_REL).read_text())["lock_sha"]
+    recs = [json.loads(p.read_text()) for p in sorted((repo / commands.GUARD_RECORD_DIR).glob("*.done.json"))]
+    n = 0
+    for arm in TOY_ARMS:
+        for t in toy_targets(arm):
+            hits = [(r, o) for r in recs for o in r["outputs"] if o["path"] == t]
+            assert len(hits) == 1, (t, len(hits))
+            r, o = hits[0]
+            assert (r["status"], r["stage"], r["lock_sha"]) == ("success", "production", lock), (t, r)
+            assert o["sha256"] == hashlib.sha256((repo / t).read_bytes()).hexdigest(), t
+            n += 1
+    assert n == sum(len(toy_targets(a)) for a in TOY_ARMS)
+
+
 def test_coloc_outputs_methods_priors_and_gates(toy):
     repo, _ = toy
     pri = yaml.safe_load(open(repo / commands.COLOC_PRIORS))

@@ -185,15 +185,16 @@ def test_draft_writes_exactly_20_draft_tables(tmp_path):
         assert (out / f"{t}.tsv").read_text().splitlines()[0] == "# status=DRAFT", t
 
 
-def final_repo(tmp_path, prepare=None, **inputs):
+def final_repo(tmp_path, prepare=None, provenance_skip=(), **inputs):
     """build_tree in a fixture lock repo with a matching W4a-T3 fixture sign-off: output_status FINAL. Every fit
     gets its cross-purity inputs and checksum manifests (fixtures.final_inputs, `inputs` passed on) before the lock;
-    `prepare(repo)` runs right after build_tree."""
+    `prepare(repo)` runs right after build_tree. Last, every result file gets its job's done record
+    (fixtures.final_inputs.write_provenance_records; results sub-directories in `provenance_skip` get none)."""
     import datetime as dt
 
     from ta_r4.r4_lock_gate import SIGNOFF_REL
     from ta_r4.signoff import canonical_sha256, record_signoff
-    from .fixtures.final_inputs import write_final_inputs
+    from .fixtures.final_inputs import write_final_inputs, write_provenance_records
     from .fixtures.make_fixture_repo import git, make_fixture_repo, write_fixture_lock
 
     repo = make_fixture_repo(tmp_path)
@@ -215,6 +216,7 @@ def final_repo(tmp_path, prepare=None, **inputs):
     raw += [f"partial_rule.{k}: {v}" for k, v in dr["partial_rule"].items()]
     raw += [f"confirmatory_sha256: {canonical_sha256(dr['confirmatory'])}", "draft: approved"]
     record_signoff("W4a-T3", "\n".join(raw) + "\n", min_date="2026-10-01", signoff_dir=repo / SIGNOFF_REL)
+    write_provenance_records(repo, skip_arms=provenance_skip)
     return repo
 
 

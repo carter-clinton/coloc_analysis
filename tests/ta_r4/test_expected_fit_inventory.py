@@ -18,6 +18,7 @@ import pytest
 
 from .conftest import REPO_ROOT
 from .fixtures.estimand_fixtures import doc, manifest, mrow
+from .fixtures.final_inputs import write_provenance_records
 from .test_run_aggregation import PY, TABLES, _run, build_tree, final_repo
 from .test_susie_ladder_none_and_kriging_keys import base  # noqa: F401  (T-B1 fixture, T-D6)
 
@@ -97,6 +98,7 @@ def test_td4_final_refuses_a_fit_gap_and_draft_lists_it(tmp_path, capsys, case):
     shutil.rmtree(out)
     capsys.readouterr()
     name = _gap(repo, case)
+    write_provenance_records(repo)  # 15.9d F3: the mutated results get their records again
     assert _run(repo, out) == 3
     assert not out.exists() or not any(out.iterdir())
     err = capsys.readouterr().err
@@ -126,6 +128,7 @@ def test_td4_early_exit_needs_no_rds(tmp_path):
     repo = final_repo(tmp_path)
     (repo / FIT).write_text(json.dumps({"status": "too_many_variants"}))
     (repo / FIT.replace(".json", ".fit.rds")).unlink()
+    write_provenance_records(repo)  # 15.9d F3: the mutated results get their records again
     assert _run(repo, tmp_path / "out") == 0
 
 

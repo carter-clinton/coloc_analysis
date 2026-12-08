@@ -15,6 +15,7 @@ import secrets
 import pytest
 
 from .test_kriging_all_fits_and_aggregation_guard import FIT, _read, _set_d3
+from .fixtures.final_inputs import write_provenance_records
 from .test_run_aggregation import _run, final_repo
 from .test_susie_ladder_none_and_kriging_keys import _argv, _case, _fit, _ok, _wrapped, base  # noqa: F401
 
@@ -97,6 +98,7 @@ def test_tf4c_final_shows_the_kriging_error_and_counts_it(tmp_path):
     msg = f"boom-{secrets.token_hex(6)}"
     repo = final_repo(tmp_path)
     _set_d3(repo, FIT, n_outliers=None, outlier_keys=None, n_tested=None, kriging_error=msg)
+    write_provenance_records(repo)  # 15.9d F3: the mutated fit gets its record again
     out = tmp_path / "out"
     assert _run(repo, out) == 0
     t = _read(out / "kriging_all_fits.tsv")
@@ -111,6 +113,7 @@ def test_tf4c_final_shows_the_kriging_error_and_counts_it(tmp_path):
 def test_tf4c_final_refuses_a_kriging_failed_fit_without_the_field(tmp_path, capsys):
     repo = final_repo(tmp_path)
     _set_d3(repo, FIT, n_outliers=None, outlier_keys=None, n_tested=None)
+    write_provenance_records(repo)  # 15.9d F3: the mutated fit gets its record again
     out = tmp_path / "out"
     assert _run(repo, out) == 3
     assert not out.exists() or not any(out.iterdir())

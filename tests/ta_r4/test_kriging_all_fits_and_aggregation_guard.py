@@ -14,6 +14,7 @@ import pytest
 
 from .conftest import REPO_ROOT
 from .fixtures.conda_prefix import r4_conda_prefix
+from .fixtures.final_inputs import write_provenance_records
 from .test_run_aggregation import PY, _run, build_tree, final_repo
 
 from ta_r4 import estimands, expected_fits, paths
@@ -140,6 +141,7 @@ def test_te3_kriging_failed_is_a_note_not_an_error(tmp_path):
     assert t.note.tolist() == ["kriging_failed"] and t.n_tested.isna().all() and t.n_outliers.isna().all()
     repo = final_repo(tmp_path)
     _set_d3(repo, FIT, n_outliers=None, outlier_keys=None, n_tested=None, kriging_error="kriging_rss failed")
+    write_provenance_records(repo)  # 15.9d F3: the mutated fit gets its record again
     out = tmp_path / "out"
     assert _run(repo, out) == 0
     row = _read(out / "kriging_all_fits.tsv").set_index(["arm", "trait", "region_safe"]).loc[

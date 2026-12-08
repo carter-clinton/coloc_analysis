@@ -84,6 +84,14 @@ progress:
   result-writing rule (finemap, coloc pair / A1, QTL group / aggregate / tiers incl. QTL_legacy repro, sim) runs it
   last. 23 new tests (RED data/r4/tmp/w3f/q159d/red_8.txt 20 failed; 6 NCs nc_8.txt + nc_8_heavy.txt, restored
   sha256-equal). Targeted Slurm 2398893 step 1: 232 passed / 0 failed (heavy incl.); Task 8 verify rc 0.
+- Range E Task 9 (2026-12-07, F3 FINAL): run_aggregation.final_result_files (the data/r4/results files FINAL reads, from
+  the functions it reads them with) and _provenance_problems (a successful done record listing each file with its
+  sha256 now, of the stage that writes it; production: lock_sha == the lock record's, exec_sha descending from it, guard
+  record intact; QTL_legacy: repro-stage record). FINAL exit 3 after kriging and before the cross-purity plan; DRAFT
+  prints the problems (no lock record: "no lock record to bind"). Fixture helper final_inputs.write_provenance_records
+  is final_repo's last step (provenance_skip new keyword). 14 new tests (RED red_9.txt 13 failed / T-F3f positive
+  control) + T-F3j toy e2e id; 7 NCs nc_9.txt; fixture NC (helper a no-op) -> 39 ids fail (e9_nofixture.xml), restored.
+  e9_pre (unchanged run_aggregation, helper in place) 120 passed; targeted Slurm 2398893 step 2: 134 passed / 0 failed.
 - 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done; D7, D done). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
   Resume at the first range missing from the progress file (Range E).

@@ -11,7 +11,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from .fixtures.final_inputs import path_bytes
+from .fixtures.final_inputs import path_bytes, write_provenance_records
 from .test_run_aggregation import _run, final_repo
 from .test_kriging_all_fits_and_aggregation_guard import _recorders
 
@@ -47,6 +47,7 @@ def test_tf2a_final_refuses_a_missing_comparison_panel_draft_notes_it(tmp_path, 
     panel = paths.panel_path("A3_ukb", "CUR1")  # comparison panel of the A3_1kg CUR1 fits only
     if n_cs == "n_cs_0":
         _set_n_cs_zero(repo, "A3_1kg", "CUR1")
+        write_provenance_records(repo)  # 15.9d F3: the mutated fits get their records again
     (repo / panel).unlink()
     events = []
     guard, purity = _recorders(events)
@@ -211,6 +212,8 @@ def test_tf2f_empty_plan_verifies_nothing_and_reaches_build_tables(tmp_path, mon
     monkeypatch.setattr(RA.expected_fits, "load", lambda repo: [])
     monkeypatch.setattr(RA, "_coverage", lambda repo, man: ("", {}))
     monkeypatch.setattr(RA, "_qtl_coverage", lambda repo: [])
+    monkeypatch.setattr(RA, "final_result_files", lambda repo, fits=None: [])  # 15.9d F3: no result files here
+    monkeypatch.setattr(RA, "_provenance_problems", lambda repo, files: [])
     reached = []
 
     def boom(*a, **k):

@@ -344,6 +344,8 @@ def test_run_aggregation_passes_the_fit_sumstats_and_panel(tmp_path, monkeypatch
     monkeypatch.setattr(RA.expected_fits, "load", lambda repo: [])
     monkeypatch.setattr(RA, "_coverage", lambda repo, man: ("", {}))
     monkeypatch.setattr(RA, "_qtl_coverage", lambda repo: [])
+    monkeypatch.setattr(RA, "final_result_files", lambda repo, fits=None: [])  # 15.9d F3: no result files here
+    monkeypatch.setattr(RA, "_provenance_problems", lambda repo, files: [])
 
     def boom(*a, **k):
         raise RA.CrossPurityInputMismatch("A3_ukb bmi.EUR.BMI_5q13_3: variant_catalog_path differs")

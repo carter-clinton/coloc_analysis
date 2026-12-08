@@ -82,3 +82,52 @@ def write_final_inputs(repo, *, omit=()) -> dict:
     git(repo, "add", FIRE_SCRIPT, *sorted(set(files.values())))
     git(repo, "commit", "-q", "-m", "fixture final inputs: checksum manifests + bin/r4_fire.sh")
     return files
+
+
+PROVENANCE_JOB = "fixture"
+
+
+def _result_stage(rel):
+    """The stage of the job that writes a result: QTL arms on their fit arm's stage (QTL_legacy: repro), fit arms on
+    their own, anything else (sim, A1_*) production."""
+    from ta_r4 import arms, run_qtl_group_r4
+
+    top = Path(rel).parts[3]
+    if top in run_qtl_group_r4.QTL_ARMS:
+        return arms.arm_stage(run_qtl_group_r4.fit_arm(top))
+    return arms.ARMS[top]["stage"] if top in arms.ARMS else "production"
+
+
+def write_provenance_records(repo, *, skip_arms=()) -> dict:
+    """15.9d F3: the job guard's done records for every file under data/r4/results present now (QTL_legacy's as
+    repro-stage records), one job per (stage, results sub-directory), through ta_r4.job_guard.done itself; production
+    jobs first get a guard record of the fixture lock and HEAD. Files under a sub-directory in `skip_arms` get no
+    record. Returns {label: done record}."""
+    from ta_r4 import commands, job_guard
+
+    repo = Path(repo)
+    res = repo / "data/r4/results"
+    groups = {}
+    for f in sorted(res.rglob("*")) if res.is_dir() else []:
+        if not f.is_file():
+            continue
+        rel = str(f.relative_to(repo))
+        top = Path(rel).parts[3]
+        if top in skip_arms:
+            continue
+        stage = _result_stage(rel)
+        groups.setdefault((stage, top), []).append(rel)
+    rd = repo / commands.GUARD_RECORD_DIR
+    environ = {"SLURM_JOB_ID": PROVENANCE_JOB}
+    lock, head = job_guard._lock_sha_or_none(repo), job_guard._head_or_none(repo)
+    out = {}
+    for (stage, top), files in sorted(groups.items()):
+        label = f"fixture_results.{top}"
+        if stage == "production":
+            rd.mkdir(parents=True, exist_ok=True)
+            (rd / f"{PROVENANCE_JOB}.{label}.json").write_text(json.dumps(
+                {"label": label, "slurm_job_id": PROVENANCE_JOB, "lock_sha": lock, "exec_sha": head,
+                 "fixture": "tests/ta_r4/fixtures/final_inputs.write_provenance_records"}, indent=2, sort_keys=True)
+                + "\n")
+        out[label] = job_guard.done(repo, environ=environ, record_dir=rd, label=label, outputs=files, stage=stage)
+    return out

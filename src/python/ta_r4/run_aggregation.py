@@ -13,7 +13,10 @@ outlier_keys are absent or do not match its counts, or are null without the prod
 comparison panel is missing (the D-24 A3_ukb HLA_6p21 fits excepted: note no_comparator_panel), or if FINAL and an LD
 panel, summary-statistics file or variant catalog cross-purity will read is not in its checksum manifest or does not
 hash to it (ta_r4.verify_inputs; checked before any guard call or Rscript), or if FINAL and the job guard refuses
-the job env whose Rscript would run cross-purity for a fit arm;
+the job env whose Rscript would run cross-purity for a fit arm, or if FINAL and a result file FINAL reads
+(final_result_files) has no successful done record of the job guard matching its sha256 now, written by a job bound to
+the current lock (lock_sha, an exec_sha that descends from it, its intact guard record; QTL_legacy's files: a
+repro-stage record) (DRAFT prints these problems);
 exits 3 (FINAL and DRAFT) unless every simulation.yaml cell is present and matches its design by identity;
 --draft (fixtures only) writes every table labelled DRAFT. Every table carries a coverage header line.
 """
@@ -33,7 +36,7 @@ import pandas as pd
 import yaml
 
 from ta_r4 import (branch_classifier, coloc_coverage, commands, conda_job_env, estimands, expected_fits, job_guard,
-                   paths, verify_inputs)
+                   paths, r4_lock_gate, verify_inputs)
 from ta_r4.arms import ARMS
 from ta_r4.commands import A1_FIT_ARMS, P12_KEYS
 from ta_r4.id_reconcile import reconcile, stable_index
@@ -506,6 +509,104 @@ def _fit_gaps(repo, fits, missing, extra):
     return out
 
 
+def final_result_files(repo, fits=None):
+    """Every file under data/r4/results FINAL reads, from the functions FINAL reads them with: the fit JSONs of the
+    inventory (estimands.load_fits), the RDS of each fit cross-purity scores (_cross_purity_plan), every coloc JSON
+    (estimands.coloc_json_paths), each QTL arm's summary and tier table, the QTL_A3 row JSONs (_qtl_doc_ids), QTL_A3's
+    tierable summary and GWAS table when the tierable summary exists (_qtl_tiers_qtl4dp) and the simulation cells.
+    Sorted repo-relative paths of the files present."""
+    repo = Path(repo)
+    if fits is None:
+        try:
+            inventory = expected_fits.load(repo)
+        except FileNotFoundError:
+            inventory = None
+        fits = estimands.load_fits(repo) if inventory is None else estimands.load_fits(repo, inventory)[0]
+    files = {paths.fit_json(f.arm, f.trait, f.ancestry, f.region_safe) for f in fits.itertuples()}
+    files |= {p["rds"] for p in _cross_purity_plan(repo, fits) if not p["note"]}
+    files |= {os.path.relpath(p, repo) for p in estimands.coloc_json_paths(repo)}
+    files |= {t.format(arm=a) for a in QTL_ARMS for t in (QTL_SUMMARY, QTL_TIERS)}
+    files |= {f"{QTL_JSON_DIR}/{i}.json" for i in _qtl_doc_ids(repo)}
+    a3 = QTL_TIERS.format(arm="QTL_A3").rsplit("/", 1)[0]
+    if (repo / a3 / "qtl_coloc_summary_tierable.tsv").exists():
+        files |= {f"{a3}/qtl_coloc_summary_tierable.tsv", f"{a3}/gwas_coloc_for_tiers.tsv"}
+    files |= {f"{SIM_DIR}/{n}" for n in expected_sim_cells(repo)[0]}
+    return sorted(f for f in files if (repo / f).is_file())
+
+
+def result_stage(rel):
+    """The stage of the job that writes the result `rel` (data/r4/results/<dir>/...): a QTL arm's results that of its
+    fit arm (QTL_legacy: repro), a fit arm's its own, every other directory (sim, A1_*) production."""
+    from ta_r4 import run_qtl_group_r4
+
+    top = Path(rel).parts[3]
+    if top in run_qtl_group_r4.QTL_ARMS:
+        return ARMS[run_qtl_group_r4.fit_arm(top)]["stage"]
+    return ARMS[top]["stage"] if top in ARMS else "production"
+
+
+def _provenance_problems(repo, files):
+    """Problems ([] = bound): each of `files` needs a done record (job_guard.done, under commands.GUARD_RECORD_DIR)
+    listing it with status success and its sha256 now, of the stage that writes it (result_stage); a production record
+    also needs lock_sha == the lock record's lock_sha now, an exec_sha that descends from it and its guard record with
+    sha256 == guard_record_sha256. No lock record (DRAFT only): production records cannot be bound."""
+    repo = Path(repo)
+    try:
+        lock = r4_lock_gate.read_lock_sha(repo)
+    except r4_lock_gate.LockGateError:
+        lock = None
+    out = [] if lock is not None else [f"no lock record to bind: {r4_lock_gate.LOCK_RECORD_REL} absent or unreadable"]
+    listed = {}
+    rd = repo / commands.GUARD_RECORD_DIR
+    for p in sorted(rd.glob(f"*{job_guard.DONE_SUFFIX}")) if rd.is_dir() else []:
+        try:
+            d = json.loads(p.read_text())
+            for o in d["outputs"]:
+                listed.setdefault(o["path"], []).append((p, d, o))
+        except (ValueError, KeyError, TypeError) as e:
+            out.append(f"unreadable done record {p.name}: {e!r}")
+    after = {}
+
+    def descends(exec_sha):
+        if exec_sha not in after:
+            after[exec_sha] = isinstance(exec_sha, str) and r4_lock_gate._git(
+                repo, "merge-base", "--is-ancestor", lock, exec_sha)[0] == 0
+        return after[exec_sha]
+
+    def why_not(p, d, o, sha, stage):
+        if d.get("status") != "success":
+            return f"status {d.get('status')!r}"
+        if o.get("sha256") != sha:
+            return f"sha256 {o.get('sha256')} != the file's {sha}"
+        if d.get("stage") != stage:
+            return f"stage {d.get('stage')!r} record for a {stage} result"
+        if stage == "repro":
+            return None
+        if lock is None:
+            return "no lock record to bind"
+        if d.get("lock_sha") != lock:
+            return f"lock_sha {d.get('lock_sha')} != the lock record's {lock}"
+        if not descends(d.get("exec_sha")):
+            return f"exec_sha {d.get('exec_sha')} does not descend from lock_sha {lock}"
+        guard = p.with_name(p.name[: -len(job_guard.DONE_SUFFIX)] + ".json")
+        if not guard.is_file():
+            return f"guard record {guard.name} missing"
+        if job_guard.sha256_file(guard) != d.get("guard_record_sha256"):
+            return f"guard record {guard.name} sha256 != guard_record_sha256"
+        return None
+
+    for rel in files:
+        recs = listed.get(rel)
+        if not recs:
+            out.append(f"{rel}: no done record lists it")
+            continue
+        sha, stage = job_guard.sha256_file(repo / rel), result_stage(rel)
+        bad = [f"{p.name}: {w}" for p, d, o in recs if (w := why_not(p, d, o, sha, stage))]
+        if len(bad) == len(recs):
+            out.append(f"{rel}: no valid done record ({'; '.join(bad)})")
+    return out
+
+
 def _ids(man, rules, **override):
     spec = {k: v for k, v in rules["confirmatory"]["rows"].items() if k not in ("p12_key", "a1_varset")}
     return set(estimands.select_manifest(man, {**spec, **override}).row_id)
@@ -653,6 +754,14 @@ def run_aggregation(repo, out_dir, *, draft=False, purity_runner=_rscript_purity
             print(f"run_aggregation: FINAL refused, {len(bad)} fit(s) without matching kriging outlier_keys; nothing"
                   " written", file=sys.stderr)
             return 3
+    prov = _provenance_problems(repo, final_result_files(repo, fits))
+    if prov:
+        print("\n".join(prov[:20]) + (f"\n... and {len(prov) - 20} more" if len(prov) > 20 else ""), file=sys.stderr)
+        if not draft:
+            print(f"run_aggregation: FINAL refused, {len(prov)} result provenance problem(s): a result without a"
+                  " successful post-lock done record matching its bytes; nothing written", file=sys.stderr)
+            return 3
+        print(f"run_aggregation: DRAFT result provenance: {len(prov)} problem(s)", file=sys.stderr)
     if not draft:
         try:
             plan = _cross_purity_plan(repo, fits)
