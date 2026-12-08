@@ -68,6 +68,17 @@ def _r4_qtl_gate_cmd(rule):
     return gate
 
 
+def _r4_qtl_done_cmd(rule, group=False):
+    """The done param of one QTL rule, on the QTL arm's fit-arm stage (QTL_legacy: repro). r4_qtl_group: the group's
+    row JSONs and done file, enumerated from the manifest the runner read."""
+    def done(w, input, output):
+        stage = arm_stage(r4qtl.fit_arm(w.qtl_arm))
+        if group:
+            return r4cmd.rule_done(rule, stage, w, [], qtl_group=(w.qtl_arm, w.region, w.source, w.qtd, input.manifest))
+        return r4cmd.rule_done(rule, stage, w, list(output))
+    return done
+
+
 def _r4_qtl_group_inputs(w):
     gate = _r4_qtl_gate(w)
     rows = _R4_QTL_IDX.get((w.source, w.qtd, w.region))
@@ -121,11 +132,12 @@ if R4_QTL_ARM is not None:
         params:
             gate=_r4_qtl_gate_cmd("r4_qtl_group"),
             py=sys.executable,
+            done=_r4_qtl_done_cmd("r4_qtl_group", group=True),
         shell:
             "set -euo pipefail\n{params.gate}\n"
             "env PYTHONPATH=src/python {params.py} -m ta_r4.run_qtl_group_r4 --qtl-arm {wildcards.qtl_arm}"
             " --region {wildcards.region} --source {wildcards.source} --qtd {wildcards.qtd}"
-            " --manifest {input.manifest} --done {output} > {log} 2>&1"
+            " --manifest {input.manifest} --done {output} > {log} 2>&1\n{params.done}"
 
     rule r4_qtl_aggregate:
         input:
@@ -142,12 +154,14 @@ if R4_QTL_ARM is not None:
         params:
             gate=_r4_qtl_gate_cmd("r4_qtl_aggregate"),
             py=sys.executable,
+            done=_r4_qtl_done_cmd("r4_qtl_aggregate"),
         shell:
             "set -euo pipefail\n{params.gate}\n"
             "({params.py} src/python/aggregate_qtl_coloc.py --json-dir data/r4/results/{wildcards.qtl_arm}/qtl"
             " --manifest {input.manifest} --output {output.summary} --with-method-columns"
             " && env PYTHONPATH=src/python {params.py} -m ta_r4.run_qtl_group_r4 --qtl-arm {wildcards.qtl_arm}"
             " --tierable-summary {output.summary} --out {output.tierable} --manifest {input.manifest}) > {log} 2>&1"
+            "\n{params.done}"
 
     rule r4_qtl_tiers:
         input:
@@ -166,13 +180,14 @@ if R4_QTL_ARM is not None:
         params:
             gate=_r4_qtl_gate_cmd("r4_qtl_tiers"),
             py=sys.executable,
+            done=_r4_qtl_done_cmd("r4_qtl_tiers"),
             tiers=lambda w, input, output: shlex.join(r4qtl.tiers_argv(w.qtl_arm, input.summary, output.gwas,
                                                                        input.pph4, output.tiers, output.sweep,
                                                                        py=sys.executable)),
         shell:
             "set -euo pipefail\n{params.gate}\n"
             "(env PYTHONPATH=src/python {params.py} -m ta_r4.run_qtl_group_r4 --qtl-arm {wildcards.qtl_arm}"
-            " --gwas-coloc-table {output.gwas} && {params.tiers}) > {log} 2>&1"
+            " --gwas-coloc-table {output.gwas} && {params.tiers}) > {log} 2>&1\n{params.done}"
 
     rule r4_qtl_all:
         input:

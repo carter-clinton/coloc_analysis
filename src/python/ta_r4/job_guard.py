@@ -11,6 +11,13 @@ the `corename` row of the env lock manifest (15.9 R5); without it the BLAS is no
 
 The digest is the one commands.gate_command rendered from the job's merged Snakemake config; the guard recomputes it
 from the three committed configuration files, so a --config / --configfile / profile override fails here.
+
+  python -m ta_r4.job_guard done --stage production|repro --record-dir DIR --label LABEL --output F ... [--outputs-from FILE]
+      [--qtl-group QTL_ARM REGION SOURCE QTD --manifest M [--out-dir D]]
+
+`done`, the last command of every result-writing job (15.9d F3), writes <job>.<label>.done.json listing each output
+under data/r4/results with its sha256 and size; for production it first requires this job's guard record, the same
+lock and HEAD as that record and a passing lock gate.
 """
 from __future__ import annotations
 
@@ -320,6 +327,7 @@ def check(repo, arm, digest, *, environ, cpuinfo, record_dir, label, blas_pinned
     job = environ.get("SLURM_JOB_ID") or "local"
     rec = {
         "label": label, "arm": arm, "host": socket.gethostname(), "slurm_job_id": environ.get("SLURM_JOB_ID"),
+        "lock_sha": _lock_sha_or_none(repo), "exec_sha": _head_or_none(repo),
         "cpu": {"family": cpu["family"], "model": cpu["model"], "model_name": cpu["model_name"], "n_processors": len(cpus),
                 "avx512_vnni": "avx512_vnni" in cpu["flags"], "avx512_bf16": "avx512_bf16" in cpu["flags"]},
         "checked": {"lock_gate": True, "config_digest": True, "cpu_cascadelake": True, "kernel_env": True,
@@ -336,6 +344,105 @@ def check(repo, arm, digest, *, environ, cpuinfo, record_dir, label, blas_pinned
     return rec
 
 
+RESULTS_REL = "data/r4/results"
+DONE_SUFFIX = ".done.json"
+DONE_STAGES = ("production", "repro")
+
+
+def _lock_sha_or_none(repo):
+    """The lock record's lock_sha, or None when there is no readable, committed lock record."""
+    try:
+        return r4_lock_gate.read_lock_sha(Path(repo))
+    except LockGateError:
+        return None
+
+
+def _head_or_none(repo):
+    rc, out, _ = r4_lock_gate._git(Path(repo), "rev-parse", "HEAD")
+    return out.strip() if rc == 0 and out.strip() else None
+
+
+def _output_rows(repo, outputs):
+    """[{path, sha256, size}] sorted by path; each output must be a regular file whose resolved path lies under the
+    resolved data/r4/results (data/r4 may be a symlink)."""
+    repo = Path(repo)
+    root = (repo / RESULTS_REL).resolve()
+    rows = {}
+    for out in outputs:
+        full = Path(out) if Path(out).is_absolute() else repo / out
+        if not full.resolve().is_relative_to(root):
+            raise JobGuardError(f"output {out} resolves outside {RESULTS_REL} ({root})")
+        if not full.is_file():
+            raise JobGuardError(f"output {out} is not a regular file")
+        rel = os.path.relpath(os.path.normpath(full), repo)
+        rows[rel] = {"path": rel, "sha256": sha256_file(full), "size": full.stat().st_size}
+    if not rows:
+        raise JobGuardError("done: no outputs")
+    return [rows[k] for k in sorted(rows)]
+
+
+def done(repo, *, environ, record_dir, label, outputs, stage):
+    """After the job's command succeeded: writes <record_dir>/<SLURM_JOB_ID or local>.<label>.done.json = {stage,
+    label, slurm_job_id, lock_sha, exec_sha, guard_record_sha256 (production), status "success", outputs [{path,
+    sha256, size}]} and returns it. Production: the lock gate passes now, and this job's guard record
+    <job>.<label>.json exists, names this SLURM_JOB_ID and holds the lock_sha and HEAD of now (JobGuardError /
+    LockGateError otherwise). Repro: no guard record; lock_sha / exec_sha as found (None without a lock record)."""
+    repo = Path(repo)
+    if stage not in DONE_STAGES:
+        raise JobGuardError(f"stage {stage!r}: must be one of {DONE_STAGES}")
+    if not label or "/" in label or label.startswith("."):
+        raise JobGuardError(f"label {label!r}: must be a non-empty file-name component")
+    job = environ.get("SLURM_JOB_ID") or "local"
+    out = Path(record_dir)
+    rec = {"stage": stage, "label": label, "slurm_job_id": environ.get("SLURM_JOB_ID")}
+    if stage == "production":
+        r4_lock_gate._clear_cache()  # re-run the gate on the tree as it is now
+        r4_lock_gate.check_lock_gate(repo, "production")
+        guard = out / f"{job}.{label}.json"
+        if not guard.is_file():
+            raise JobGuardError(f"no guard record {guard} for job {job}: the job's check did not run or ran in "
+                                f"another job")
+        try:
+            g = json.loads(guard.read_text())
+        except ValueError as e:
+            raise JobGuardError(f"guard record {guard} is not JSON: {e}") from None
+        lock, head = r4_lock_gate.read_lock_sha(repo), _head_or_none(repo)
+        if g.get("slurm_job_id") != environ.get("SLURM_JOB_ID") or g.get("label") != label:
+            raise JobGuardError(f"guard record {guard} has slurm_job_id {g.get('slurm_job_id')!r} / label "
+                                f"{g.get('label')!r}, not this job's {environ.get('SLURM_JOB_ID')!r} / {label!r}")
+        if g.get("lock_sha") != lock:
+            raise JobGuardError(f"guard record lock_sha {g.get('lock_sha')!r} != the lock record's {lock}")
+        if g.get("exec_sha") != head:
+            raise JobGuardError(f"guard record exec_sha {g.get('exec_sha')!r} != HEAD {head}: HEAD moved during "
+                                f"the job")
+        rec.update(lock_sha=lock, exec_sha=head, guard_record_sha256=sha256_file(guard))
+    else:
+        rec.update(lock_sha=_lock_sha_or_none(repo), exec_sha=_head_or_none(repo))
+    rec.update(status="success", outputs=_output_rows(repo, outputs))
+    out.mkdir(parents=True, exist_ok=True)
+    dst = out / f"{job}.{label}{DONE_SUFFIX}"
+    tmp = dst.with_name(dst.name + ".tmp")
+    tmp.write_text(json.dumps(rec, indent=2, sort_keys=True) + "\n")
+    os.replace(tmp, dst)
+    return rec
+
+
+def _done_outputs(a, ap):
+    outs = list(a.output)
+    if a.outputs_from:
+        outs += [ln.strip() for ln in Path(a.outputs_from).read_text().splitlines() if ln.strip()]
+    if a.qtl_group:
+        if not a.manifest:
+            ap.error("--qtl-group requires --manifest")
+        from ta_r4.run_qtl_group_r4 import group_outputs
+
+        try:
+            outs += group_outputs(*a.qtl_group, manifest=a.manifest, odir=a.out_dir)
+        except ValueError as e:
+            raise JobGuardError(f"--qtl-group {' '.join(a.qtl_group)}: {e}") from None
+    return outs
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m ta_r4.job_guard", description=__doc__)
     sub = ap.add_subparsers(dest="command", required=True)
@@ -346,9 +453,27 @@ def main(argv=None) -> int:
     c.add_argument("--record-dir", required=True)
     c.add_argument("--label", required=True)
     c.add_argument("--blas-pinned", action="store_true")
+    d = sub.add_parser("done")
+    d.add_argument("--stage", required=True, choices=list(DONE_STAGES))
+    d.add_argument("--record-dir", required=True)
+    d.add_argument("--label", required=True)
+    d.add_argument("--output", action="append", default=[])
+    d.add_argument("--outputs-from")
+    d.add_argument("--qtl-group", nargs=4, metavar=("QTL_ARM", "REGION", "SOURCE", "QTD"))
+    d.add_argument("--manifest")
+    d.add_argument("--out-dir")
     args = ap.parse_args(argv)
     repo = Path(__file__).resolve().parents[3]  # as r4_lock_gate.main
     rd = Path(args.record_dir)
+    if args.command == "done":
+        try:
+            rec = done(repo, environ=dict(os.environ), record_dir=rd if rd.is_absolute() else repo / rd,
+                       label=args.label, outputs=_done_outputs(args, ap), stage=args.stage)
+        except (LockGateError, JobGuardError) as e:
+            print(f"{type(e).__name__}: {e}", file=sys.stderr)
+            return 1
+        print(f"job guard done ({args.stage}, {len(rec['outputs'])} output(s), label {args.label})")
+        return 0
     try:
         with open("/proc/cpuinfo") as fh:
             cpuinfo = fh.read()

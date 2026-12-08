@@ -247,6 +247,17 @@ def group_rows(rows, region, source, qtd):
     return group_index(rows).get((source, qtd, region), [])
 
 
+def group_outputs(qtl_arm, region, source, qtd, manifest=MANIFEST, odir=None):
+    """Every file one group's job writes: the sorted {odir}/{qtl_row_id}.json of group_rows(...), then the group's
+    done file (job_guard done --qtl-group lists them; the runner's own files are unchanged)."""
+    rows = group_rows(manifest_rows(manifest), region, source, qtd)
+    if not rows:
+        raise ValueError(f"no manifest rows for {region} {source} {qtd}")
+    d = odir or out_dir(qtl_arm)
+    done = done_path(qtl_arm, region, source, qtd) if odir is None else f"{odir}/{region}.{source}.{qtd}.done"
+    return sorted(f"{d}/{r['qtl_row_id']}.json" for r in rows) + [done]
+
+
 def coverage(odir, expected_ids):
     """(missing, extra) qtl_row_ids. Extra = JSONs in odir of the same (region, source, tissue) not in expected."""
     exp = set(expected_ids)

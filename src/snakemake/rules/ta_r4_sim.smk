@@ -64,12 +64,14 @@ if ARM == "A3_1kg":
             gate=lambda w: r4cmd.rule_gate(workflow, "r4_sim", STAGE, ARM, config, w),
             verify=lambda w, input: shlex.join(r4cmd.sim_verify_command(input.fit_panel, input.gen_panel)),
             cmd=_r4_sim_cmd,
+            done=lambda w, output: r4cmd.rule_done("r4_sim", STAGE, w, list(output)),
         shell:
             r"""
             set -euo pipefail
             {params.gate}
             {params.verify} > {log} 2>&1
             {params.cmd} >> {log} 2>&1
+            {params.done}
             """
 
     rule r4_sim_all:

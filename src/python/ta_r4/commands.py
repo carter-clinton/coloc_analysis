@@ -148,6 +148,30 @@ def rule_gate(workflow, rule, stage, arm, config, wildcards):
                                    blas_pinned=is_r_coloc_env(conda_env, workflow.basedir)))
 
 
+def done_command(stage, label, outputs, qtl_group=None):
+    """Last command of every result-writing job, production and repro alike (15.9d F3): ta_r4.job_guard done writes
+    the job's done record with the sha256 of each output. qtl_group = (qtl_arm, region, source, qtd, manifest): the
+    group's outputs are enumerated by run_qtl_group_r4.group_outputs."""
+    if stage not in job_guard.DONE_STAGES:
+        raise ValueError(f"stage {stage!r}")
+    if not label:
+        raise ValueError("a done_command needs a label")
+    if not outputs and qtl_group is None:
+        raise ValueError("a done_command needs outputs or a qtl_group")
+    cmd = _PY + ["ta_r4.job_guard", "done", "--stage", stage, "--record-dir", GUARD_RECORD_DIR, "--label", label]
+    for o in outputs:
+        cmd += ["--output", str(o)]
+    if qtl_group is not None:
+        qtl_arm, region, source, qtd, manifest = qtl_group
+        cmd += ["--qtl-group", qtl_arm, region, source, qtd, "--manifest", str(manifest)]
+    return cmd
+
+
+def rule_done(rule, stage, wildcards, outputs, qtl_group=None):
+    """The done shell line of one job of `rule` (label job_label(rule, wildcards), as its gate)."""
+    return shlex.join(done_command(stage, job_label(rule, wildcards), list(outputs), qtl_group=qtl_group))
+
+
 def _verify(arm, manifests, files):
     """Production only: repro catalogs of the NC regions are not in catalogs_sha256.tsv (measured W3f 15.2)."""
     if ARMS[arm]["stage"] != "production":

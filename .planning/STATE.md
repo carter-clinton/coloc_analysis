@@ -77,6 +77,13 @@ progress:
   ta_r4_coloc.smk not needed (its verify params already pass the mode). Deviation: tests/ta_r4/test_verify_inputs.py
   (pin + fixture, F2) is not in the plan's files_modified; Range G's diff-scope check must allow it
   (data/r4/tmp/w3f/q159d/invariants_D.txt).
+- Range E Task 8 (2026-12-07, F3 writer): job_guard.check's record gains lock_sha / exec_sha; new `job_guard done`
+  (production: this job's guard record, same lock and HEAD, lock gate re-run; repro: no guard record, lock_sha null
+  without a lock record) writes <job>.<label>.done.json with each output's sha256 / size (outputs must resolve under
+  data/r4/results); commands.done_command / rule_done for both stages; run_qtl_group_r4.group_outputs; every
+  result-writing rule (finemap, coloc pair / A1, QTL group / aggregate / tiers incl. QTL_legacy repro, sim) runs it
+  last. 23 new tests (RED data/r4/tmp/w3f/q159d/red_8.txt 20 failed; 6 NCs nc_8.txt + nc_8_heavy.txt, restored
+  sha256-equal). Targeted Slurm 2398893 step 1: 232 passed / 0 failed (heavy incl.); Task 8 verify rc 0.
 - 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done; D7, D done). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
   Resume at the first range missing from the progress file (Range E).
