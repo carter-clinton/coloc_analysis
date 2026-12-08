@@ -123,7 +123,7 @@ progress:
   (sbatch rc 1, DRAFT restored; rerun). Dispositions word_15_9d/audit_disposition.tsv (sha256 6a9ec699...186b);
   question.txt cfc6cd0a...10f0, question_d5.txt 59d446ca...ee3a, options.txt 54889312...4b06, options_d5.txt
   b655a818...03ab, show.md 0235a7fc...49fa; passages word_15_9d.sha256 60ad10a6...1114. Q-159DAPPR not triggered.
-- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done; D7, D done; E8, E done; F10 done; F12 STOP row written 2026-12-07). Plan:
+- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done; D7, D done; E8, E done; F10 done; F12 STOP row written 2026-12-07; F2 started 2026-12-08: Q-159DWORD "Approve as written" and Q-159DD5 "Keep the approved sentence" (Carter in person, replies 12125450) gated rc 0, NCs rc 2 (data/r4/tmp/w3f/q159d/gate_15_9d_F2.txt); DEC-2026-12-08-ta-r4-draft-15-9d-wording). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
   Resume at the first range missing from the progress file (Range F).
 - Range B Task 2 (B2): F1 measurement module outside the locked tree — src/python/prelock_tools/measure_l_saturation_matrix.py

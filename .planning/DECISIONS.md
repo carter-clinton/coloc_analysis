@@ -4834,3 +4834,65 @@ Carter round 1 reply (verbatim, free text instead of an option): does it cost mo
   line-4 text and a wrong-slot label each rc 2; the reply's sha256 equal before and after.
 - **Not authorized:** any fit on real data, a change under data/r4/results, config values (config/pipeline.yaml,
   config/ta_r4/*, config/susie_policy.yaml), any further run_susie_rss.R edit, OSF, the lock, a push.
+
+## 2026-12-08 — DEC-2026-12-08-ta-r4-draft-15-9d-wording: DRAFT discloses D1–D4, D6 and the F1–F3 code changes in the eight passages Carter approved as written (Q-159DWORD); the approved Q-158DISC clause stays byte-identical (Q-159DD5: Keep the approved sentence) (Carter, in person, 2026-12-08)
+
+- **Decider:** Carter, 2026-12-08, in person (AskUserQuestion, two separate questions), after the orchestrator showed
+  him data/r4/tmp/w3f/q159d/word_15_9d/show.md (sha256 `0235a7fc391e461257fd834a20d9aef776d0749451fa97654ee82287964e49fa`)
+  once. Both reply files were written by the ORCHESTRATOR and committed in 12125450; no executor wrote, edited or
+  staged them. Each has 3 lines: line 1 `Question <QID> (2026-12-08): ` + the package question text (question.txt
+  `cfc6cd0a…10f0` / question_d5.txt `59d446ca…ee3a`), line 2 Carter's selected option, line 3 the question text as shown
+  in person (adds the show.md path and the audit / dry-run status for Q-159DWORD, the replacement clause inline for
+  Q-159DD5).
+  - Q-159DWORD: `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9d-Q-159DWORD-reply-2026-12-08.txt`, sha256 `b789f2d2791508f4e23fc8298dea2fdb2f983447348b0ea8e17f780714db24aa` (equal to the resume message) — **Approve as written**.
+  - Q-159DD5: `.planning/phases/ta-r4-head-to-head-reanalysis-and-submission/W3f-carter-15-9d-Q-159DD5-reply-2026-12-08.txt`, sha256 `66ff18e94296ee80d68cd3aaf5450e8cf496c1ede558fe62cc940d21f0dfd514` (equal to the resume message) — **Keep the approved sentence**.
+- **Gate:** data/r4/tmp/w3f/q159d/gate_159d.sh gains 3-line slots for Q-159DWORD and Q-159DD5 (file, sha256, date
+  2026-12-08, label; line 1 checked exactly against the package question text, line 2 against the label, line 3
+  asserted whole against line 3 of the blob committed at 12125450, whose sha256 is pinned: Q-159DWORD
+  `11404500…baaf`, Q-159DD5 `e47fba2c…c1bc`); gate sha256 `188c41507a1f70aa5e0a9f6318c6d9f0b4425fc476bc29e70a56561b8a598c23` (was `05115e55…bcf`, kept as
+  gate_159d.pre_F2.sh). Record data/r4/tmp/w3f/q159d/gate_15_9d_F2.txt: `gate_159d.sh DECIDED-159D Q-159DF1 Q-159DMEM
+  Q-159DWORD Q-159DD5` rc 0 (gate_159c.sh Q-159C FOLLOWUPS-159B Q-159CWORD rc 0 first); NCs on each new slot — one byte
+  changed in the staged copy, label `Hold — do not insert`, sha256 pin replaced, question text replaced — each rc 2;
+  line-3 sha pin changed (temp copy) rc 2; both replies' sha256 equal and `git status` clean after the NCs.
+- **Passages (data/r4/tmp/w3f/q159d/word_15_9d, round 3 audited `VERDICT: APPROVE AS WRITTEN`, list
+  word_15_9d.sha256 `60ad10a6e782d193ba4166a8f31bae693b57daba177a8e6c8d4fb9c478a51114`), inserted byte for byte in Range F2
+  as `anchor + " " + passage` in the order d1, f1, d4, d2, d3, d6, f2, f3 (f1's anchor is the d1 passage):
+  d1.txt `1081dc4cffd3e7f12913380d14dc5ff121a485d9be950663544ff62ee4a62c19` (285 bytes), after d1.anchor `e2d1793e…`;
+  f1.txt `029fffcba217fbe1050a4a9a301844ea04a737dd24bb57bec12ebffbefa208f0` (648 bytes), after f1.anchor `1081dc4c…`;
+  d4.txt `00f7fca11616b484f7f5a47164f43f68ab62a6e9e266981dc91f5a1f5c774c99` (323 bytes), after d4.anchor `ef772de1…`;
+  d2.txt `8454b2d85048e954efb43b8a2da0519b8109e055f33b4b683b00dbf01f6ce23f` (347 bytes), after d2.anchor `3ace1f92…`;
+  d3.txt `a6cbdf473bafa30511a41f706ec757fcdeecb60275c1b4e5c978530e13f0aff0` (323 bytes), after d3.anchor `21715e0c…`;
+  d6.txt `f7b0e7c5884272bfa32eb22c0c972302890d48cf2a7c07ba87d89e4033fb582c` (139 bytes), after d6.anchor `45f590d5…`;
+  f2.txt `662b2495dd7734f0eb4c9f73d7289d4cad53fb98fbbe3bac03dcd6171e0a1f05` (728 bytes), after f2.anchor `4b94225d…`;
+  f3.txt `d6439399488b7fc0f4c9b6d431d5f4d79e5f71acb614f4bd6f17f757baaa2dd4` (1474 bytes), after f3.anchor `b82c0121…`;
+  Written by data/r4/tmp/w3f/q159d/word_15_9d.py (sha256 `07b18fd3d5544239898c2f3d9e9d28b2a70f96341155adc874f8b5d8cad281f6`) from code and config at HEAD and from
+  fixtures; no executor rewording.
+- **D5:** the approved Q-158DISC clause "changing 35 (fit, variant) pairs in 31 of 815 production fits" stays
+  byte-identical; word_15_9d/d5_new_clause.txt is NOT used and the earlier-passage check keeps expecting the approved
+  clause. Recorded fact (Range A D5 check, data/r4/tmp/w3f/q159d/d5_check_15_9d.tsv): the allele-frequency rule also
+  changes 2 (fit, variant) pairs in 1 of the 5 exploratory A3_ukb HLA_6p21 fits (asthma; above the 16,000-variant cap
+  with or without them, so skipped as too_many_variants either way); by Carter's answer they stay unstated in the DRAFT.
+- **Q-159DAPPR not triggered:** word_15_9d/approved_check.tsv — 0 sentences of an approved passage (Q-158DISC,
+  Q-159WORD, Q-159REVWORD, Q-159CWORD) made untrue by F1–F3. Flag carried to the later re-run plan (HANDOFF
+  `W3f159d_F1_prelock_rerun`): the approved sentence "The pre-lock pilot fits (Purpose) were run before this check and
+  are not re-run." must be revisited there if that plan re-runs pilot fits (show.md section 7: 30 of the 35 affected /
+  not-measurable CURRENT_SCRIPT fits are pilot fits).
+- **Declared spec updates:** none expected (the dry-run set word_15_9d/expected_spec_updates.txt is empty; dry run
+  Slurm 2408399: 37 tests, 0 failed).
+- **New test:** tests/ta_r4/test_prelock_disclosure_15_9d.py (test W4; not r4_heavy).
+- **Pre-Paste:** one RESOLVED row per W4aPL key (9).
+- **Not authorized:** any other wording; any change to an approved passage; any src change; any change under
+  r4_lock_gate.LOCKED_PATHS (the DRAFT is not in it); a fit, pilot or production run; config/ta_r4/*.yaml (locked: false;
+  confirmatory.n_regions_min 7); OSF, push or lock.
+
+```text
+Question Q-159DWORD (2026-12-08): Should the eight audited passages in show.md be inserted into the DRAFT as written, each right after its anchor: the disclosures D1 (the sample size n given to SuSiE), D2 (how simulated causal variants are drawn), D3 (simulation rates pool regions), D4 (how the E7 flipped share is pooled) and D6 (the sign-flip test's assumption), and the code changes F1 (L saturation and the min_abs_corr sweep use the retained fit's matrix), F2 (LD-panel bytes verified in QTL, simulation and colocalization jobs) and F3 (final aggregation refuses a result without a successful job record matching its bytes)?
+Carter reply (verbatim, selected option): Approve as written
+Question as shown to Carter in person (AskUserQuestion, options Hold / Approve as written / Reword (give the wording) with the descriptions in options.txt): Q-159DWORD: Should the eight audited passages in show.md (data/r4/tmp/w3f/q159d/word_15_9d/show.md) be inserted into the DRAFT as written, each right after its anchor? The disclosures are D1 (the sample size n given to SuSiE), D2 (how simulated causal variants are drawn), D3 (simulation rates pool regions), D4 (how the E7 flipped share is pooled) and D6 (the sign-flip test's assumption). The code changes are F1 (L saturation and the min_abs_corr sweep use the retained fit's matrix), F2 (LD-panel bytes verified in QTL, simulation and colocalization jobs) and F3 (final aggregation refuses a result without a successful job record matching its bytes). The audit's third round approved them with no findings, and the dry run failed no test.
+```
+
+```text
+Question Q-159DD5 (2026-12-08): Range A's D5 check finds that the allele-frequency rule also changes 2 (fit, variant) pairs in 1 of the 5 exploratory A3_ukb HLA_6p21 fits (asthma; above the 16,000-variant cap with or without them, so it is skipped as too_many_variants either way), which the approved Q-158DISC clause "changing 35 (fit, variant) pairs in 31 of 815 production fits" does not count. Should the approved clause stay as approved, or be replaced by the wording shown in show.md?
+Carter reply (verbatim, selected option): Keep the approved sentence
+Question as shown to Carter in person (AskUserQuestion, options Hold / Keep the approved sentence / Replace it with the shown wording with the descriptions in options_d5.txt): Q-159DD5: Range A's D5 check finds that the allele-frequency rule also changes 2 (fit, variant) pairs in 1 of the 5 exploratory A3_ukb HLA_6p21 fits (asthma; above the 16,000-variant cap with or without them, so it is skipped as too_many_variants either way). The approved Q-158DISC clause "changing 35 (fit, variant) pairs in 31 of 815 production fits" does not count them. The shown replacement is: "changing 35 (fit, variant) pairs in 31 of the 815 admissible production fits and 2 in 1 of the 5 exploratory A3_ukb HLA_6p21 fits (asthma, above the 16,000-variant cap with or without them); no fit's eligibility under the 16,000-variant cap or its LD-overlap bounds changes;". Should the approved clause stay as approved, or be replaced by this wording?
+```
