@@ -34,7 +34,12 @@ def toy(tmp_path_factory):
     runs = {}
     for arm in TOY_ARMS:
         t0 = time.time()
-        p = run_toy(repo, arm, toy_targets(arm), smk=SMK)
+        # 15.9d F3: each arm's invocation gets its own job id, as every production job has its own SLURM_JOB_ID
+        # (bin/r4_fire.sh --profile cluster_slurm); job guard / done records are <job>.<rule + wildcards>, and the
+        # finemap wildcards carry no arm, so a shared id would let the second arm overwrite the first arm's records.
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setenv("SLURM_JOB_ID", f"toy-{arm}")
+            p = run_toy(repo, arm, toy_targets(arm), smk=SMK)
         runs[arm] = (p, time.time() - t0)
         print(f"toy {arm}: rc {p.returncode}, {len(toy_targets(arm))} targets, wall {time.time() - t0:.1f} s")
     return repo, runs
