@@ -26,7 +26,7 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-07 — **TRACK A ta-r4: 15.9d executing (Ranges A, B, C, D and E done; Q-159DF1 answered in person: Re-run affected fits later; Q-159DMEM answered in person 2026-12-07: Accept the higher memory; Range C: F1 code cdbb7624, R_CODE_REF re-pinned 5e099949, PINS green; QUICK + check_C PASS; Range D: F2 code a04c0763 + 0ebead27, QUICK + check_D PASS; Range E: F3 code 228b8b8c + 2abe24cd + 8d6660ff, QUICK + check_E PASS). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range E (F3 code, Tasks 8 and 9). Range H must carry the memory finding (data/r4/tmp/w3f/q159d/mem_finding_for_range_H.txt): the later re-run plan requests about 32 GB for fits near the variant cap. origin = 764abd2d (git ls-remote 2026-12-07; pushed on Carter's word); a04c0763 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-07 — **TRACK A ta-r4: 15.9d executing (Ranges A, B, C, D and E done; Q-159DF1 answered in person: Re-run affected fits later; Q-159DMEM answered in person 2026-12-07: Accept the higher memory; Range C: F1 code cdbb7624, R_CODE_REF re-pinned 5e099949, PINS green; QUICK + check_C PASS; Range D: F2 code a04c0763 + 0ebead27, QUICK + check_D PASS; Range E: F3 code 228b8b8c + 2abe24cd + 8d6660ff, QUICK + check_E PASS). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range F Task 11 (audit rounds), then the Task 12 STOP (Q-159DWORD, Q-159DD5). Range H must carry the memory finding (data/r4/tmp/w3f/q159d/mem_finding_for_range_H.txt): the later re-run plan requests about 32 GB for fits near the variant cap. origin = 764abd2d (git ls-remote 2026-12-07; pushed on Carter's word); a04c0763 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
 
 - Range C (2026-12-06): Q-159DF1 reply (orchestrator-written, committed 62a27cff, sha256 1640b34c…640e) = "Re-run affected
   fits later" = plan option 3 (DEC-2026-12-06-ta-r4-w3f-15-9d-q159df1-rerun-later); gate_159d.sh DECIDED-159D Q-159DF1 rc 0,
@@ -104,7 +104,18 @@ progress:
   commands.py, job_guard.py, run_aggregation.py, run_qtl_group_r4.py, ta_r4_{coloc,finemap,qtl,sim}.smk (all declared
   F3 files). Deviation: tests/ta_r4/test_cs_cross_purity_resolution.py (stubs the new FINAL check) is not in the plan's
   files_modified. origin moved 764abd2d -> 680da1d8 by a push at 18:13:56 EST, outside this executor (none here).
-- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done; D7, D done; E8, E done). Plan:
+- Range F Task 10 (2026-12-07, wording): data/r4/tmp/w3f/q159d/word_15_9d.py writes d1 d2 d3 d4 d6 f1 f2 f3
+  (+ .anchor, word_15_9d.sha256; 64 code quotes asserted once, E8 / E7 groupings observed on fixtures, done-record keys
+  from job_guard.done). No f1_prelock (Q-159DF1 = re-run later). Placement: D1 then F1 after the (k) ladder sentence
+  (dry run 1, Slurm 2405915: D1 after the too_many_variants sentence broke the pinned anchor of approved Q-159REVWORD
+  F5 -> moved; 2 failed ids in word_15_9d/dry1_expected_spec_updates.txt); D4 after the E7 flipped-share sentence; D2
+  after the (g) scenario sentence; D3 after the (g) Reported sentence; D6 after the sign-flip sentence; F2 after the (c)
+  inputs sentence; F3 after the status sentence. Dry run 2 (Slurm 2407206): 37 tests, 0 failed, 2 skipped (W4b files);
+  expected_spec_updates empty; DRAFT restored sha256-equal (7e0d0432...968c). approved_check.tsv: 21 rows, 0 untrue
+  (Q-159DAPPR not triggered; flag for the re-run plan: approved 'pilot fits ... are not re-run'). D5 check > 0 (2 pairs
+  in 1 exploratory HLA fit, asthma, above the cap either way; d5_bounds.tsv Slurm 2405722) -> d5_proposal.txt,
+  Q-159DD5 asked at Task 12. audit_brief.md written.
+- 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done; D7, D done; E8, E done; F10 done). Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
   Resume at the first range missing from the progress file (Range F).
 - Range B Task 2 (B2): F1 measurement module outside the locked tree — src/python/prelock_tools/measure_l_saturation_matrix.py
