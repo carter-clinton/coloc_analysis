@@ -340,20 +340,24 @@ def test_tf2c_rendered_r4_sim_runs_gate_verify_then_simulation(tmp_path):
     assert rc == 0, text[-3000:]
     (rule, attrs, cmds), = [j for j in jobs(text) if j[0] == "r4_sim"]
     fit, gen = f"data/r4/ld/{sim['fit_panel']}/{reg}.rds", f"data/r4/ld/{sim['gen_panels']['gen_ukb']}/{reg}.rds"
-    assert "ta_r4.job_guard" in shlex.split(cmds[0]) and len(cmds) == 3, cmds
+    # gate, verify, simulation and (15.9d F3) the job_guard done record of the output, in that order
+    assert "ta_r4.job_guard" in shlex.split(cmds[0]) and len(cmds) == 4, cmds
     assert _strip_redirect(cmds[1]) == commands.sim_verify_command(fit, gen)
     assert shlex.split(cmds[2])[:2] == ["Rscript", "src/snakemake/scripts/ta_r4/simulate_coloc_r4.R"]
+    done = shlex.split(cmds[3])
+    assert done[done.index("ta_r4.job_guard") + 1] == "done" and done[-2:] == ["--output", out], cmds[3]
     log = shlex.split(cmds[1])[shlex.split(cmds[1]).index(">") + 1]
     assert cmds[2].endswith(f">> {log} 2>&1"), cmds[2]
-    # gate passed (rendered under the fixture lock); the verify step then refuses a changed generation panel and the
-    # simulation never starts
+    # gate passed (rendered under the fixture lock); the verify step then refuses a changed generation panel and
+    # neither the simulation nor the done record runs
     (repo / log).parent.mkdir(parents=True, exist_ok=True)
     want = _sha(repo / gen)
     _flip(repo / gen)
-    p = subprocess.run(["bash", "-c", "set -euo pipefail\n" + cmds[1] + "\n" + cmds[2]], cwd=repo,
+    p = subprocess.run(["bash", "-c", "set -euo pipefail\n" + "\n".join(cmds[1:])], cwd=repo,
                        capture_output=True, text=True)
     assert p.returncode != 0
     assert not (repo / out).exists()
+    assert not list((repo / commands.GUARD_RECORD_DIR).glob("*.done.json"))
     txt = (repo / log).read_text()
     assert f"{gen}: expected sha256 {want}, observed {_sha(repo / gen)}" in txt and "simulate" not in txt, txt
 
@@ -469,13 +473,21 @@ def _pair_copy(pair_fits, dst):
     return dst
 
 
-def _coloc_cli(root, mode, script=COLOC_SCRIPT, out=None):
+def _coloc_cli(root, mode, script=COLOC_SCRIPT, out=None, fresh=False):
+    """fresh: the output is removed before the run. The pair fixture root is shared by the pytest session and other
+    modules (test_priors_constant, test_coloc_pair_r4, ...) write coloc JSONs at the default --output inside it, which
+    _pair_copy copies; a refusal test starts without one so that `not out.exists()` shows the refused run wrote none."""
     from .fixtures.build_toy_workflow import pair_row, run
     row = pair_row("FIXP_SAME")
     cmd = commands.coloc_command("A3_1kg", row, "p12_primary", mode)
     cmd[1] = str(script)
     if out is not None:
         cmd[cmd.index("--output") + 1] = str(out)
+    if fresh:
+        o = root / cmd[cmd.index("--output") + 1]
+        for f in (o, o.with_name(o.name + ".tmp")):
+            f.unlink(missing_ok=True)
+        assert not o.exists()
     p = run(cmd, root)
     return p, root / cmd[cmd.index("--output") + 1], row
 
@@ -497,7 +509,7 @@ def test_tf2e_cli_refuses_a_panel_changed_after_the_fit(pair_fits, tmp_path, mod
     panel = root / paths.panel_path("A3_1kg", "FIXP_SAME", ANC)
     want = _sha(panel)
     _flip(panel)
-    p, out, _ = _coloc_cli(root, mode)
+    p, out, _ = _coloc_cli(root, mode, fresh=True)
     assert p.returncode != 0 and "FIT_PANEL_MISMATCH" in p.stderr, p.stderr[-2000:]
     assert want in p.stderr and _sha(panel) in p.stderr
     assert not out.exists()
@@ -508,7 +520,7 @@ def test_tf2e_cli_refuses_a_fit_without_receipt(pair_fits, tmp_path):
     from .fixtures.build_toy_workflow import TRAIT_A
     root = _pair_copy(pair_fits, tmp_path / "root")
     (root / paths.ld_receipt_json("A3_1kg", TRAIT_A, ANC, "FIXP_SAME")).unlink()
-    p, out, _ = _coloc_cli(root, "susie")
+    p, out, _ = _coloc_cli(root, "susie", fresh=True)
     assert p.returncode != 0 and "FIT_PANEL_MISMATCH" in p.stderr and "no LD receipt" in p.stderr, p.stderr[-2000:]
     assert not out.exists()
 
