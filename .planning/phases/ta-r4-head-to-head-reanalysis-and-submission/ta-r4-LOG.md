@@ -2491,3 +2491,42 @@ No DRAFT mismatch requiring a text change before the review.
   word); new key ta_r4_w4a_prelock_review_2026_12_06; w4a_checkpoint.read_first + the review; round-trip checked, every
   pre-existing string present. STATE ★ RESUME HERE: new block (NEXT = W4a-T3 lock presentation, after this review, with the
   9 OPEN items); the 15.9c block marked superseded. This records commit is not pushed.
+
+## 2026-12-09 — W3f 15.9d close (Range H: pre-lock review F1–F3 fixed in code, D1–D4 and D6 disclosed, D5 kept; FULL reconciled; W4a depends_on 15.9d; no push)
+
+### Ranges (commits; per-range detail in STATE.md and data/r4/tmp/w3f/q159d/progress_15_9d.tsv)
+
+- A 5d51b33f (plan rev 3; decision record 8d3270b6 gated; inventories). B 5941c09e, 0672ffc8 (F1 measured on saved fits,
+  no fit), e812cba2 (Q-159DF1 STOP; reply 62a27cff 'Re-run affected fits later'). C cdbb7624 (F1 code), 9e07c482 (memory
+  STOP; reply 919b35f6 'Accept the higher memory'), e0e1e43b (DEC), 5e099949 (R_CODE_REF re-pin), 764abd2d. D a04c0763,
+  0ebead27 (F2), 680da1d8. E 228b8b8c, 2abe24cd, 8d6660ff (F3), 5e5821a4. F 74fb11a7, 3dc6f274 (wording, audit rounds 1–3,
+  final APPROVE AS WRITTEN), a2918469 (STOP; replies 12125450). F2 15396156 (Q-159DWORD 'Approve as written', Q-159DD5
+  'Keep the approved sentence'; DEC-2026-12-08-ta-r4-draft-15-9d-wording), e0d43f03 (8 passages inserted; test W4).
+  G-fix 07052ed2 (tests only), 48bed01b.
+
+### F1 measurement (manifests/l_saturation_matrix_measurement.tsv; no fit)
+
+- CURRENT_SCRIPT 89: affected 31, unaffected_proven 54, not_measurable 4; LEGACY 3dd76df 22: affected 5, unaffected 17;
+  02c4404 3: unaffected 3. Affected = set order in min_abs_corr_sweep only. Fidelity PASS 110 / NOT_MEASURED 4.
+
+### FULL (Range G)
+
+- Slurm 2440289 (HEAD e0d43f03, c020n04, 160G, 5:17:34): 4 failed / 3,302 P / 53 S. All 4 were stale r4_heavy
+  assumptions in tests/ta_r4/test_panel_bytes_verified.py, fixed test-only in 07052ed2 (G-fix).
+- Rerun Slurm 2471528 (HEAD 48bed01b, cascadelake c023n01, 128G, 4:33:26, MaxRSS 104,972,840K): full_15_9d_r2.xml 3,359 =
+  3,306 P / 53 S / 0 F; vs full_15_9c.xml 3,200 + 159 new, 0 removed, 0 renames, declared 14 passed → passed,
+  redeclared 37/37 passed; check_15_9d.py CHECK PASS (checker NCs rc 1 CHECK FAIL, check_G_nc_out.txt); diff scope SCOPE OK.
+
+### Range H records
+
+- HANDOFF (data/r4/tmp/w3f/q159d/handoff_15_9d.py; pre-copy HANDOFF.pre_15_9d_H.json): in
+  ta_r4_w4a_prelock_review_2026_12_06, open_for_carter_PRE_15_9d = the 9 W4aPL keys, resolved_15_9d one entry per key,
+  open_for_carter = ["W3f159d_F1_prelock_rerun"] (with the memory finding and the approved pilot 'not re-run' sentence
+  to revisit); headline / status / resume_on_reconnect / suite_baselines_ta_r4_latest superseded (old under `_PRE_15_9d`);
+  read_first + the 15.9d SUMMARY. Keys 188 → 192; round-trip checked.
+- W4a PLAN `git diff`: `-depends_on: ["ta-r4-W3f-15-9c-qtl-none-statuses"]` / `+depends_on: ["ta-r4-W3f-15-9d-prelock-review-fixes"]`.
+- PLAN-INDEX 15.9d row; SUMMARY ta-r4-W3f-15-9d-prelock-review-fixes-SUMMARY.md; STATE ★ RESUME HERE (NEXT = W4a-T3 lock
+  presentation). PINS (login node) 39 passed / 0 failed (h_pins.xml).
+- Push state: origin/m3-W2-aou-deltas at 48bed01b (git ls-remote 2026-12-09, ls_remote_H.txt; moved from Range A's
+  f39c4452 by pushes outside the executors); this records commit is not pushed. No fit; config/ta_r4 locked: false,
+  n_regions_min 7; DRAFT sha256 ccd8e268…8c47; no push, OSF or lock.

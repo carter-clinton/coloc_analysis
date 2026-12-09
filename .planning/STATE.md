@@ -26,7 +26,30 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-07 — **TRACK A ta-r4: 15.9d STOPPED at Range F Task 12 for Carter (Ranges A-E and F Tasks 10-11 done; Q-159DF1 answered in person: Re-run affected fits later; Q-159DMEM answered in person 2026-12-07: Accept the higher memory; Range C: F1 code cdbb7624, R_CODE_REF re-pinned 5e099949, PINS green; QUICK + check_C PASS; Range D: F2 code a04c0763 + 0ebead27, QUICK + check_D PASS; Range E: F3 code 228b8b8c + 2abe24cd + 8d6660ff, QUICK + check_E PASS). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range F Task 12 STOP: the orchestrator asks Carter in person Q-159DWORD, then Q-159DD5 (separately; show.md data/r4/tmp/w3f/q159d/word_15_9d/show.md). Range H must carry the memory finding (data/r4/tmp/w3f/q159d/mem_finding_for_range_H.txt): the later re-run plan requests about 32 GB for fits near the variant cap. origin = 764abd2d (git ls-remote 2026-12-07; pushed on Carter's word); a04c0763 and later NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-09 — **TRACK A ta-r4: 15.9d CLOSED (Range H). Pre-lock review F1–F3 fixed in code (F1 cdbb7624; F2 a04c0763 + 0ebead27; F3 228b8b8c + 2abe24cd + 8d6660ff), D1–D4 and D6 disclosed in Carter's approved wording (Q-159DWORD, e0d43f03), D5 kept (Q-159DD5); FULL rerun Slurm 2471528 3,359 = 3,306 P / 53 S / 0 F reconciled per id vs full_15_9c.xml (CHECK PASS); W4a depends_on 15.9d; HANDOFF review block resolved. NEXT = W4a-T3 lock presentation. OPEN for a later plan: W3f159d_F1_prelock_rerun. origin at 48bed01b (git ls-remote 2026-12-09); commits after 48bed01b (the 15.9d close records commit) NOT pushed.** (★ RESUME HERE — LATEST ★)
+
+- NEXT = W4a-T3 lock presentation (ta-r4-W4a-amendment-draft-review-locks-PLAN.md; depends_on
+  ta-r4-W3f-15-9d-prelock-review-fixes). The orchestrator presents; no executor writes signoffs or lock values.
+- SUMMARY: .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-SUMMARY.md.
+  Progress file data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A … F2, G-fix, G, H).
+- Range G (2026-12-09): FULL 2440289 (e0d43f03) had 4 stale-test failures (G-fix 07052ed2). Rerun FULL Slurm 2471528 on
+  48bed01b (cascadelake c023n01, 128G, 4:33:26, MaxRSS 104,972,840K ~100 GiB): full_15_9d_r2.xml 3,359 = 3,306 P / 53 S
+  / 0 F; check_15_9d.py (default NEW -> full_15_9d_r2.xml; bare `ledger_B` first-ledger name resolved to $QD/ledger_B.tsv)
+  vs full_15_9c.xml: 3,200 + 159 new, 0 removed, 0 renames, 14 declared passed -> passed, 37 redeclared passed; CHECK PASS
+  (data/r4/tmp/w3f/q159d/reconcile_15_9d.txt, check_G_out.txt). Checker NCs (base as NEW; ledger minus one new id; one
+  W4 id marked failed) each CHECK FAIL rc 1, originals sha-equal (check_G_nc_out.txt, nc_G/). diff_scope_15_9d.py at
+  48bed01b: SCOPE OK (test_panel_bytes_verified.py is in files_modified; no new allowance).
+- Range H (2026-12-09): HANDOFF via handoff_15_9d.py with a fresh ls-remote (ls_remote_H.txt = 48bed01b; Range A's
+  f39c4452 is history: origin was pushed outside the executors). open_for_carter = ["W3f159d_F1_prelock_rerun"]: re-run
+  the 31 affected + 4 not-measurable CURRENT_SCRIPT fits (30 pre-lock pilot, 5 repro_routeC) with about 32 GB near the
+  16,000-variant cap (mem_finding_for_range_H.txt); that plan must revisit the approved DRAFT sentence "The pre-lock pilot
+  fits (Purpose) were run before this check and are not re-run." PINS (login node) 39 / 0 (h_pins.xml).
+- Range E limitation carried: several arms under one SLURM_JOB_ID -> the later arm's done records replace the earlier
+  arm's and FINAL refuses the earlier arm's results (fails closed); production runs one Slurm job per rule job.
+- Locks: config/ta_r4 locked false; n_regions_min 7; W4a confirmatory canonical sha256 9fa410aa…88d5; DRAFT sha256
+  ccd8e268…8c47; no fit / OSF / lock / push; data/r4/results and LOCKED_PATHS untouched in Ranges G and H.
+
+## (SUPERSEDED 2026-12-09 by the block above) 2026-12-07 — **TRACK A ta-r4: 15.9d STOPPED at Range F Task 12 for Carter (Ranges A-E and F Tasks 10-11 done; Q-159DF1 answered in person: Re-run affected fits later; Q-159DMEM answered in person 2026-12-07: Accept the higher memory; Range C: F1 code cdbb7624, R_CODE_REF re-pinned 5e099949, PINS green; QUICK + check_C PASS; Range D: F2 code a04c0763 + 0ebead27, QUICK + check_D PASS; Range E: F3 code 228b8b8c + 2abe24cd + 8d6660ff, QUICK + check_E PASS). Carter in person 2026-12-06: "Review first"; "Fix F1–F3 in code" (decision record W3f-carter-15-9d-prelock-review-decided-2026-12-06.txt, 8d3270b6, sha256 c1cb188f…6c5b, gated by data/r4/tmp/w3f/q159d/gate_159d.sh). NEXT = Range F Task 12 STOP: the orchestrator asks Carter in person Q-159DWORD, then Q-159DD5 (separately; show.md data/r4/tmp/w3f/q159d/word_15_9d/show.md). Range H must carry the memory finding (data/r4/tmp/w3f/q159d/mem_finding_for_range_H.txt): the later re-run plan requests about 32 GB for fits near the variant cap. origin = 764abd2d (git ls-remote 2026-12-07; pushed on Carter's word); a04c0763 and later NOT pushed.** (superseded; was ★ RESUME HERE — LATEST ★)
 
 - Range C (2026-12-06): Q-159DF1 reply (orchestrator-written, committed 62a27cff, sha256 1640b34c…640e) = "Re-run affected
   fits later" = plan option 3 (DEC-2026-12-06-ta-r4-w3f-15-9d-q159df1-rerun-later); gate_159d.sh DECIDED-159D Q-159DF1 rc 0,
