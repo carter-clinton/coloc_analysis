@@ -126,6 +126,15 @@ progress:
 - 15.9d progress: data/r4/tmp/w3f/q159d/progress_15_9d.tsv (A done; B2, B3, B4 done; C5, C6, C done; D7, D done; E8, E done; F10 done; F12 STOP row written 2026-12-07; F2 started 2026-12-08: Q-159DWORD "Approve as written" and Q-159DD5 "Keep the approved sentence" (Carter in person, replies 12125450) gated rc 0, NCs rc 2 (data/r4/tmp/w3f/q159d/gate_15_9d_F2.txt); DEC-2026-12-08-ta-r4-draft-15-9d-wording; 15396156); F2 Task 13 2026-12-08: the eight passages inserted byte for byte (word_15_9d.sha256 60ad10a6…1114; DRAFT 7e0d0432…968c -> 940ddd13…2bbf, equal to the dry run, then 9 Pre-Paste RESOLVED rows -> ccd8e268…8c47); test W4 tests/ta_r4/test_prelock_disclosure_15_9d.py 24 new ids, RED 9 (Slurm 2438236) -> GREEN with the dry-run set 59 P / 2 S (2438590); NCs (eps, D3 grouping word, F3 moved before anchor, Pre-Paste row in the extract) each fail (2438921); passages_15_9d_check PASS, NC FAIL; QUICK 1446 P / 2 S + PINS 39 (2439144); check_F2 PASS, NC rc 1; no declared spec update. Plan:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/ta-r4-W3f-15-9d-prelock-review-fixes-PLAN.md (rev 3).
   Resume at the first range missing from the progress file (Range F).
+- 15.9d G-fix (2026-12-08): Range G FULL Slurm 2440289 (on e0d43f03) = 4 failed / 3,302 passed / 53 skipped; the 4
+  (also failed in HEAVY) are r4_heavy ids in tests/ta_r4/test_panel_bytes_verified.py, all stale TEST assumptions,
+  no production change. tf2c: F3 228b8b8c added `{params.done}` to r4_sim (4 commands, test said 3). tf2e x3: the
+  JSON was copied by _pair_copy from the session-shared w0d_pair_fits root (written there earlier by
+  test_priors_constant etc. at the same default --output; mtime/sha256 equal to the shared file, older than the test
+  dir); the refusal itself held (rc != 0, FIT_PANEL_MISMATCH). Latent since 0ebead27 (fails there after a polluter).
+  Bisect 2469993; fix 07052ed2 (tests only); GREEN + NCs 2470115; targeted 87 P / 0 F (2470116); QUICK 1446 P /
+  2 S + PINS 39 (2470117). Records: data/r4/tmp/w3f/q159d/gfix/. DRAFT F2/F3 sentences unaffected. FULL not re-run
+  (orchestrator decides); Range H not started.
 - Range B Task 2 (B2): F1 measurement module outside the locked tree — src/python/prelock_tools/measure_l_saturation_matrix.py
   + src/snakemake/scripts/prelock_tools/l_saturation_matrix.R (post-hoc susie_get_cs on saved fits; susie / susie_rss /
   susie_suff_stat / runsusie stubbed, sentinel + quit 97, unverified install quits 98); 38 new tests
