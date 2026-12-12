@@ -2571,3 +2571,13 @@ No DRAFT mismatch requiring a text change before the review.
 - HEAVY and FULL not run here (Slurm-class): owed; the orchestrator runs them on Slurm after commit B.
 - Post-commit QUICK and gate-closed proof: see the follow-up entry below (or data/r4/tmp/w4b/).
 - No push (Carter pushes on his own word); no OSF post; no signoffs/W4b-T3.yaml; no fire; no src change.
+
+### 2026-12-12 — W4b post-commit-B checks (commit B e4e463facd3d90214ab16f8621eb7c84e483d7bf; no push)
+
+- QUICK on the committed tree (login node, no -x so every test runs), `--deselect tests/ta_r4/test_signoffs.py::test_real_repo[check_lock_record]`
+  only (RULINGS 2–3): 1447 passed / 0 skipped / 418 deselected (417 r4_heavy + 1) / 0 failed, 20m46s
+  (data/r4/tmp/w4b/quick_w4b_postB.txt/.xml). test_lock_gate::test_real_repo_state passes on the committed record.
+- check_lock_record alone: 1 failed, `W4b-T3: WAIT: no sign-off recorded at …/signoffs/W4b-T3.yaml` (designed closed state).
+- `r4_lock_gate check --stage production`: `LockGateError: (i) W4b-T3 sign-off absent:
+  .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/signoffs/W4b-T3.yaml`, rc 1. Gate CLOSED at hand-off.
+- HEAVY / FULL owed (orchestrator, Slurm). NEXT = W4b-T3 (Carter).
