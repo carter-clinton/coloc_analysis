@@ -8,6 +8,8 @@ from collections import Counter
 import pytest
 import yaml
 
+from ta_r4 import signoff
+
 from .conftest import REPO_ROOT
 
 RULES_PATH = REPO_ROOT / "config/ta_r4/decision_rules.yaml"
@@ -28,7 +30,9 @@ def _cat(n_both_ok, ci, mcnemar, kappa_ok):
 def test_rules_carry_precedence_and_four_partial_keys(rules):
     assert rules["precedence"] == ["n_both", "ci_includes_0", "ci_mcnemar_agree", "partial_rule"]
     assert set(rules["partial_rule"]) == set(PARTIAL_KEYS)
-    assert rules["locked"] is False
+    assert isinstance(rules["locked"], bool)
+    if rules["locked"]:  # locked only with Carter's W4a-T3 sign-off (value equality: test_signoffs.check_locks)
+        signoff.verify_signoff("W4a-T3")
 
 
 def test_truth_table_is_total_and_unique(rules):

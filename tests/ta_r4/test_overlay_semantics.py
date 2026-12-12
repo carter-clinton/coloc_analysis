@@ -7,6 +7,7 @@ from snakemake.utils import update_config
 
 from ld_read_path import ld_allele_aware, ld_file_authoritative
 from ta_r4 import arms as arms_mod
+from ta_r4 import signoff
 from ta_r4.arms import ARMS, arm_stage, production_arms
 from ta_r4.paths import panel_manifest_path, result_dirs
 
@@ -101,7 +102,9 @@ def test_priors_single_source():
     assert d["p1"] == d["p2"] == 1e-4
     assert d["p12_primary"] == 5e-6
     assert d["p12_sensitivity"] == 1e-5
-    assert d["locked"] is False
+    assert isinstance(d["locked"], bool)
+    if d["locked"]:  # locked only with Carter's W4a-T3 sign-off (value equality: test_signoffs.check_locks)
+        signoff.verify_signoff("W4a-T3")
 
 
 def test_repro_policy_differs_only_in_retry():

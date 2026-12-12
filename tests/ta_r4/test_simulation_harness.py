@@ -19,7 +19,7 @@ import yaml
 
 from .conftest import REPO_ROOT
 
-from ta_r4 import paths
+from ta_r4 import paths, signoff
 
 RSCRIPT = "/rs1/researchers/c/ckclinto/conda_envs/r_coloc/bin/Rscript"
 HARNESS = "src/snakemake/scripts/ta_r4/simulate_coloc_r4.R"
@@ -69,7 +69,9 @@ def test_config_values():
     assert c["n_per_trait"] == 100000 and c["causal_z"] == 7 and c["reps"] == 200
     assert c["seed_base"] == 20261021
     assert c["p12_key"] == "p12_primary"
-    assert c["locked"] is False
+    assert isinstance(c["locked"], bool)
+    if c["locked"]:  # locked only with Carter's W4a-T3 sign-off (value equality: test_signoffs.check_locks)
+        signoff.verify_signoff("W4a-T3")
 
 
 def test_config_regions_are_the_ten_admissible():
