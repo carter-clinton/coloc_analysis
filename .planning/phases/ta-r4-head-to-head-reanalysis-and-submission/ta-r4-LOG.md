@@ -2539,3 +2539,35 @@ No DRAFT mismatch requiring a text change before the review.
   9fa410aa…88d5, draft approved (DRAFT sha256 ccd8e268…8c47). DECISIONS: DEC-2026-12-12-ta-r4-prereg-locks.
 - Before commit: `git fetch --refetch origin` (Carter approved) repaired 205 missing historical blobs; fsck exit 0.
 - No config change (locked: false stays until W4b); no OSF, no lock, no fire.
+
+## 2026-12-12 — W4b Tasks 1–2: locks applied (commit A 76f9181efc48f10925ffed94e0b2fa814fccdefa), lock record + FINAL + PUBLIC (commit B); gate closed; NEXT = W4b-T3 (Carter); no push
+
+- Orchestrator rulings under --auto --chain, 2026-12-12 (verbatim):
+  > RULING 1 (plan defect, test-only fix, its own commit BEFORE commit A): replace each of the three `locked is False` assertions with: the value is a bool, and if True then the W4a-T3 sign-off verifies (use the repo's own verifier, e.g. ta_r4.signoff's verify function for "W4a-T3", the same one `python -m ta_r4.signoff verify W4a-T3` uses — read src/python/ta_r4/signoff.py; do not reimplement parsing). Value equality between configs and the sign-off stays the job of test_signoffs.check_locks (do not duplicate or weaken it).
+  > RULING 2 (check_lock_record window): test_signoffs.py::test_real_repo[check_lock_record] failing once R4-LOCK.json is tracked and before Carter's W4b-T3 sign-off is the DESIGNED closed-gate state (its unit test line ~326 asserts exactly this). Do not change that test. For any §C/QUICK run after R4-LOCK.json is staged, deselect exactly that one node id with `--deselect`, record the deselection, and separately run that single test alone and paste its failure message (must name W4b-T3) as part of the gate-closed proof, alongside `r4_lock_gate check --stage production` (must exit non-zero with the '(i) W4b-T3' refusal). Any OTHER failure → STOP and report.
+  > RULING 3 (orchestrator, --auto --chain, 2026-12-12): take your recommendation. test_lock_gate::test_real_repo_state refusing a STAGED-but-uncommitted R4-LOCK.json at check (c) is correct gate behaviour, not a defect; do not change it and do not deselect it.
+- First attempt STOPPED in Task 1 (data/r4/tmp/w4b/STOP-2026-12-12.txt): with locked: true, three pre-lock pins
+  `locked is False` failed (test_branch_classifier.py:31, test_simulation_harness.py:72, test_overlay_semantics.py:104).
+- RULING 1 test fix f60212004e3293ff988176283d35e4d770cc3498 (3 test files only): bool, and if True
+  `signoff.verify_signoff("W4a-T3")`. RED (locked true, old asserts) 3 failed `assert True is False`; GREEN locked true 3 passed;
+  GREEN locked false 3 passed; NC (locked true, verifier pointed at a tampered scratch copy, kappa 0.6→0.7) 3 failed
+  `SignoffError: WAIT: … raw_sha256 does not match raw`; real signoffs/W4a-T3.yaml sha256 unchanged. Records data/r4/tmp/w4b/tdd_*.txt.
+- Task 1: `signoff verify W4a-T3` rc 0. Commit A 76f9181efc48f10925ffed94e0b2fa814fccdefa `chore(ta-r4-W4b): lock pre-registration parameters` = exactly
+  config/ta_r4/{coloc_priors,decision_rules,simulation}.yaml, each `-locked: false` / `+locked: true` (values already equal
+  W4a-T3). Locked: p12_primary 5e-6, kappa_cut 0.6, n_both_min 10, partial_rule ×4 HETEROGENEOUS; confirmatory canonical
+  sha256 9fa410aa411fc2c682a4886dd25ca98d5dfd37f6968ecffc1a0a8860003888d5 (= W4a-T3), n_regions_min 7.
+  test_signoffs + test_estimands + test_branch_classifier: 69 passed / 0 skipped / 0 failed (24.8 s).
+- Task 2: R4-LOCK.json = {"lock_sha": "76f9181efc48f10925ffed94e0b2fa814fccdefa"}. FINAL = DRAFT with W4a-T3 values; Status and (m) cite "analysis locked in
+  commit 76f9181efc48f10925ffed94e0b2fa814fccdefa before production"; Date = 2026-12-12 (judgement: the placeholder named a posting date, W4a-T3 has none,
+  nothing is posted; the lock date is used). Pre-Paste checklist annotated (outside the extract). (m) shas: 86, all ancestors
+  of HEAD. DRAFT sha256 ccd8e268…8c47 unchanged; diff in data/r4/tmp/w4b/final_vs_draft.diff.
+- PUBLIC = extract(FINAL): sha256 827cdfe3b82a024721871a368a4af8622c64990f3b3855be09dcb98c5195331b.
+  test_amendment_text.py 24 passed / 0 skipped (test_final_extract_scans, test_public_is_extract_of_final RAN).
+- Pre-commit QUICK (record STAGED, --deselect test_signoffs.py::test_real_repo[check_lock_record]): -x 1 failed / 479 passed /
+  418 deselected (8m52s): test_lock_gate.py::test_real_repo_state `(c) lock record has uncommitted changes` — correct gate
+  behaviour for a staged record (RULING 3). Diagnostic QUICK without -x (also deselecting test_real_repo_state):
+  1446 passed / 0 skipped / 419 deselected / 0 failed (21m16s, login node; quick_w4b_diag.xml). PINS 39 passed.
+  Scratch clone with the record committed: test_real_repo_state passes; gate `(i) W4b-T3 sign-off absent` rc 1.
+- HEAVY and FULL not run here (Slurm-class): owed; the orchestrator runs them on Slurm after commit B.
+- Post-commit QUICK and gate-closed proof: see the follow-up entry below (or data/r4/tmp/w4b/).
+- No push (Carter pushes on his own word); no OSF post; no signoffs/W4b-T3.yaml; no fire; no src change.

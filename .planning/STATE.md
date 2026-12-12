@@ -26,7 +26,19 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-09 — **TRACK A ta-r4: 15.9d CLOSED (Range H). Pre-lock review F1–F3 fixed in code (F1 cdbb7624; F2 a04c0763 + 0ebead27; F3 228b8b8c + 2abe24cd + 8d6660ff), D1–D4 and D6 disclosed in Carter's approved wording (Q-159DWORD, e0d43f03), D5 kept (Q-159DD5); FULL rerun Slurm 2471528 3,359 = 3,306 P / 53 S / 0 F reconciled per id vs full_15_9c.xml (CHECK PASS); W4a depends_on 15.9d; HANDOFF review block resolved. NEXT = W4a-T3 lock presentation. OPEN for a later plan: W3f159d_F1_prelock_rerun. origin at 48bed01b (git ls-remote 2026-12-09); commits after 48bed01b (the 15.9d close records commit) NOT pushed.** (★ RESUME HERE — LATEST ★)
+## 2026-12-12 — **TRACK A ta-r4: W4b Tasks 1–2 DONE. Locks applied in commit A 76f9181efc48f10925ffed94e0b2fa814fccdefa (three configs, locked: true; values = W4a-T3); R4-LOCK.json + FINAL + PUBLIC committed (commit B); production gate CLOSED ('(i) W4b-T3'). NEXT = W4b-T3 lock checkpoint for Carter (in person). Nothing pushed past 9df57e2d.** (★ RESUME HERE — LATEST ★)
+
+- NEXT = W4b Task 3 (checkpoint:human-action, ta-r4-W4b-amendment-final-and-posting-gate-PLAN.md): Carter checks
+  `git show --stat 76f9181efc48f10925ffed94e0b2fa814fccdefa` and replies, first line exactly `carter-approved YYYY-MM-DD`, second line
+  `lock_sha: 76f9181efc48f10925ffed94e0b2fa814fccdefa`. Anything else (incl. bare "approved") = WAIT. Then `signoff record W4b-T3` from the verbatim reply
+  (min_date = commit B date 2026-12-12), commit, `r4_lock_gate check --stage production` must exit 0.
+- Commits: f6021200 (RULING 1 test fix), 76f9181e (commit A), commit B (lock record, FINAL, PUBLIC, LOG, STATE, SUMMARY).
+- PUBLIC sha256 827cdfe3…5331b; FINAL Date = 2026-12-12 (lock date). Optional: Carter may upload PUBLIC to osf.io/az52u.
+- Owed before production: HEAVY and FULL on Slurm (orchestrator). Pre-commit diag QUICK 1446 P / 0 S / 0 F (21m16s).
+- Orchestrator rulings 1–3 (--auto --chain, 2026-12-12) in the LOG and the W4b SUMMARY.
+- OPEN carried: W3f159d_F1_prelock_rerun. No push, OSF post, fire or src change.
+
+## (SUPERSEDED 2026-12-12 by the block above) 2026-12-09 — **TRACK A ta-r4: 15.9d CLOSED (Range H). Pre-lock review F1–F3 fixed in code (F1 cdbb7624; F2 a04c0763 + 0ebead27; F3 228b8b8c + 2abe24cd + 8d6660ff), D1–D4 and D6 disclosed in Carter's approved wording (Q-159DWORD, e0d43f03), D5 kept (Q-159DD5); FULL rerun Slurm 2471528 3,359 = 3,306 P / 53 S / 0 F reconciled per id vs full_15_9c.xml (CHECK PASS); W4a depends_on 15.9d; HANDOFF review block resolved. NEXT = W4a-T3 lock presentation. OPEN for a later plan: W3f159d_F1_prelock_rerun. origin at 48bed01b (git ls-remote 2026-12-09); commits after 48bed01b (the 15.9d close records commit) NOT pushed.** (superseded; was ★ RESUME HERE — LATEST ★)
 
 - NEXT = W4a-T3 lock presentation (ta-r4-W4a-amendment-draft-review-locks-PLAN.md; depends_on
   ta-r4-W3f-15-9d-prelock-review-fixes). The orchestrator presents; no executor writes signoffs or lock values.
