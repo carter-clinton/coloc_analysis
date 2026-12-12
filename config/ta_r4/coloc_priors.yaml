@@ -6,5 +6,5 @@ p12_primary: 5.0e-6
 p12_sensitivity: 1.0e-5
 overlap_min: 0.5
 trim_by_posterior: true
-locked: false
+locked: true
 citation_check: "verify Wallace 2020 p12 recommendation before W4a"

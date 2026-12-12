@@ -19,4 +19,4 @@ seed_base: 20261021
 p12_key: p12_primary
 regions: [9p21_CDKN2A, APOE_19q13, APOL1_22q12, BMI_5q13_3, CXADR_F2RL1_6p21, FTO_16q12, MC4R_18q21,
           PYHIN1_1q23, SH2B3_12q24, SLC2A9_urate]
-locked: false
+locked: true

@@ -34,5 +34,5 @@ partial_rule:
   ci_pos_mcnemar_opposite: HETEROGENEOUS
   ci_neg_mcnemar_ns: HETEROGENEOUS
   ci_neg_mcnemar_opposite: HETEROGENEOUS
-locked: false
+locked: true
 notes: "kappa_cut, n_both_min, the four partial_rule entries and the confirmatory block are Carter's to lock in W4a (D-26); the confirmatory block is the orchestrator's rigor-rule default"
