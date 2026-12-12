@@ -4896,3 +4896,30 @@ Question Q-159DD5 (2026-12-08): Range A's D5 check finds that the allele-frequen
 Carter reply (verbatim, selected option): Keep the approved sentence
 Question as shown to Carter in person (AskUserQuestion, options Hold / Keep the approved sentence / Replace it with the shown wording with the descriptions in options_d5.txt): Q-159DD5: Range A's D5 check finds that the allele-frequency rule also changes 2 (fit, variant) pairs in 1 of the 5 exploratory A3_ukb HLA_6p21 fits (asthma; above the 16,000-variant cap with or without them, so it is skipped as too_many_variants either way). The approved Q-158DISC clause "changing 35 (fit, variant) pairs in 31 of 815 production fits" does not count them. The shown replacement is: "changing 35 (fit, variant) pairs in 31 of the 815 admissible production fits and 2 in 1 of the 5 exploratory A3_ukb HLA_6p21 fits (asthma, above the 16,000-variant cap with or without them); no fit's eligibility under the 16,000-variant cap or its LD-overlap bounds changes;". Should the approved clause stay as approved, or be replaced by this wording?
 ```
+
+## 2026-12-12 — DEC-2026-12-12-ta-r4-prereg-locks: R4 pre-registration lock values (Carter)
+
+- **Checkpoint:** W4a-T3 (checkpoint:human-action). Recorded by `python -m ta_r4.signoff record W4a-T3 --raw-file
+  ../../data/r4/tmp/signoff_W4a-T3.txt --min-date 2026-12-08` (min-date = the last DRAFT commit e0d43f03, so the
+  approval post-dates the approved DRAFT); `signoff verify W4a-T3` exit 0. Sign-off: `signoffs/W4a-T3.yaml`,
+  raw_sha256 dfd499993e90b100c828f2035320602a91c2f81b2b984d306833558d3eb38e1c.
+- **Approved DRAFT:** .planning/amendments/osf-amendment-r4-DRAFT.md sha256
+  ccd8e268fed2a57c13139c1888afbaff5e4c0b1566ad199dc83765efe9628c47 (HEAD 67a641ad).
+- **Confirmatory block:** canonical sha256 9fa410aa411fc2c682a4886dd25ca98d5dfd37f6968ecffc1a0a8860003888d5 (recomputed
+  from config/ta_r4/decision_rules.yaml before the reply), matching the reply.
+- **Values equal the current config:** coloc_priors.yaml p12_primary 5.0e-6; decision_rules.yaml kappa_cut 0.6,
+  n_both_min 10, partial_rule ×4 HETEROGENEOUS. config/ta_r4 stays `locked: false` here; W4b applies the lock.
+- Carter typed the reply in person after being shown the 10 lines filled with the current config values.
+
+```text
+carter-approved 2026-12-12
+p12_primary: 5e-6
+kappa_cut: 0.6
+n_both_min: 10
+partial_rule.ci_pos_mcnemar_ns: HETEROGENEOUS
+partial_rule.ci_pos_mcnemar_opposite: HETEROGENEOUS
+partial_rule.ci_neg_mcnemar_ns: HETEROGENEOUS
+partial_rule.ci_neg_mcnemar_opposite: HETEROGENEOUS
+confirmatory_sha256: 9fa410aa411fc2c682a4886dd25ca98d5dfd37f6968ecffc1a0a8860003888d5
+draft: approved
+```

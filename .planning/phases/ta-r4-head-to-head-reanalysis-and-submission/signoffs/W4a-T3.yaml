@@ -1,0 +1,27 @@
+checkpoint_id: W4a-T3
+raw: |
+  carter-approved 2026-12-12
+  p12_primary: 5e-6
+  kappa_cut: 0.6
+  n_both_min: 10
+  partial_rule.ci_pos_mcnemar_ns: HETEROGENEOUS
+  partial_rule.ci_pos_mcnemar_opposite: HETEROGENEOUS
+  partial_rule.ci_neg_mcnemar_ns: HETEROGENEOUS
+  partial_rule.ci_neg_mcnemar_opposite: HETEROGENEOUS
+  confirmatory_sha256: 9fa410aa411fc2c682a4886dd25ca98d5dfd37f6968ecffc1a0a8860003888d5
+  draft: approved
+raw_sha256: dfd499993e90b100c828f2035320602a91c2f81b2b984d306833558d3eb38e1c
+token_date: '2026-12-12'
+min_date: '2026-12-08'
+extra_required: []
+fields:
+  p12_primary: 5e-6
+  kappa_cut: '0.6'
+  n_both_min: '10'
+  partial_rule.ci_pos_mcnemar_ns: HETEROGENEOUS
+  partial_rule.ci_pos_mcnemar_opposite: HETEROGENEOUS
+  partial_rule.ci_neg_mcnemar_ns: HETEROGENEOUS
+  partial_rule.ci_neg_mcnemar_opposite: HETEROGENEOUS
+  confirmatory_sha256: 9fa410aa411fc2c682a4886dd25ca98d5dfd37f6968ecffc1a0a8860003888d5
+  draft: approved
+recorded_utc: '2026-12-12T17:32:47Z'

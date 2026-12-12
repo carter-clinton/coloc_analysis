@@ -2530,3 +2530,12 @@ No DRAFT mismatch requiring a text change before the review.
 - Push state: origin/m3-W2-aou-deltas at 48bed01b (git ls-remote 2026-12-09, ls_remote_H.txt; moved from Range A's
   f39c4452 by pushes outside the executors); this records commit is not pushed. No fit; config/ta_r4 locked: false,
   n_regions_min 7; DRAFT sha256 ccd8e268…8c47; no push, OSF or lock.
+
+## 2026-12-12 — W4a-T3: Carter's pre-registration lock values recorded
+
+- Reply saved byte-for-byte to data/r4/tmp/signoff_W4a-T3.txt (sha256 dfd49999…8e1c); `signoff record W4a-T3
+  --min-date 2026-12-08` → signoffs/W4a-T3.yaml; `signoff verify W4a-T3` exit 0.
+- Values: p12_primary 5e-6, kappa_cut 0.6, n_both_min 10, partial_rule ×4 HETEROGENEOUS, confirmatory_sha256
+  9fa410aa…88d5, draft approved (DRAFT sha256 ccd8e268…8c47). DECISIONS: DEC-2026-12-12-ta-r4-prereg-locks.
+- Before commit: `git fetch --refetch origin` (Carter approved) repaired 205 missing historical blobs; fsck exit 0.
+- No config change (locked: false stays until W4b); no OSF, no lock, no fire.
