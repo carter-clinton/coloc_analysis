@@ -1,0 +1,11 @@
+checkpoint_id: W4b-T3
+raw: |
+  carter-approved 2026-12-13
+  lock_sha: 76f9181efc48f10925ffed94e0b2fa814fccdefa
+raw_sha256: 36097922ec10f47b9d301f6ac4e650a4d14ec958e3a563fe8aab399475c1577a
+token_date: '2026-12-13'
+min_date: '2026-12-12'
+extra_required: []
+fields:
+  lock_sha: 76f9181efc48f10925ffed94e0b2fa814fccdefa
+recorded_utc: '2026-12-13T22:05:27Z'

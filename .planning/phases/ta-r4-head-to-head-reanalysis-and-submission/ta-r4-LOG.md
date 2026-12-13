@@ -2597,3 +2597,9 @@ No DRAFT mismatch requiring a text change before the review.
   backup) / 1448 deselected / 0 failed; PINS 39 passed (data/r4/tmp/w4b/heavy_w4b_2760841.out).
 - Open: leftover garbage-* dirs in the shared pool (largest ~152k files / 3.4 GB) become deletable 2026-12-15; clean-up pending Carter.
 - NEXT = W4b-T3 (Carter): `carter-approved YYYY-MM-DD` + `lock_sha: 76f9181efc48f10925ffed94e0b2fa814fccdefa`.
+
+### 2026-12-13 — W4b-T3 recorded (Carter; lock_sha 76f9181efc48f10925ffed94e0b2fa814fccdefa)
+
+- Reply (verbatim): `carter-approved 2026-12-13` / `lock_sha: 76f9181efc48f10925ffed94e0b2fa814fccdefa`; raw_sha256
+  36097922ec10f47b9d301f6ac4e650a4d14ec958e3a563fe8aab399475c1577a; lock_sha = R4-LOCK.json. record rc 0, verify rc 0.
+- Gate before commit: `(i) W4b-T3 sign-off untracked` rc 1 (designed). Gate on the committed sign-off: see the next commit / data/r4/tmp/w4b/gate_check_after_W4bT3.txt.

@@ -88,3 +88,16 @@ lock_sha: 76f9181efc48f10925ffed94e0b2fa814fccdefa
 ```
 
 Any other reply means WAIT, and that includes a bare "approved". Once a valid reply arrives, run `signoff record W4b-T3` on the verbatim reply (min_date = 2026-12-12), commit it, and then `r4_lock_gate check --stage production` must exit 0.
+
+## Task 3 (W4b-T3): recorded 2026-12-13
+
+Carter's reply, pasted verbatim (resume payload; saved to data/r4/tmp/signoff_W4b-T3.txt):
+
+```
+carter-approved 2026-12-13
+lock_sha: 76f9181efc48f10925ffed94e0b2fa814fccdefa
+```
+
+raw_sha256 36097922ec10f47b9d301f6ac4e650a4d14ec958e3a563fe8aab399475c1577a. parse_signoff (min_date 2026-12-12) valid; lock_sha equals R4-LOCK.json.
+`signoff record W4b-T3` rc 0; `signoff verify W4b-T3` rc 0. Before the commit the gate refused with `(i) W4b-T3 sign-off untracked` (rc 1), as designed;
+the gate result on the committed sign-off is in the LOG.
