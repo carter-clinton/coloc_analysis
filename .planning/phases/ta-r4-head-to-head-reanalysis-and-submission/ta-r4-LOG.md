@@ -2581,3 +2581,19 @@ No DRAFT mismatch requiring a text change before the review.
 - `r4_lock_gate check --stage production`: `LockGateError: (i) W4b-T3 sign-off absent:
   .planning/phases/ta-r4-head-to-head-reanalysis-and-submission/signoffs/W4b-T3.yaml`, rc 1. Gate CLOSED at hand-off.
 - HEAVY / FULL owed (orchestrator, Slurm). NEXT = W4b-T3 (Carter).
+
+### 2026-12-13 — W4b HEAVY: import-isolation hang diagnosed and fixed; HEAVY clean (08d0fb72; no push)
+
+- HEAVY in Slurm 2752426 (and its FULL stage) and 2756007 failed only in tests/ta_r4/test_import_isolation.py::test_m3_conftest_import_still_works
+  (subprocess timeout 300 s). Cause, not W4b: TMPDIR=/share/clintonlab/ckclinto/tmp (/etc/profile.d/hpc.sh) is one GPFS pytest pool
+  for every session; the nested child pytest's exit-time cleanup_numbered_dir (pytest 9.0.3) deleted earlier sessions' dirs
+  (garbage-* lock pids = the killed children's pids). Junit time of this test: 52.554 s (15.9d r2) → 91.705 s (W4b r2) → timeout.
+  Lock gate, job_guard and FINAL never run pytest: no production impact. Debug: .planning/debug/w4b-heavy-import-isolation-hang.md.
+- ORCHESTRATOR RULING 4 (chain mode; test-only): commit 08d0fb72 gives the child its own `--basetemp`. Seeded pool (30,000 files):
+  RED 185.24 s, GREEN 2.30 s (data/r4/tmp/w4b/isofix/{red,green}.txt). Latent, not changed: tests/m3/test_fire_runbook_pins.py:309
+  runs a nested pytest with no timeout.
+- HEAVY + PINS on 08d0fb72, node-local TMPDIR (data/r4/tmp/w4b/close_w4b_heavy.sh, Slurm 2760841, c021n01, 2:03:37, exit 0:0),
+  `--deselect test_signoffs.py::test_real_repo[check_lock_record]`: HEAVY 412 passed / 5 skipped (expected W5a/W5b + untabixed
+  backup) / 1448 deselected / 0 failed; PINS 39 passed (data/r4/tmp/w4b/heavy_w4b_2760841.out).
+- Open: leftover garbage-* dirs in the shared pool (largest ~152k files / 3.4 GB) become deletable 2026-12-15; clean-up pending Carter.
+- NEXT = W4b-T3 (Carter): `carter-approved YYYY-MM-DD` + `lock_sha: 76f9181efc48f10925ffed94e0b2fa814fccdefa`.
