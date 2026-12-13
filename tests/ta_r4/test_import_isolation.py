@@ -23,12 +23,15 @@ def test_source_modules_resolve():
 
 
 @pytest.mark.r4_heavy  # 68.7 s on 2026-11-04 (QUICK 150.5 s > 120 s budget)
-def test_m3_conftest_import_still_works():
+def test_m3_conftest_import_still_works(tmp_path):
     probe = "tests/m3/test_ld_npz_to_rds.py::test_bm_to_npz_omitted_allele_freq_is_all_nan_and_warns"
     r4 = "tests/ta_r4/test_storage_on_rs1.py::test_check_function_rejects_share_target"
-    for order in ((r4, probe), (probe, r4)):
+    for i, order in enumerate(((r4, probe), (probe, r4))):
+        # own --basetemp: the child skips pytest's numbered-dir cleanup of the shared GPFS pool at exit,
+        # which deleted earlier sessions' temp dirs and ran past the timeout (W4b, Slurm 2752426/2756007)
         res = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", *order],
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider",
+             "--basetemp", str(tmp_path / f"child{i}"), *order],
             cwd=REPO_ROOT, capture_output=True, text=True, timeout=300,
         )
         assert res.returncode == 0, res.stdout[-3000:] + res.stderr[-2000:]
