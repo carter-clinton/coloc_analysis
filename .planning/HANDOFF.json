@@ -1,7 +1,7 @@
 {
  "status_PRIOR_2026_11_26": "W3f 15.7j COMPLETE 2026-11-25 (99ab219d review + records commit); 15.8 planned (W3f157_* items); W4a depends_on left for 15.8f; decision_rules.yaml locked: false; nothing pushed (last push 892c4443).",
  "version": "1.0",
- "timestamp": "2026-12-04T09:16:00-05:00",
+ "timestamp": "2026-12-14T09:15:00-05:00",
  "phase": "ta-r4",
  "phase_name": "ta-r4-head-to-head-reanalysis-and-submission",
  "phase_dir": ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission",
@@ -622,12 +622,14 @@
  "resume_entry_point_PRIOR_2026_11_09": "Resume session b1f97279 (inside tmux on login01): `claude --resume b1f97279-8c68-4ff1-82f1-7f863029cf07`, then: you were interrupted mid-15.5 at the asthma.EUR build check; continue. Fallback (fresh session): /gsd-execute-phase ta-r4-head-to-head-reanalysis-and-submission -> 15.5, reusing the WIP in ta_r4_w3f_15_5_in_progress after verifying it.",
  "timestamp_reason_2026_11_17": "session c8312220 close: 15.5a planned/checked/committed; executor mid-Task 1",
  "headline_PRE_W4a_prelock": "ta-r4 W3f 15.9c CLOSED 2026-12-06: QTL none statuses (qtl_susie_failed, qtl_dataset_invalid, too_few_snps) measured before any fit and disclosed in DRAFT (l) in Carter's approved wording (Q-159C 'it stays none', Q-159CWORD 'Approve as written'); single FULL 3,200 = 3,147 P / 53 S / 0 F reconciled per id vs full_15_9.xml. NEXT = W4a-T3 lock presentation. origin at 3cbf8d6d; commits after 3cbf8d6d not pushed",
- "headline": "15.9d COMPLETE 2026-12-09: pre-lock review F1–F3 fixed in code, D1–D4 and D6 disclosed (Q-159DWORD), D5 kept (Q-159DD5); FULL reconciled; NEXT = W4a-T3 lock presentation (W4a depends_on 15.9d). OPEN: W3f159d_F1_prelock_rerun (later plan).",
+ "headline_PRE_W4b": "15.9d COMPLETE 2026-12-09: pre-lock review F1–F3 fixed in code, D1–D4 and D6 disclosed (Q-159DWORD), D5 kept (Q-159DD5); FULL reconciled; NEXT = W4a-T3 lock presentation (W4a depends_on 15.9d). OPEN: W3f159d_F1_prelock_rerun (later plan).",
+ "headline": "W4b COMPLETE 2026-12-13: analysis locked in commit A 76f9181efc48f10925ffed94e0b2fa814fccdefa (W4a-T3 values); R4-LOCK.json + FINAL + PUBLIC committed (e4e463fa); Carter's W4b-T3 recorded (2c871a6b, raw_sha256 36097922…577a); r4_lock_gate check --stage production rc 0 (lock gate OK). Pushed: origin = 2c871a6b. NEXT = W5a EUR production fits, on Carter's explicit go only. OPEN: W3f159d_F1_prelock_rerun (later plan); optional OSF upload of PUBLIC (Carter).",
  "headline_PRE_15_9c": "15.9c executing; see data/r4/tmp/w3f/q159c/progress_15_9c.tsv",
  "headline_PRE_15_9c_A": "ta-r4 W3f 15.9 + 15.9b CLOSED 2026-12-04 (records da5c19e2, PUSHED to origin 2026-12-04 on Carter's direct request). 15.9c: Carter decided Q-159C 'it stays none' (qtl_susie_failed stays method none); plan DRAFTED, plan-check NOT yet run. Then W4a-T3 lock presentation.",
  "headline_PRIOR_2026_11_25": "ta-r4 W3f 15.7h2: exact credible-set purity on the scored matrix (Carter Q-PURITY A), k2d identity panels skip mapping + 56G (Q-MEMK2D), asthma DROPPED from the region-contribution proxy (Carter 2026-11-22: legacy catalog carries superseded GRCh38 asthma positions -> corrected-asthma repro fits mix builds). Production variants_r4 verified GRCh37 in 31/31 regions (Slurm 2039532, manifests/w3f_157h2_build_check.tsv). 12 asthma pilot fits (24 files) ran = pre-lock pilot fits for 15.7i. Next 15.7i -> 15.7j, chain stops before W4a-T3.",
  "status_PRE_W4a_prelock": "15.9c COMPLETE 2026-12-06 (Range F); NEXT W4a-T3 lock presentation; origin at 3cbf8d6d, commits after it not pushed; config/ta_r4 locked: false; n_regions_min 7",
- "status": "15.9d complete (ta-r4-W3f-15-9d-prelock-review-fixes-SUMMARY.md); the 9 W4aPL rows resolved; one OPEN item for a later plan: W3f159d_F1_prelock_rerun; no push, OSF, lock or production fire",
+ "status_PRE_W4b": "15.9d complete (ta-r4-W3f-15-9d-prelock-review-fixes-SUMMARY.md); the 9 W4aPL rows resolved; one OPEN item for a later plan: W3f159d_F1_prelock_rerun; no push, OSF, lock or production fire",
+ "status": "W4b complete (ta-r4-W4b-amendment-final-and-posting-gate-SUMMARY.md); lock gate OPEN on the committed lock record + W4b-T3; HEAVY clean on 08d0fb72 (Slurm 2760841); nothing fired, nothing posted to OSF; next W5a needs Carter's go",
  "status_PRE_15_9c": "15.9c executing; progress in data/r4/tmp/w3f/q159c/progress_15_9c.tsv (Range A done)",
  "status_PRE_15_9c_A": "15.9b COMPLETE and pushed; 15.9c plan drafted (unchecked); NEXT plan-check 15.9c",
  "status_PRIOR_2026_11_25": "W3f 15.7h2 IN CLOSE: Task 1-2 committed (688a6220 DEC 1d, 4f3d692a tests, dd5eb803 manifest + build check + proxy without asthma); FULL Slurm 2039942 (close_15_7h2) RUNNING since ~18:20, ~2 h; executor subagent of session c8312220 will reconcile per id vs full_15_7h.xml (target 2,691 = 2,638P/53S/0F) and write LOG/STATE/PLAN-INDEX/SUMMARY. 12 commits ahead of origin (last push 892c4443). Slurm survives a disconnect; the executor does NOT.",
@@ -1184,5 +1186,6 @@
   "15.9d executing: resume at the first range missing from data/r4/tmp/w3f/q159d/progress_15_9d.tsv",
   "decision_rules.yaml / coloc_priors.yaml / simulation.yaml locked: false; n_regions_min 7; no fit, no OSF, no lock, no push without Carter's word."
  ],
- "suite_baselines_ta_r4_latest_PRE_15_9d": "FULL 3200/3147/53/0 at W3f 15.9c (Range E; Slurm 2356553, cascadelake c026n01, HEAD a660de53, 4:08:24, MaxRSS ~100.2 GiB of 160G, data/r4/tmp/w3f/q159c/full_15_9c.xml; QUICK 1299 P / 2 S, HEAVY 400 P / 5 S, PINS 39 P); reconciled per id vs data/r4/tmp/w3f/q159/full_15_9.xml: 2997 + 203 new (ledger_15_9c.tsv = ledger_B 202 + ledger_D2 1), 0 removed, 0 renames, 0 declared, 0 redeclared; check_15_9c.py CHECK PASS (reconcile_15_9c.txt; checker NCs check_nc_15_9c.txt); diff scope SCOPE OK (diff_scope_15_9c.txt)"
+ "suite_baselines_ta_r4_latest_PRE_15_9d": "FULL 3200/3147/53/0 at W3f 15.9c (Range E; Slurm 2356553, cascadelake c026n01, HEAD a660de53, 4:08:24, MaxRSS ~100.2 GiB of 160G, data/r4/tmp/w3f/q159c/full_15_9c.xml; QUICK 1299 P / 2 S, HEAVY 400 P / 5 S, PINS 39 P); reconciled per id vs data/r4/tmp/w3f/q159/full_15_9.xml: 2997 + 203 new (ledger_15_9c.tsv = ledger_B 202 + ledger_D2 1), 0 removed, 0 renames, 0 declared, 0 redeclared; check_15_9c.py CHECK PASS (reconcile_15_9c.txt; checker NCs check_nc_15_9c.txt); diff scope SCOPE OK (diff_scope_15_9c.txt)",
+ "timestamp_reason_2026_12_14": "W4b close: W4b-T3 recorded, lock gate open, pushed through 2c871a6b; shared pytest pool cleaned (Carter OK 2026-12-14)"
 }

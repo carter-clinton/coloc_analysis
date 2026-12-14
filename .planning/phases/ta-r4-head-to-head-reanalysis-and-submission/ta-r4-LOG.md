@@ -2603,3 +2603,10 @@ No DRAFT mismatch requiring a text change before the review.
 - Reply (verbatim): `carter-approved 2026-12-13` / `lock_sha: 76f9181efc48f10925ffed94e0b2fa814fccdefa`; raw_sha256
   36097922ec10f47b9d301f6ac4e650a4d14ec958e3a563fe8aab399475c1577a; lock_sha = R4-LOCK.json. record rc 0, verify rc 0.
 - Gate before commit: `(i) W4b-T3 sign-off untracked` rc 1 (designed). Gate on the committed sign-off: see the next commit / data/r4/tmp/w4b/gate_check_after_W4bT3.txt.
+
+### 2026-12-14 — W4b close: gate open, pushed, shared pytest pool cleaned
+
+- Gate on the committed W4b-T3 (2c871a6b): `lock gate OK (offline, stage=production)` rc 0. test_signoffs + test_lock_gate (check_lock_record
+  included): 80 passed / 0 skipped / 0 failed. Pushed 08d0fb72, 004d1ed4, 2c871a6b on Carter's word (origin = 2c871a6b; fsck 0 before push).
+- Shared pool /share/clintonlab/ckclinto/tmp/pytest-of-ckclinto cleaned on Carter's OK: garbage-* ×4 and pytest-3343/3345/3347/3372 removed
+  (no jobs or pytest running; rm 11m06s, rc 0); pytest-3375–3377 kept. STATE / HANDOFF / PLAN-INDEX updated. NEXT = W5a on Carter's go.

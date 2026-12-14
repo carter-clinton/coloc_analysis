@@ -26,7 +26,25 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-12 — **TRACK A ta-r4: W4b Tasks 1–2 DONE. Locks applied in commit A 76f9181efc48f10925ffed94e0b2fa814fccdefa (three configs, locked: true; values = W4a-T3); R4-LOCK.json + FINAL + PUBLIC committed (commit B); production gate CLOSED ('(i) W4b-T3'). NEXT = W4b-T3 lock checkpoint for Carter (in person). Nothing pushed past 9df57e2d.** (★ RESUME HERE — LATEST ★)
+## 2026-12-14 — **TRACK A ta-r4: W4b COMPLETE. Analysis locked in commit A 76f9181efc48f10925ffed94e0b2fa814fccdefa; Carter's W4b-T3 recorded (2c871a6b); `r4_lock_gate check --stage production` rc 0 (lock gate OK). origin = 2c871a6b (pushed 2026-12-14 on Carter's word). NEXT = W5a EUR production fits, on Carter's explicit go only.** (★ RESUME HERE — LATEST ★)
+
+- W4b-T3: Carter's reply (verbatim) `carter-approved 2026-12-13` / `lock_sha: 76f9181efc48f10925ffed94e0b2fa814fccdefa`, saved at
+  data/r4/tmp/signoff_W4b-T3.txt, raw_sha256 36097922ec10f47b9d301f6ac4e650a4d14ec958e3a563fe8aab399475c1577a; lock_sha = R4-LOCK.json;
+  record / verify rc 0; gate refused the untracked sign-off (designed), then rc 0 once committed (data/r4/tmp/w4b/gate_check_after_W4bT3.txt).
+  test_signoffs + test_lock_gate with check_lock_record NOT deselected: 80 passed / 0 skipped / 0 failed.
+- HEAVY: Slurm 2752426 / 2756007 failures were test_import_isolation timing out on pytest's numbered-dir cleanup of the shared GPFS pool
+  (TMPDIR=/share/clintonlab/ckclinto/tmp), not W4b. Fixed test-only in 08d0fb72 (child `--basetemp`; RULING 4). HEAVY + PINS on 08d0fb72
+  with node-local TMPDIR (Slurm 2760841): 412 P / 5 S / 0 F; PINS 39 P. Debug: .planning/debug/w4b-heavy-import-isolation-hang.md.
+- Shared pool cleaned 2026-12-14 (Carter OK): garbage-* ×4 and pytest-3343/3345/3347/3372 deleted (11 min); pytest-3375–3377 kept.
+  Close scripts should use a node-local TMPDIR (data/r4/tmp/w4b/close_w4b_heavy.sh pattern). Latent: tests/m3/test_fire_runbook_pins.py:309
+  runs a nested pytest with no timeout.
+- Commits since the last block: 08d0fb72, 004d1ed4, 2c871a6b (all pushed).
+- NEXT = W5a (ta-r4-W5a-eur-production-fits-PLAN.md): a production fire — never without Carter's explicit go; every fire diffs the analysis
+  paths against commit A. Optional, Carter only: upload PUBLIC (sha256 827cdfe3…5331b) to osf.io/az52u and record the URL in .planning/osf_deviations.md.
+- OPEN carried: W3f159d_F1_prelock_rerun (31 affected + 4 not-measurable pre-lock fits at about 32 GB; revisit the pilot "not re-run" sentence).
+  No OSF post, no fire.
+
+## (SUPERSEDED 2026-12-14 by the block above) 2026-12-12 — **TRACK A ta-r4: W4b Tasks 1–2 DONE. Locks applied in commit A 76f9181efc48f10925ffed94e0b2fa814fccdefa (three configs, locked: true; values = W4a-T3); R4-LOCK.json + FINAL + PUBLIC committed (commit B); production gate CLOSED ('(i) W4b-T3'). NEXT = W4b-T3 lock checkpoint for Carter (in person). Nothing pushed past 9df57e2d.** (superseded; was ★ RESUME HERE — LATEST ★)
 
 - NEXT = W4b Task 3 (checkpoint:human-action, ta-r4-W4b-amendment-final-and-posting-gate-PLAN.md): Carter checks
   `git show --stat 76f9181efc48f10925ffed94e0b2fa814fccdefa` and replies, first line exactly `carter-approved YYYY-MM-DD`, second line
