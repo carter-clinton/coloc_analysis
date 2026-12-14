@@ -2610,3 +2610,21 @@ No DRAFT mismatch requiring a text change before the review.
   included): 80 passed / 0 skipped / 0 failed. Pushed 08d0fb72, 004d1ed4, 2c871a6b on Carter's word (origin = 2c871a6b; fsck 0 before push).
 - Shared pool /share/clintonlab/ckclinto/tmp/pytest-of-ckclinto cleaned on Carter's OK: garbage-* ×4 and pytest-3343/3345/3347/3372 removed
   (no jobs or pytest running; rm 11m06s, rc 0); pytest-3375–3377 kept. STATE / HANDOFF / PLAN-INDEX updated. NEXT = W5a on Carter's go.
+
+### 2026-12-14 — W5a Task 1: pre-fire checks; DAG-staleness deviation fixed by timestamp/metadata only (Carter: option 1)
+
+- Carter in person 2026-12-14: "Yes, Let's proceed with the analysis." (go for W5a). Gate `lock gate OK (offline, stage=production)` rc 0;
+  `signoff verify W4b-T3` rc 0. `git diff --stat 76f9181efc48f10925ffed94e0b2fa814fccdefa HEAD -- <31 LOCKED_PATHS>`: empty (run_aggregation.py,
+  estimands.py, branch_classifier.py, coloc_coverage.py covered via src/python/ta_r4). Commits cited by FINAL: 107, all ancestors of HEAD.
+  B3 probe `bin/r4_fire.sh production A3_1kg -n r4_gate_probe` rc 0. test_lock_gate + test_signoffs 80 passed.
+- Targets: the fit JSONs of config/ta_r4/expected_fits.tsv per arm (EUR); ta_r4_finemap.smk has no target function (plan text).
+- DEVIATION (STOP, presented to Carter): dry-run 1 scheduled, besides the fits (145/145/150/145/145), rebuilds of pinned inputs:
+  r4_catalog_raw/unique 21–22 per arm (reason: config/ta_r4/regions_r4.csv mtime 2026-11-21, 15.7h, newer than the catalogs),
+  r4_identity_payload 29, r4_panel_ukb_native 30, r4_panel_ukb_isect 29 ("software environment definition has changed": built before the
+  2026-11-26 BLAS pin). Every such file matched its pin: catalogs raw/final/dropped 93/93 (catalogs_r4_fixed_point.tsv), panels identity 29,
+  ukb337k 30, ukb337k_isect 29, 1kg_isect 29. Carter chose option 1 (mark current, no rebuild).
+- Fix applied (no content change): regions_r4.csv mtime set to 2026-11-18 00:43:00 (content = lock commit; chosen over touching the
+  catalogs, which would have staled the 2026-11-19 UKB panels built from them); `snakemake --cleanup-metadata` (direct snakemake, same
+  committed configfiles; r4_fire.sh refuses the flag) on 236 outputs of the env-triggered jobs (.snakemake/metadata 2493 → 2287; 89 of them
+  are unpinned data/r4/ld/work/ukb337k stats side files, not fit inputs). Before-mtimes: data/r4/tmp/w5a/mtimes_before.tsv.
+- After: dry-runs = r4_run_finemap only, 145/145/150/145/145, rc 0; 210 pins re-checked, all match; gate rc 0. Records: data/r4/tmp/w5a/.
