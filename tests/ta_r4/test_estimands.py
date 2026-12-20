@@ -389,6 +389,21 @@ def test_status_draft_when_gate_fails(fixture_repo):
 
 
 def test_status_draft_for_the_real_repo():
+    """The real repo is DRAFT until the lock opens and FINAL after (W4b-T3 committed 2c871a6b).
+
+    Test id kept (PLAN-INDEX §C: no removed ids). The expectation is derived from the three lockable
+    configs and the production lock gate, not typed; the fixture tests above cover each DRAFT cause.
+    """
+    from ta_r4 import r4_lock_gate as gate
     from ta_r4.estimands import output_status
 
-    assert output_status(REPO_ROOT) == "DRAFT"
+    locked = all((yaml.safe_load((REPO_ROOT / f"config/ta_r4/{n}.yaml").read_text()) or {}).get("locked") is True
+                 for n in gate.LOCKABLE)
+    gate._clear_cache()
+    try:
+        gate.check_lock_gate(REPO_ROOT, "production")
+        gate_ok = True
+    except gate.LockGateError:
+        gate_ok = False
+    assert locked and gate_ok, "the lock is open since 2c871a6b; a closed gate here is a regression"
+    assert output_status(REPO_ROOT) == "FINAL"
