@@ -26,7 +26,19 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-14 — **TRACK A ta-r4: W4b COMPLETE. Analysis locked in commit A 76f9181efc48f10925ffed94e0b2fa814fccdefa; Carter's W4b-T3 recorded (2c871a6b); `r4_lock_gate check --stage production` rc 0 (lock gate OK). origin = 2c871a6b (pushed 2026-12-14 on Carter's word). NEXT = W5a EUR production fits, on Carter's explicit go only.** (★ RESUME HERE — LATEST ★)
+## 2026-12-20 — **TRACK A ta-r4: W5a COMPLETE. 724 of 730 EUR production fits exist and validate; 6 refusals recorded as D-13 status rows (no re-run, no coloc row, disclosed in Methods). Live gates 60 passed / 0 skipped (no identity fallback; matched variant sets identical). NEXT = W5b EUR production coloc, on Carter's explicit go only.** (★ RESUME HERE — LATEST ★)
+
+- Fire 2026-12-14 10:16 → 2026-12-15 04:00 from 9c76a4fc, lock gate OK. Manifests: manifests/fits_production_EUR_status.tsv (730 rows) and
+  fits_production_EUR_sha256.tsv (2172 = 3 × 724). Per-arm counts and reconciliation: W5a SUMMARY and LOG 2026-12-15.
+- Refused (frozen-script refusals, D-13): bmi.EUR.NC_RH in all 5 arms (LD_DECLARED_REJECTED, overlap 4 < min_use 10);
+  asthma.EUR.HLA_6p21 A3_ukb, exploratory (DUPLICATE_ALLELE_KEYS). Carter 2026-12-18: record, do not re-run; time limit unchanged (max fit 25.4 min).
+- Infrastructure re-run once: 5 A3_ukb fits that hung after completing (TIMEOUT); re-run Slurm 2807160–2807164, all OK.
+- §C: Slurm 2919155: HEAVY 414 P / 3 S / 0 F, PINS 39 P, FULL 3309 P / 49 S / 1 F. The failure was test_status_draft_for_the_real_repo (expected DRAFT;
+  FINAL since the lock opened); fixed test-only in 0427ea32 (Carter option 1); QUICK re-run in the LOG.
+- OPEN carried: W3f159d_F1_prelock_rerun; latent tests/m3/test_fire_runbook_pins.py:309 nested pytest with no timeout; Methods text for the 6 refusals.
+  Optional, Carter only: OSF upload of PUBLIC. No OSF post.
+
+## (SUPERSEDED 2026-12-20 by the block above) 2026-12-14 — **TRACK A ta-r4: W4b COMPLETE. Analysis locked in commit A 76f9181efc48f10925ffed94e0b2fa814fccdefa; Carter's W4b-T3 recorded (2c871a6b); `r4_lock_gate check --stage production` rc 0 (lock gate OK). origin = 2c871a6b (pushed 2026-12-14 on Carter's word). NEXT = W5a EUR production fits, on Carter's explicit go only.** (superseded; was ★ RESUME HERE — LATEST ★)
 
 - W4b-T3: Carter's reply (verbatim) `carter-approved 2026-12-13` / `lock_sha: 76f9181efc48f10925ffed94e0b2fa814fccdefa`, saved at
   data/r4/tmp/signoff_W4b-T3.txt, raw_sha256 36097922ec10f47b9d301f6ac4e650a4d14ec958e3a563fe8aab399475c1577a; lock_sha = R4-LOCK.json;

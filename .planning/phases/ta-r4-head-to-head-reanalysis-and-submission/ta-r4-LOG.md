@@ -2628,3 +2628,60 @@ No DRAFT mismatch requiring a text change before the review.
   committed configfiles; r4_fire.sh refuses the flag) on 236 outputs of the env-triggered jobs (.snakemake/metadata 2493 → 2287; 89 of them
   are unpinned data/r4/ld/work/ukb337k stats side files, not fit inputs). Before-mtimes: data/r4/tmp/w5a/mtimes_before.tsv.
 - After: dry-runs = r4_run_finemap only, 145/145/150/145/145, rc 0; 210 pins re-checked, all match; gate rc 0. Records: data/r4/tmp/w5a/.
+
+### 2026-12-15 — W5a Task 2: production fire (5 EUR arms) — 724 of 730 fits; 6 D-13 refusals; 5 infrastructure re-runs
+
+- Fire driver data/r4/tmp/w5a/fire_w5a.sh from HEAD 9c76a4fc (lock gate OK each arm), 2026-12-14 10:16 → 2026-12-15 04:00, arms in order
+  A3_1kg, A2_identity, A3_ukb, A3_ukb_isect, A3_1kg_isect; `--jobs 200`; logs data/r4/logs/fire_<arm>.log. Queue-bound (cascadelake
+  69 of 104 nodes down); Carter 2026-12-14 kept the job settings unchanged ("option 1"). Fit runtimes (724 COMPLETED): p99 17.4 min, max 25.4 min.
+- 11 failed jobs, classified from the Slurm .err logs:
+  - D-13, data refusal, NOT re-run: bmi.EUR.NC_RH in all 5 arms (Slurm 2787223 A3_1kg, 2793206 A2_identity, 2797000 A3_ukb,
+    2801255 A3_ukb_isect, 2804238 A3_1kg_isect): `LD_DECLARED_REJECTED: reason=overlap_below_min_use overlap=4 coverage=0.667`
+    (min_ld_overlap 50, min_ld_coverage 0.5, min_ld_min_use 10). bmi EUR has 6 usable variants in the NC_RH window, 4 in every
+    panel; the eligibility table had this key `eligible=true method=bound` (not measured), and the 15.8f4 min-LD measurement covered
+    only the 119 keys the EAF-QC rule changed. asthma.EUR.HLA_6p21 A3_ukb (exploratory; Slurm 2797032): `DUPLICATE_ALLELE_KEYS:
+    n_dup_rows=5 of 29148` (--require-unique-allele-key true). No fit, no RDS, no receipt for these 6.
+  - Infrastructure, re-run once and recorded: A3_ukb hypertension.PYHIN1_1q23, t2d.NC_SLC24A5, asthma.NC_NULL_04,
+    asthma.NC_NULL_06, asthma.BMI_5q13_3 (Slurm 2797007, 2797010, 2797012, 2797019, 2797018). Each finished its work in ~7 min
+    (validator violations=0, `job guard done`, inner "1 of 1 steps (100%) done" at 18:48–18:50 on 4 nodes) and then never exited;
+    Slurm TIMEOUT at 180 min, Snakemake removed the outputs. Re-run 2026-12-15 04:01–04:17 from 9c76a4fc after a dry-run listing
+    exactly these 5 jobs (data/r4/tmp/w5a/rerun_infra_dryrun.txt), Slurm 2807160–2807164: all COMPLETED (1.2–7.9 min), violations=0,
+    3 files each (log data/r4/logs/fire_A3_ukb_rerun_infra.log).
+- Carter 2026-12-18 ("Proceed with your recommendations"): the 6 refusals are recorded as status rows (ld_declared_rejected ×5,
+  duplicate_allele_keys_rejected ×1) with reason / overlap / coverage parsed from the .err line; D-13 events; no coloc row;
+  disclosed in Methods. Slurm time limit: NOT changed. The measured max fit runtime (25.4 min) is far under 180 min, and the 5
+  timeouts were post-completion hangs, which a longer limit would only prolong; recorded here instead of a profile edit.
+- Manifests (data/r4/tmp/w5a/write_manifests.py, sha256 9ee8303c…): fits_production_EUR_status.tsv (sha256 c300b85e…) 730 rows;
+  fits_production_EUR_sha256.tsv (sha256 1a246ba7…) 2172 rows. Reconciliation: 730 = 145×4 + 150; 730 = 724 with all three files
+  (JSON + fit.rds + ld_receipt; the 5 too_many_variants early exits also write all three) + 6 refusals with none; 2172 = 3 × 724;
+  0 duplicate paths.
+- Per-arm status counts (sum = arm total):
+  A3_1kg ok 142 / non_converged 2 / ld_declared_rejected 1 = 145; A2_identity ok 144 / ld_declared_rejected 1 = 145;
+  A3_ukb ok 141 / non_converged 2 / too_many_variants 5 / ld_declared_rejected 1 / duplicate_allele_keys_rejected 1 = 150;
+  A3_ukb_isect ok 142 / non_converged 2 / ld_declared_rejected 1 = 145; A3_1kg_isect ok 142 / non_converged 2 / ld_declared_rejected 1 = 145.
+  no_variants 0 in every arm. non_converged = bmi and t2d at FTO_16q12 in each real-LD arm. 131 of the 719 fitted have ≥ 1 CS.
+- Post-fire dry-run per arm (data/r4/tmp/w5a/final_dryrun_<arm>.txt): only the refused fits remain scheduled (1 per arm, 2 in A3_ukb:
+  bmi.EUR.NC_RH + asthma.EUR.HLA_6p21), so "Nothing to be done" cannot hold for those arms by construction.
+
+### 2026-12-18 — W5a Task 3: live gates on the production outputs
+
+- `pytest tests/ta_r4/test_no_silent_identity.py tests/ta_r4/test_arm_variant_sets_identical.py -q -rs`: 60 passed, 0 skipped
+  (data/r4/tmp/w5a/live_gates.txt). Both live gates RAN: no silent identity fallback; matched arms have identical retained variant sets
+  on every common (trait, region). The refused bmi.EUR.NC_RH is absent from both arms of every matched pair, so no pair is one-sided. No D-01 breach.
+- D-24: the 5 HLA_6p21 A3_ukb fits are exploratory (expected_fits.tsv exploratory=true) and produce no coloc row: HLA_6p21 has no
+  admissible panel in the head-to-head arms, so only the UKB-tile row is reported, and only as exploratory. Their statuses: bmi ok (7 CS),
+  hypertension ok (7 CS), stroke ok (0 CS), t2d too_many_variants, asthma duplicate_allele_keys_rejected.
+
+### 2026-12-20 — W5a close (§C): one stale real-repo test fixed test-only; QUICK clean
+
+- §C on 9c76a4fc, node-local TMPDIR (data/r4/tmp/w5a/close_w5a.sh, Slurm 2919155, c010n04, 4:31:28, exit 0:0;
+  data/r4/tmp/w5a/close_w5a_2919155.out): QUICK 1447 P / 1 F (17m46s); HEAVY 414 P / 3 S (2 W5b-enabled coloc gates + untabixed
+  AFR backup) / 0 F (1h51m); PINS 39 P; FULL 3309 P / 49 S / 1 F (2h22m). check_lock_record not deselected (lock open).
+- The 1 failure (QUICK and FULL): tests/ta_r4/test_estimands.py::test_status_draft_for_the_real_repo asserted output_status = DRAFT,
+  which held only before W4b-T3 (2c871a6b) opened the lock; it is now FINAL (correct). STOP-and-report (§C outcome change); Carter
+  2026-12-20 option 1: test-only fix, own commit 0427ea32 (requires the lockable configs locked + the production gate passing, then FINAL;
+  test id kept).
+- QUICK on 0427ea32 (data/r4/tmp/w5a/quick_w5a.sh, Slurm 2973242, c016n02): 1448 passed / 0 skipped / 0 failed, 417 deselected, wall 19m25s
+  (over the 120 s QUICK target, as in recent waves; not re-marked here).
+- Close commit stages the two manifests, this LOG, the W5a SUMMARY, STATE.md and PLAN-INDEX; pushed with 0427ea32 on Carter's word
+  ("Push updated commits", 2026-12-18). NEXT = W5b EUR production coloc, on Carter's explicit go only.
