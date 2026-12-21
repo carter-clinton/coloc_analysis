@@ -36,12 +36,40 @@ def coloc_result_docs(root):
     return docs, problems
 
 
+#: none_reason classes after which a failed fallback keeps its fallback_reason (run_coloc_pair_r4.R zero-CS branch).
+FALLBACK_FAILED = ("no_shared_variants", "coloc_abf_error")
+
+
+def none_violations(d):
+    """Method none (N8, 15.9 R9; amendment FINAL (d), (k)) is a labelled outcome, not a mislabelled fallback:
+    a none_reason whose class is in estimands.NONE_REASONS, null PPs, fit_early_exit sides in EARLY_EXIT or NA,
+    and a fallback_reason only after a failed fallback."""
+    from ta_r4.estimands import EARLY_EXIT, NONE_REASONS
+    out = []
+    reason = d.get("none_reason")
+    cls, _, detail = (reason or "").partition(":")
+    if cls not in NONE_REASONS:
+        out.append(f"method none with none_reason {reason!r}")
+    if cls == "fit_early_exit" and not all(s in EARLY_EXIT or s == "NA" for s in detail.split("|")):
+        out.append(f"fit_early_exit sides {detail!r} not in {EARLY_EXIT} or NA")
+    if any(d.get(k) is not None for k in PP):
+        out.append("method none with a non-null PP")
+    if d.get("fallback_reason") is not None and cls not in FALLBACK_FAILED:
+        out.append(f"fallback_reason on method none ({cls})")
+    if cls in FALLBACK_FAILED and not d.get("fallback_reason"):
+        out.append(f"{cls} without the fallback_reason of the failed fallback")
+    return out
+
+
 def fallback_violations(docs):
     out = []
     for f, d in docs:
         m = d.get("method")
-        if m not in METHODS:
+        if m not in METHODS | {"none"}:
             out.append(f"{f}: method {m!r}")
+        if m == "none":
+            out.extend(f"{f}: {v}" for v in none_violations(d))
+            continue
         if m == "coloc_susie" and (d.get("n_cs_a") == 0 or d.get("n_cs_b") == 0):
             out.append(f"{f}: coloc_susie with n_cs_a={d.get('n_cs_a')} n_cs_b={d.get('n_cs_b')}")
         if m == "fallback_abf" and not d.get("fallback_reason"):
@@ -113,12 +141,32 @@ def test_gate_does_not_read_repro_tree(tmp_path):
     ({"method": "fallback_abf", "n_cs_a": 2, "n_cs_b": 0, "fallback_reason": None}, "without fallback_reason"),
     ({"method": "coloc.abf"}, "method 'coloc.abf'"),
     ({**GOOD, "fallback_reason": "n_cs_b==0"}, "fallback_reason on coloc_susie"),
+    ({"method": "none", "none_reason": None}, "method none with none_reason None"),
+    ({"method": "none", "none_reason": "n_cs_b==0"}, "method none with none_reason 'n_cs_b==0'"),
+    ({"method": "none", "none_reason": "fit_early_exit:converged|NA"}, "fit_early_exit sides 'converged|NA'"),
+    ({"method": "none", "none_reason": "coloc_susie_no_finite_h4", "pp_h4": 0.9}, "method none with a non-null PP"),
+    ({"method": "none", "none_reason": "coloc_susie_no_finite_h4", "fallback_reason": "n_cs_a==0"},
+     "fallback_reason on method none (coloc_susie_no_finite_h4)"),
+    ({"method": "none", "none_reason": "no_shared_variants"}, "no_shared_variants without the fallback_reason"),
 ])
 def test_gate_flags_mislabelled_rows(tmp_path, doc, needle):
     _put(tmp_path, "data/r4/results/A2_identity/coloc/r.p12_primary.json", doc)
     docs, _ = coloc_result_docs(tmp_path)
     v = fallback_violations(docs)
     assert len(v) == 1 and needle in v[0], v
+
+
+@pytest.mark.parametrize("doc", [
+    {"method": "none", "none_reason": "coloc_susie_no_finite_h4", "fallback_reason": None},
+    {"method": "none", "none_reason": "fit_early_exit:NA|too_many_variants"},
+    {"method": "none", "none_reason": "fit_early_exit:too_many_variants|too_many_variants"},
+    {"method": "none", "none_reason": "no_shared_variants", "fallback_reason": "n_cs_a==0"},
+])
+def test_gate_accepts_labelled_none_rows(tmp_path, doc):
+    """W5b: method none with a recorded reason is pre-registered (amendment FINAL (d), (k)), not a D-02 breach."""
+    _put(tmp_path, "data/r4/results/A2_identity/coloc/r.p12_primary.json", {**{k: None for k in PP}, **doc})
+    docs, _ = coloc_result_docs(tmp_path)
+    assert fallback_violations(docs) == []
 
 
 def test_gate_flags_empty_result_dir(tmp_path):
