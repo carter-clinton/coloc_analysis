@@ -306,10 +306,15 @@ def test_the_two_live_gate_skips_are_the_only_ones_while_no_panel_tsv_is_in_repo
         pytest.skip("a measured panel TSV landed: both live gates now RUN; "
                     "this claim is spent")
     xml = tmp_path / "child.xml"
-    subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider",
-                    "-q", f"--junitxml={xml}",
-                    str(PROJECT_ROOT / "tests/m3/test_fire_verifier.py")],
-                   capture_output=True, text=True, cwd=PROJECT_ROOT)
+    # Bounded (W5b): an unbounded child run would hang the parent until the Slurm limit.
+    from conftest import R_SUBPROCESS_TIMEOUT_S
+    child = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider",
+                            "-q", f"--junitxml={xml}",
+                            str(PROJECT_ROOT / "tests/m3/test_fire_verifier.py")],
+                           capture_output=True, text=True, cwd=PROJECT_ROOT,
+                           timeout=R_SUBPROCESS_TIMEOUT_S)
+    assert xml.is_file(), (f"the child run wrote no JUnit XML (rc {child.returncode}):\n"
+                           f"{child.stdout[-2000:]}\n{child.stderr[-2000:]}")
     import xml.etree.ElementTree as ET
     tree = ET.parse(xml)
     skipped, failed = [], []
