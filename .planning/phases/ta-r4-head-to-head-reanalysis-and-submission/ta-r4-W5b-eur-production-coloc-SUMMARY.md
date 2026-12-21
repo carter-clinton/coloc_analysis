@@ -66,6 +66,8 @@ paths, extra 0. No job failed and nothing was re-run.
 ## §C close
 
 - See the LOG entry "W5b close (§C)" (declared expectations in data/r4/tmp/w5b/close_w5b.sh before the run).
+- Slurm 2992765: HEAVY 416 P / 1 S, PINS 39 P as declared; QUICK and FULL each had 1 F, a stale pre-fire pin in test_coloc_coverage.py.
+  Fixed test-only after an independent review (delegated choice 5); the file then 7 passed. New baseline QUICK 1459 P, FULL 3323 P / 47 S.
 
 ## Open items carried
 

@@ -93,12 +93,38 @@ def _cli(repo, anc, manifest_path):
                           cwd=REPO_ROOT / "src/python")
 
 
-def test_cli_real_repo_reports_expected_and_exits_1():
-    p = _cli(REPO_ROOT, "EUR", REPO_ROOT / "config/ta_r4/pair_manifest.tsv")
-    assert p.returncode == 1
-    assert p.stdout.strip() == "missing=4060 extra=0 expected=4060"
-    p = _cli(REPO_ROOT, "AFR", REPO_ROOT / "config/ta_r4/pair_manifest.tsv")
-    assert p.stdout.strip() == "missing=300 extra=0 expected=300"
+MANIFESTS = REPO_ROOT / ".planning/phases/ta-r4-head-to-head-reanalysis-and-submission/manifests"
+EXPECTED_N = {"EUR": 4060, "AFR": 300}
+
+
+def _committed_coloc_paths(anc):
+    """rel_paths of the committed coloc_production_<anc>_sha256.tsv; empty before that ancestry's fire is committed."""
+    f = MANIFESTS / f"coloc_production_{anc}_sha256.tsv"
+    if not f.is_file():
+        return []
+    lines = f.read_text().splitlines()
+    assert lines[0].split("\t") == ["arm", "rel_path", "sha256"]
+    return [l.split("\t")[1] for l in lines[1:] if l.strip()]
+
+
+@pytest.mark.parametrize("anc", ["EUR", "AFR"])
+def test_cli_real_repo_matches_committed_coloc_manifest(anc):
+    """Real-repo coverage == expected minus the committed production manifest (W5b fix: was pinned to the pre-fire empty tree)."""
+    from ta_r4.coloc_coverage import check, expected_ids
+
+    exp = expected_ids(_real_manifest(), anc)
+    assert len(exp) == EXPECTED_N[anc]
+    m = _committed_coloc_paths(anc)
+    assert len(m) == len(set(m)) and set(m) <= exp
+    absent = exp - set(m)
+    missing, extra = check(exp, REPO_ROOT)
+    assert (missing, extra) == (absent, set())
+    if anc == "EUR" and m:
+        # W5b: the only absences are the 48 outputs of the D-13-refused bmi.EUR NC_RH fit
+        assert len(absent) == 48 and all(Path(p).name.startswith("NC_RH__EUR__") and "bmi" in Path(p).name for p in absent)
+    p = _cli(REPO_ROOT, anc, REPO_ROOT / "config/ta_r4/pair_manifest.tsv")
+    assert p.stdout.strip() == f"missing={len(absent)} extra=0 expected={EXPECTED_N[anc]}"
+    assert p.returncode == (1 if absent else 0)
 
 
 def test_cli_complete_tree_exits_0_and_one_missing_exits_1(tmp_path):

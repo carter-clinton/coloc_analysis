@@ -2725,3 +2725,20 @@ No DRAFT mismatch requiring a text change before the review.
   0 fallback_abf with CS on both sides.
 - Also (delegated, a25367c4): the nested pytest at tests/m3/test_fire_runbook_pins.py:309 bounded by R_SUBPROCESS_TIMEOUT_S; 5 passed
   before and after.
+
+### 2026-12-21 — W5b close (§C)
+
+- Slurm 2992765 on HEAD f95bc11a (node-local TMPDIR; out data/r4/tmp/w5b/close_w5b_2992765.out, heavy_w5b.xml, full_w5b.xml).
+  Declared before the run: QUICK 1458 P / 0 F; HEAVY 416 P / 1 S / 0 F; PINS 39 P; FULL 3322 P / 47 S / 0 F.
+- Got: QUICK 1457 P / 1 F; HEAVY 416 P / 1 S / 0 F (the skip: asthma.AFR.grch38_backup has no tabix index, as before); PINS 39 P;
+  FULL 3321 P / 47 S / 1 F. One delta, the same test in QUICK and FULL: test_coloc_coverage.py::test_cli_real_repo_reports_expected_and_exits_1
+  (83b3240d, pre-lock) pinned the pre-fire empty tree ("missing=4060"); the real repo now gives `missing=48 extra=0 expected=4060`.
+- STOP-and-report (§C outcome change). Carter away; under his 2026-12-21 delegation Claude got an independent read-only review
+  (verdict: stale test, not a defect; checked missing == the 48 blocked exactly, manifest ∪ missing == expected, extra 0, all 4012
+  sha256 re-hash, every absent path is NC_RH__EUR__*bmi*). Fix, test-only: the test is replaced by
+  test_cli_real_repo_matches_committed_coloc_manifest[EUR|AFR], which derives the absent set from the committed
+  coloc_production_<anc>_sha256.tsv (empty if not yet committed), hard-pins expected 4060 / 300, asserts check() == (absent, ∅), the CLI
+  stdout and rc, and for EUR that the absences are exactly 48 NC_RH__EUR__*bmi* outputs. It survives W5c without a skip.
+- After the fix: tests/ta_r4/test_coloc_coverage.py 7 passed (Slurm 2996128, data/r4/tmp/w5b/covtest_2996128.out). No other test file
+  changed, so the rest of the §C outcomes stand. New baseline (one test became two): QUICK 1459 P; FULL 3323 P / 47 S / 0 F.
+- Recorded as delegated choice 5 in ta-r4-W5b-DELEGATED-CHOICES.md for Carter to confirm or reverse.
