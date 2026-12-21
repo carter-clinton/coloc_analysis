@@ -2685,3 +2685,43 @@ No DRAFT mismatch requiring a text change before the review.
   (over the 120 s QUICK target, as in recent waves; not re-marked here).
 - Close commit stages the two manifests, this LOG, the W5a SUMMARY, STATE.md and PLAN-INDEX; pushed with 0427ea32 on Carter's word
   ("Push updated commits", 2026-12-18). NEXT = W5b EUR production coloc, on Carter's explicit go only.
+
+### 2026-12-20 — W5b Task 1: pre-fire checks, targets, EUR production coloc fire (4,012 of 4,060; 48 blocked by the D-13 bmi.EUR.NC_RH refusal)
+
+- Carter 2026-12-20 "Proceed" (go for W5b). Lock gate `lock gate OK (offline, stage=production)` rc 0 (data/r4/tmp/w5b/gate.txt);
+  code-state diff vs lock commit A over the LOCKED_PATHS empty (codestate_diff.txt, 0 bytes).
+- Targets (data/r4/tmp/w5b/targets_<arm>.txt): R4_COLOC_TARGETS(arm) minus the 48 outputs that need the refused bmi.EUR.NC_RH fit
+  (Carter 2026-12-18: refused fits produce no coloc row): rows NC_RH__EUR__{asthma_vs_bmi, bmi_vs_hypertension, bmi_vs_stroke, bmi_vs_t2d}
+  × 2 p12 keys × (5 susie arms + A1_matched) = 48 (blocked_<arm>.txt). A1_allvars does not read fits and is kept. Excluding them keeps
+  Snakemake from re-scheduling the refused fit (D-13: no re-run). 4,012 targets + 48 blocked = 4,060, disjoint.
+- Dry-runs (dryrun_<arm>.txt), coloc rules only, no fit rebuilds: A3_1kg r4_coloc_A1 1152 + r4_coloc_pair 572 = 1724; A2_identity,
+  A3_ukb, A3_ukb_isect, A3_1kg_isect r4_coloc_pair 572 each. 1724 + 4 × 572 = 4012.
+- Fire driver data/r4/tmp/w5b/fire_w5b.sh from HEAD 80db6327, 2026-12-20 20:12 → 2026-12-21 03:37, arms in order A3_1kg, A2_identity,
+  A3_ukb, A3_ukb_isect, A3_1kg_isect, `--jobs 200`, Slurm profile unchanged. Each arm: fire_rc 0, present = targets (1724, 572 × 4),
+  post-fire dry-run "Nothing to be done" (postfire_dryrun_<arm>.txt). 0 "Error in rule" in any log; no re-runs. One ~10 min stall
+  (22:04–22:16) was a hung sbatch call under cluster-wide scheduler load (7,437 pending); it cleared without intervention.
+- Coverage (W3d tool): `missing=48 extra=0 expected=4060` (data/r4/tmp/w5b/coverage.txt). data/r4/tmp/w5b/post_w5b.py (sha256 74484e00…):
+  missing == the 48 blocked paths exactly (0 missing targets, 0 blocked present), extra 0; 4060 − 48 = 4012 present.
+
+### 2026-12-21 — W5b Task 2: live gates, coloc sha256 manifest, method counts (counts only; no PP.H4 before W7)
+
+- First live run of test_fallback_labelled + test_priors_constant on the real outputs: 20 passed / 1 failed / 0 skipped
+  (data/r4/tmp/w5b/live_gates.txt). test_live_fallback_labelled flagged all 80 `method none` rows: its METHODS set dates from W0d
+  (99e05961) and never gained `none`, which was added later (7a3415df N8, bdf1418c 15.9 R9, d7e0b35f 15.9b F5) and is pre-registered
+  (osf-amendment-r4-FINAL (d) line 127, (k) line 169). STOP-and-report (§C outcome change). Carter away; under his 2026-12-21 delegation
+  ("Continue with --auto --chain using your recommendations for any decisions"; "Everything is on the table") Claude got an independent
+  read-only review (verdict: stale test, no D-02 breach; no_finite_h4 occurs only when both fits have CS; early-exit fits have no CS
+  count), then fixed the gate test-only in 968bf091: none is accepted only with a none_reason class in estimands.NONE_REASONS,
+  fit_early_exit sides in EARLY_EXIT or NA, null PPs, and fallback_reason only after a failed fallback; +10 non-heavy cases.
+  After: 31 passed, 0 skipped (live_gates_after_fix.txt). Recorded in ta-r4-W5b-DELEGATED-CHOICES.md for Carter to confirm or reverse.
+- Manifest manifests/coloc_production_EUR_sha256.tsv (arm, rel_path, sha256): 4012 rows, sha256 e4786cd7…; documented against the plan's
+  4060 as 4060 − 48 blocked (D-13). It is written only when missing == blocked and extra == 0.
+- Method counts per arm (method field only; post_w5b.txt). Sum = arm total:
+  A3_1kg coloc_susie 34 / fallback_abf 526 / none 12 = 572; A2_identity 26 / 540 / 6 = 572; A3_ukb 34 / 498 / 40 = 572;
+  A3_ukb_isect 30 / 532 / 10 = 572; A3_1kg_isect 34 / 526 / 12 = 572; A1_EUR A1_abf_matched 572 + A1_abf_allvars 580 = 1152.
+  5 × 572 + 1152 = 4012. A1_allvars 580 = 290 rows × 2; A1_matched 572 = 580 − 8 blocked.
+- none 80 = coloc_susie_no_finite_h4 52 + fit_early_exit 28 (the A3_ukb too_many_variants fits: 12 NA|too_many_variants,
+  12 too_many_variants|NA, 4 too_many_variants|too_many_variants). Consistency: 0 error_message, 0 coloc_susie with a 0-CS side,
+  0 fallback_abf with CS on both sides.
+- Also (delegated, a25367c4): the nested pytest at tests/m3/test_fire_runbook_pins.py:309 bounded by R_SUBPROCESS_TIMEOUT_S; 5 passed
+  before and after.

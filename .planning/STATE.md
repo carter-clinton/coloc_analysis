@@ -26,7 +26,17 @@ progress:
 
 > **NOTE:** the `status` / `stopped_at` frontmatter fields above are the **2026-05-21/22 catastrophe-era record** (kept as history). Current state is this section + `.planning/phases/m3-aou-afr-ld-panel-build/` plans. **`.planning/HANDOFF.json` is CURRENT as of 2026-07-16 and is AUTHORITATIVE for resume** (this note's old "HANDOFF is STALE" warning was itself stale and is withdrawn). ⚠ **CORRECTED 2026-09-16** — `.planning/HANDOFF.json` was last rewritten at `c93e97b` and its stale fields were refreshed by `quick-260916-vqp` (blast-radius finding B1). **Where this note, `HANDOFF.json` and the ★ RESUME HERE ★ block below disagree, the ★ RESUME HERE ★ block WINS** — it is refreshed at every session close.
 
-## 2026-12-20 — **TRACK A ta-r4: W5a COMPLETE. 724 of 730 EUR production fits exist and validate; 6 refusals recorded as D-13 status rows (no re-run, no coloc row, disclosed in Methods). Live gates 60 passed / 0 skipped (no identity fallback; matched variant sets identical). NEXT = W5b EUR production coloc, on Carter's explicit go only.** (★ RESUME HERE — LATEST ★)
+## 2026-12-21 — **TRACK A ta-r4: W5b COMPLETE (pending §C). 4,012 of 4,060 EUR coloc outputs exist; the other 48 need the D-13-refused bmi.EUR.NC_RH fit and are absent by construction. Coverage exact (missing = the 48 blocked, extra 0). Live gates 31 passed / 0 skipped after a delegated test-only fix (968bf091). Carter away under delegation (2026-12-21): W5c fire authorised; push authorised when W5b finishes. NEXT = W5b §C, push, then W5c.** (★ RESUME HERE — LATEST ★)
+
+- Fire 2026-12-20 20:12 → 2026-12-21 03:37 from 80db6327, lock gate OK, 0 errors, no re-runs. Manifest manifests/coloc_production_EUR_sha256.tsv
+  (4012 rows). Method counts in the W5b SUMMARY and LOG 2026-12-21 (counts only; no PP.H4 before W7).
+- Delegated choices for Carter to confirm or reverse: ta-r4-W5b-DELEGATED-CHOICES.md (968bf091 live fallback gate accepts pre-registered
+  method none; a25367c4 nested pytest bounded; sim resources kept at default after a timing smoke).
+- W5c prep done: AFR pre-scan 0 refusals (data/r4/tmp/w5c_prescan); targets data/r4/tmp/w5c/{fits,coloc}_<arm>.txt (90 fits, 300 coloc);
+  sim timing 200 reps ≈ 15 min, 2.9 GB (data/r4/tmp/w5c/sim_timing).
+- OPEN carried: W3f159d_F1_prelock_rerun; Methods text (draft data/r4/tmp/w5b/methods_refused_fits_DRAFT.md). Optional, Carter only: OSF upload of PUBLIC. No OSF post.
+
+## (SUPERSEDED 2026-12-21 by the block above) 2026-12-20 — **TRACK A ta-r4: W5a COMPLETE. 724 of 730 EUR production fits exist and validate; 6 refusals recorded as D-13 status rows (no re-run, no coloc row, disclosed in Methods). Live gates 60 passed / 0 skipped (no identity fallback; matched variant sets identical). NEXT = W5b EUR production coloc, on Carter's explicit go only.** (superseded; was ★ RESUME HERE — LATEST ★)
 
 - Fire 2026-12-14 10:16 → 2026-12-15 04:00 from 9c76a4fc, lock gate OK. Manifests: manifests/fits_production_EUR_status.tsv (730 rows) and
   fits_production_EUR_sha256.tsv (2172 = 3 × 724). Per-arm counts and reconciliation: W5a SUMMARY and LOG 2026-12-15.

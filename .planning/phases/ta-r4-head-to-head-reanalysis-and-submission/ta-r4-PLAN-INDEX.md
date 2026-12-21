@@ -78,7 +78,7 @@ Plans are therefore labelled in execution order, and the `wave:` frontmatter is 
 | 16 | ta-r4-W4a-amendment-draft-review-locks-PLAN.md | W4 | W4a-T3 lock values + draft approval | no |
 | 17 | ta-r4-W4b-amendment-final-and-posting-gate-PLAN.md | W4 (COMPLETE 2026-12-13: commit A 76f9181e, commit B e4e463fa, W4b-T3 2c871a6b; lock gate rc 0) | W4b-T3 lock confirmation (+ lock gate) | no |
 | 18 | ta-r4-W5a-eur-production-fits-PLAN.md | W5 (COMPLETE 2026-12-20: 724 of 730 fits + 6 D-13 refusals recorded; live gates 60 P / 0 S; test fix 0427ea32) | — (code gate) | yes |
-| 19 | ta-r4-W5b-eur-production-coloc-PLAN.md | W5 | — (code gate) | yes |
+| 19 | ta-r4-W5b-eur-production-coloc-PLAN.md | W5 (COMPLETE 2026-12-21: 4,012 of 4,060 coloc outputs; 48 absent by construction (D-13 bmi.EUR.NC_RH); coverage exact; live gates 31 P / 0 S after delegated test fix 968bf091) | — (code gate) | yes |
 | 20 | ta-r4-W5c-afr-secondary-and-simulation-run-PLAN.md | W5 | — (code gate) | yes |
 | 21 | ta-r4-W6-qtl-layer-PLAN.md | W6 | — (code gate) | yes |
 | 22 | ta-r4-W7-aggregation-figures-PLAN.md | W7 | W7-T3 results | no |
