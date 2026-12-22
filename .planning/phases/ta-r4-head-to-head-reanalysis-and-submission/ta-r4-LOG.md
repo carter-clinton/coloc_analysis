@@ -2742,3 +2742,40 @@ No DRAFT mismatch requiring a text change before the review.
 - After the fix: tests/ta_r4/test_coloc_coverage.py 7 passed (Slurm 2996128, data/r4/tmp/w5b/covtest_2996128.out). No other test file
   changed, so the rest of the §C outcomes stand. New baseline (one test became two): QUICK 1459 P; FULL 3323 P / 47 S / 0 F.
 - Recorded as delegated choice 5 in ta-r4-W5b-DELEGATED-CHOICES.md for Carter to confirm or reverse.
+
+## 2026-12-22 — Resource-only re-lock (Carter's decision); lock record moved to A2; gate CLOSED pending Carter's new W4b-T3
+
+**What happened.** On 2026-12-21 the W6 QTL_A3 fire produced 125 COMPLETED, 165 TIMEOUT and 141 CANCELLED r4_qtl_group jobs; Claude stopped the driver and cancelled the pending jobs. The W5c sim produced 93 of 100 cells, and 7 gen_ukb cells TIMED OUT at the 60-min default (Slurm 3007837, 3007839, 3007840, 3007849, 3007860, 3007861, 3007869: APOL1_22q12 H3_r2_0.3/0.6/0.9 and H4, CXADR_F2RL1_6p21 H3_r2_0.3/0.9, MC4R_18q21 H3_r2_0.6). These are infrastructure failures, not refusals (D-13). The QTL runner does not resume, so retries at 60 min cannot finish the large groups.
+
+**Options put to Carter, 2026-12-22.**
+- Admin TimeLimit raise: rejected by Carter, because of winter break.
+- Report the work as not run: not chosen.
+- Re-lock: chosen ("Proceed (Recommended)").
+
+Claude first under-costed the re-lock and then corrected it. Every gated production rule takes R4-LOCK.json as input, and final aggregation binds each result to the current lock_sha, so every gated job re-runs. Since lock A that is about 460 CPU-h, against about 5,500 for W6.
+
+**Commits.**
+- e84ef324: AFR fit and coloc manifests under lock A (the baseline).
+- 56f77a03 (lock commit A2): config/ta_r4/cluster_slurm/config.yaml set-resources gains r4_qtl_group runtime 2880, r4_sim runtime 1440, and r4_coloc_pair / r4_coloc_A1 mem_mb 16000. Coloc peak RSS was 8001 MiB of 8000. QTL group peak was 9.9 GB of 30; sim peak 4.8 GB.
+- `git diff --name-only 76f9181 56f77a03 -- LOCKED_PATHS` = that one file.
+- tests/ta_r4/test_slurm_profile.py: 15 passed.
+
+**This commit.**
+- R4-LOCK.json lock_sha = 56f77a032f87a5558b71b83e02931b484742b68e.
+- Carter's 2026-12-13 sign-off moved to signoffs/superseded/W4b-T3_lock-76f9181.yaml. `signoff record` never overwrites, and the gate reads signoffs/W4b-T3.yaml.
+- manifests/relock_baseline_lock76f9181_sha256.tsv: 19,006 result files under lock A, the byte-identity baseline for the re-fire.
+- Done records backed up to data/r4/tmp/relock/guard_records_lock76f9181.tar.gz (10,876 files).
+- .planning/amendments/osf-deviation-r4-relock-2026-12-22-DRAFT.md: for Carter to post. Claude does not post.
+
+**Gate state.** The gate is CLOSED: (i) W4b-T3 is absent, by design. It reopens when Carter replies verbatim:
+```
+carter-approved 2026-12-22
+lock_sha: 56f77a032f87a5558b71b83e02931b484742b68e
+```
+Claude then runs `signoff record W4b-T3` (min_date 2026-12-22) and commits.
+
+**Next.**
+- Re-fire every gated production target under A2, all arms in parallel: EUR and AFR fits and coloc, sim, then QTL_A3, QTL_A2 and QTL_legacy.
+- Compare the rebuilt files against the baseline; any sha256 difference is STOP-and-report.
+- Regenerate the manifests.
+- W5c close, then W6 close.
