@@ -2779,3 +2779,12 @@ Claude then runs `signoff record W4b-T3` (min_date 2026-12-22) and commits.
 - Compare the rebuilt files against the baseline; any sha256 difference is STOP-and-report.
 - Regenerate the manifests.
 - W5c close, then W6 close.
+
+## 2026-12-22 — W4b-T3 re-recorded for lock A2 (Carter, in person)
+
+Carter's verbatim reply (03:10 EST):
+```
+carter-approved 2026-12-22
+lock_sha: 56f77a032f87a5558b71b83e02931b484742b68e
+```
+`signoff record W4b-T3` (min_date 2026-12-22) rc 0, raw_sha256 d1db4553fb7402e8646043144889c4240ae330d0bac459ebd381b510c3ddf90f; `signoff verify W4b-T3` rc 0; lock_sha equals R4-LOCK.json. NEXT = full gated re-fire under A2.
