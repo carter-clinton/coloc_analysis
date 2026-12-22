@@ -16,6 +16,13 @@ set-resources:
   - "r4_run_finemap:runtime=180"
   - "r4_panel_ukb_native:runtime=120"
   - "r4_qtl_group:mem_mb=30000"
+# Re-lock 2026-12-22 (resource-only, Carter): W6 r4_qtl_group jobs and 7 heavy r4_sim cells hit the 60-min default
+# (165 + 7 TIMEOUT, 2026-12-21; the QTL runner does not resume). Largest estimated group need 1135 min. r4_coloc_pair
+# and r4_coloc_A1 peaked at 8001 MiB of 8000 MB. No method or setting changes.
+  - "r4_qtl_group:runtime=2880"
+  - "r4_sim:runtime=1440"
+  - "r4_coloc_pair:mem_mb=16000"
+  - "r4_coloc_A1:mem_mb=16000"
 jobs: 200
 latency-wait: 120
 max-status-checks-per-second: 1
